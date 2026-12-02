@@ -45,8 +45,8 @@ body.rmode{--bg:#F3F2F9;--card:#FFFFFF;--label:#14112B;--label2:#57536E;--label3
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--label);font:17px/1.4 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-.app{max-width:640px;margin:0 auto;padding:calc(8px + var(--sat)) 20px calc(110px + env(safe-area-inset-bottom))}
-:root{--sat:env(safe-area-inset-top,0px)}
+.app{max-width:640px;margin:0 auto;padding:calc(2px + var(--sat)) 20px calc(110px + var(--sab))}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);z-index:7;pointer-events:none}
 .dot{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
 .sub{font-size:15px;color:var(--label2);line-height:1.45}
@@ -54,6 +54,7 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);bac
 .foot a{color:var(--blue)}
 
 .nav{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.nav.big{min-height:56px;margin:0 0 14px;gap:8px}.nav.big .side:first-child{flex:1;min-width:0}.nav.big .title{margin:0;font-size:31px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav .side{display:flex;gap:4px}
 .title{font-size:34px;font-weight:700;line-height:1.1;margin:4px 0 20px;letter-spacing:-.01em}
 .ib{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--blue);display:grid;place-items:center;cursor:pointer}
@@ -218,15 +219,15 @@ button.cell:active{background:var(--fill)}
 .door.done .k{color:#000;opacity:.7}
 .door.done::after{content:"";position:absolute;top:9px;right:12px;width:6px;height:12px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 
-.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--sep);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:4}
-.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--sep);padding:4px 4px calc(4px + var(--sab));z-index:4}
+.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(var(--nt,5),minmax(0,1fr))}
 .tab{border:0;background:none;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--label3);cursor:pointer}
 .tab svg{width:26px;height:26px}
 .tab[aria-current=page]{color:var(--blue)}
 
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;top:max(44px,calc(var(--sat) + 12px));overflow:auto;background:var(--sheet);border-radius:12px 12px 0 0;z-index:9;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;left:0;right:0;bottom:0;top:max(44px,calc(var(--sat) + 12px));overflow:auto;background:var(--sheet);border-radius:12px 12px 0 0;z-index:9;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto;padding:0 16px calc(28px + var(--sab))}
 .sheet{visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
 .sheet.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sbar{position:sticky;top:0;z-index:2;background:var(--sheet);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;margin:0 -16px;padding:6px 8px 0}
@@ -258,7 +259,7 @@ textarea.code{width:100%;min-height:100px;border:0;border-radius:12px;background
 .sw input:checked+span::after{transform:translateX(20px)}
 .sw input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
 
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:rgba(30,30,32,.94);color:#fff;padding:12px 16px;border-radius:14px;font-size:15px;z-index:20;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;display:flex;gap:14px;align-items:center;max-width:92%}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));transform:translate(-50%,10px);background:rgba(30,30,32,.94);color:#fff;padding:12px 16px;border-radius:14px;font-size:15px;z-index:20;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;display:flex;gap:14px;align-items:center;max-width:92%}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:#64B5FF;font-weight:700;cursor:pointer;min-height:32px}
 .empty{color:var(--label2);padding:16px 18px;font-size:15px;line-height:1.5}
@@ -670,10 +671,13 @@ const TESTS={
  c8km:{n:{fr:"Course 8 km",en:"8 km run"},u:"time",up:0,time:1,hint:"39:30"},
  ruck15:{n:{fr:"Marche 15 km à 15 kg",en:"15 km ruck at 15 kg"},u:"time",up:0,time:1,hint:"2:55:00"},
  nageCCPG:{n:{fr:"Natation 15 m apnée + 85 m",en:"Swim 15 m underwater + 85 m"},u:"time",up:0,time:1,hint:"2:05"},
+ cooper:{n:{fr:"Course de 12 min (distance)",en:"12-min run (distance)"},u:"m",up:1,hint:"3050"},
+ crawl100:{n:{fr:"100 m nage libre",en:"100 m freestyle"},u:"time",up:0,time:1,hint:"1:10"},
+ sprint40:{n:{fr:"Sprint 40 m",en:"40 m sprint"},u:"s",up:0,dec:2,hint:"5,6"},
  nage100:{n:{fr:"Natation 100 m + 10 m apnée",en:"Swim 100 m + 10 m underwater"},u:"time",up:0,time:1,hint:"1:50"}
 };
-const fmtV=(k,v)=>v==null||isNaN(v)?"–":TESTS[k].time?fmtTime(v):TESTS[k].dec?fmtDec(v):fmtN(v);
-const unitOf=k=>({reps:t("unitReps"),palier:t("unitPalier"),s:t("unitS"),time:t("unitTime")})[TESTS[k].u];
+const fmtV=(k,v)=>v==null||isNaN(v)?"–":TESTS[k].time?fmtTime(v):TESTS[k].dec===2?(Math.round(v*100)/100).toLocaleString(L==="fr"?"fr-FR":"en-US"):TESTS[k].dec?fmtDec(v):fmtN(v);
+const unitOf=k=>({reps:t("unitReps"),palier:t("unitPalier"),s:t("unitS"),time:t("unitTime"),m:"m"})[TESTS[k].u];
 
 /* =========================================================
    Objectifs militaires — modèle unique pour tous les profils
@@ -681,52 +685,67 @@ const unitOf=k=>({reps:t("unitReps"),palier:t("unitPalier"),s:t("unitS"),time:t(
    origine : "o" officiel, "r" repère d'une autre source, "e" estimé par l'app
    ========================================================= */
 const T=parseTime;
+const ARMIES=[["terre",{fr:"Terre",en:"Army"}],["marine",{fr:"Marine",en:"Navy"}],["air",{fr:"Air et Espace",en:"Air & Space"}]];
 const PROFILES=[
- {id:"inf",n:{fr:"Soldat infanterie",en:"Infantry soldier"},arm:{fr:"Armée de Terre",en:"French Army"},
-  note:{fr:"Sélection au centre de recrutement : Luc Léger, tractions (poulie pour les femmes), chaise de Killy. L'armée de Terre ne publie pas de barème complet : minimum = repères les plus cités (palier 7, chaise 2 min 10), bon et très bon = 15/20 et 20/20 du barème officiel de l'armée de l'Air, mêmes épreuves.",
-        en:"Recruitment center tests: beep test, pull-ups (lat pulldown for women), wall sit. The French Army publishes no full scale: minimum = most cited benchmarks (level 7, 2 min 10 wall sit), good and very good = 15/20 and 20/20 of the official Air Force scale for the same events."},
+ {army:"terre",id:"inf",n:{fr:"Soldat (EVAT), toutes spécialités",en:"Enlisted soldier (EVAT), all trades"},arm:{fr:"Armée de Terre",en:"French Army"},
+  note:{fr:"Tests de sélection au CSO, les mêmes pour tous les engagés (infanterie, génie, transmissions…) et pour les sous-officiers : Luc Léger, tractions (poulie pour les femmes), chaise de Killy. L'armée de Terre ne publie pas de barème complet : minimum = repères les plus cités (palier 7, chaise 2 min 10), bon et très bon = 15/20 et 20/20 du barème officiel de l'armée de l'Air, mêmes épreuves.",
+        en:"Selection tests at the CSO, the same for every enlisted trade (infantry, engineers, signals…) and NCO candidates: beep test, pull-ups (lat pulldown for women), wall sit. The French Army publishes no full scale: minimum = most cited benchmarks (level 7, 2 min 10 wall sit), good and very good = 15/20 and 20/20 of the official Air Force scale for the same events."},
   H:[["lucleger",[7,9.5,12],"rrr"],["tractions",[7,12,17],"rrr"],["killy",[130,150,168],"rer"]],
   F:[["lucleger",[5,7,9],"rrr"],["poulie",[29,44,58],"rrr"],["killy",[130,150,168],"rer"]],
   src:[["Armée de l'Air, carnet de l'évalué","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"],["sengager.fr","https://www.sengager.fr"]]},
- {id:"mar3",ccpg:1,n:{fr:"Marsouin du 3e RIMa",en:"3rd Marine Inf. Regiment"},arm:{fr:"Armée de Terre · Vannes",en:"French Army · Vannes"},
-  note:{fr:"Pas de test propre au régiment publié : en unité, un marsouin passe le contrôle physique annuel de l'armée de Terre (CCPG, instruction n° 1570 du 13 février 2025) : 2 400 m, natation 15 m en apnée puis 85 m, pompes, chacun sur 20. Minimum, bon et très bon = 10, 15 et 20 points par épreuve ; le verdict suit le total (31, 41 et 51 sur 60). Le 3e RIMa fait partie de la 9e brigade d'infanterie de marine : soigne la natation.",
-        en:"No regiment-specific test is published: in the unit, marines take the French Army annual fitness check (CCPG, instruction no. 1570 of 13 Feb 2025): 2,400 m, swim 15 m underwater then 85 m, push-ups, each out of 20. Minimum, good and very good = 10, 15 and 20 points per event; the verdict follows the total (31, 41 and 51 out of 60). The 3e RIMa belongs to the 9th Marine Infantry Brigade: work on your swimming."}},
- {id:"osce",n:{fr:"OSC Encadrement",en:"Contract officer (command)"},arm:{fr:"Armée de Terre · EMAC",en:"French Army · EMAC"},
+ {army:"terre",id:"leg",n:{fr:"Légion étrangère",en:"French Foreign Legion"},arm:{fr:"Armée de Terre · Aubagne",en:"French Army · Aubagne"},
+  note:{fr:"Sélection à Aubagne, réservée aux hommes : Luc Léger et tractions strictes ; savoir nager 25 m est fortement conseillé. Le seul seuil publié est le palier 5 au Luc Léger. Les autres valeurs sont estimées par l'app : la sélection est classante et les candidats retenus font en général bien mieux que le minimum.",
+        en:"Selection in Aubagne, men only: beep test and strict pull-ups; being able to swim 25 m is strongly advised. The only published threshold is level 5 on the beep test. Other values are app estimates: selection ranks candidates and those picked usually do much better than the minimum."},
+  H:[["lucleger",[5,8,10],"ree"],["tractions",[4,8,12],"eee"]],
+  src:[["Légion étrangère, se préparer à la sélection","https://www.legion-recrute.com/en/stages-selection"]]},
+ {army:"terre",id:"osce",n:{fr:"OSC Encadrement",en:"Contract officer (command)"},arm:{fr:"Armée de Terre · EMAC",en:"French Army · EMAC"},
   note:{fr:"Minimum = niveau seuil souhaitable de l'EMAC pour débuter la formation OSC (fiche du 06/06/2024). Bon et très bon = notes 15/20 et 20/20 du barème des épreuves sportives des sélections d'officiers (arrêté du 30 août 2021) quand l'épreuve y figure. Vérifie auprès de ton CIRFA si ce barème s'applique à ta session.",
         en:"Minimum = EMAC's recommended threshold to start contract-officer training (sheet dated 06/06/2024). Good and very good = 15/20 and 20/20 on the officer selection sports scale (decree of 30 Aug 2021) where the event appears. Check with your recruiting office whether it applies to your session."},
   H:[["tractions",[10,12,17],"ooo"],["pompes",[30,36,42],"oee"],["abdos",[50,60,70],"oee"],["c3000",[T("13:12"),T("11:36"),T("10:29")],"ooo"],["c8km",[T("40:00"),T("36:48"),T("34:00")],"oee"],["ruck15",[T("3:00:00"),T("2:45:36"),T("2:33:00")],"oee"],["nage100",[120,110,102],"oee"]],
   F:[["tractions",[3,7,12],"oeo"],["pompes",[20,24,28],"oee"],["abdos",[40,48,56],"oee"],["c3000",[T("16:20"),T("14:39"),T("12:58")],"oeo"],["c8km",[T("44:00"),T("40:29"),T("37:24")],"oee"],["ruck15",[T("3:00:00"),T("2:45:36"),T("2:33:00")],"oee"],["nage100",[120,110,102],"oee"]],
   src:[["EMAC, dossier d'accueil OSC-E / OSC-P","https://www.terre.defense.gouv.fr/sites/default/files/amscc/EMAC%20-%20Formation%20OSC-E-P%20-%20Fiche%20renseignement.pdf"],["Arrêté du 30 août 2021, épreuves sportives","https://www.terre.defense.gouv.fr/sites/default/files/amscc/Arr%C3%AAt%C3%A9%20du%2030%20ao%C3%BBt%202021%20relatif%20aux%20%C3%A9preuves%20sportives.pdf"]]},
- {id:"oscs",n:{fr:"OSC Spécialiste cyber",en:"Contract officer (cyber)"},arm:{fr:"Armée de Terre",en:"French Army"},
+ {army:"terre",id:"oscs",n:{fr:"OSC Spécialiste cyber",en:"Contract officer (cyber)"},arm:{fr:"Armée de Terre",en:"French Army"},
   H:[["lucleger",[6,8,10],"eee"],["tractions",[4,8,12],"eee"],["killy",[90,120,150],"eee"]],
   F:[["lucleger",[4.5,6,8],"eee"],["poulie",[20,32,45],"eee"],["killy",[90,120,150],"eee"]],
   note:{fr:"Recrutement sur dossier dès bac+3 en informatique, réseaux ou cyber, puis 3 mois de formation à Saint-Cyr Coëtquidan. Les épreuves sportives (Luc Léger, tractions ou tirage, chaise de Killy) sont passées sans barème éliminatoire publié : les seuils affichés sont estimés par l'app pour arriver en formation sans être en difficulté, un cran sous ceux de l'infanterie.",
         en:"Selection on file from a bachelor's in IT, networks or cyber, then 3 months of training at Saint-Cyr Coëtquidan. The fitness tests (beep test, pull-ups or pulldown, wall sit) have no published pass mark: the thresholds shown are app estimates to start training comfortably, one notch below infantry."},
   src:[["Armée de l'Air, carnet de l'évalué (échelle de référence)","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"],["sengager.fr","https://www.sengager.fr"]]},
- {id:"efa",n:{fr:"Fusilier de l'air / maître-chien",en:"Air Force security / dog handler"},arm:{fr:"Armée de l'Air et de l'Espace",en:"French Air and Space Force"},
+ {army:"marine",id:"mat",n:{fr:"Matelot, toutes spécialités",en:"Sailor, all trades"},arm:{fr:"Marine nationale",en:"French Navy"},
+  note:{fr:"Épreuves communes à tous les candidats Marine : Luc Léger, tractions (tirage poulie pour les femmes) et squats, classés en trois niveaux S1 (le meilleur), S2 et S3. Minimum = entrée en S2, bon = entrée en S1, très bon = haut du S1 (estimé pour tractions et squats). Le tableau Luc Léger, natation 100 m et pompes sur 20 est le contrôle annuel en carrière (CCPG), pas le test d'entrée.",
+        en:"Tests common to all Navy candidates: beep test, pull-ups (lat pulldown for women) and squats, ranked in three bands S1 (best), S2 and S3. Minimum = S2 entry, good = S1 entry, very good = top of S1 (estimated for pull-ups and squats). The beep test, 100 m swim and push-ups table out of 20 is the annual in-service check (CCPG), not the entry test."},
+  H:[["lucleger",[7,10,12],"ooo"],["tractions",[5,13,17],"ooe"],["squats",[46,55,60],"ooe"]],
+  F:[["lucleger",[4.5,7,9],"ooe"],["poulie",[22,37,45],"ooe"],["squats",[43,53,58],"ooe"]],
+  src:[["Marine nationale, épreuves sportives (2022)","https://www.lamarinerecrute.fr/sites/default/files/orientationkit/documents/2022_MSRM_PAO_TRYPTIQUE_SPORT_C_151.pdf"]]},
+ {army:"marine",id:"fus",n:{fr:"Fusilier marin",en:"Navy rifleman (fusilier marin)"},arm:{fr:"Marine nationale",en:"French Navy"},
+  note:{fr:"Mêmes épreuves communes que tous les marins (Luc Léger, tractions ou tirage, squats), plus des épreuves propres au métier données par le CIRFA. Pour arriver serein, le minimum est placé au milieu du S2 (estimé), bon = entrée en S1, très bon = haut du S1.",
+        en:"Same common tests as every sailor (beep test, pull-ups or pulldown, squats), plus trade-specific tests explained by the recruiting office. To arrive comfortably, the minimum is set mid-S2 (estimated), good = S1 entry, very good = top of S1."},
+  H:[["lucleger",[8.5,10,12],"eoo"],["tractions",[9,13,17],"eoe"],["squats",[50,55,60],"eoe"]],
+  F:[["lucleger",[5.75,7,9],"eoe"],["poulie",[30,37,45],"eoe"],["squats",[48,53,58],"eoe"]],
+  src:[["Marine nationale, épreuves sportives (2022)","https://www.lamarinerecrute.fr/sites/default/files/orientationkit/documents/2022_MSRM_PAO_TRYPTIQUE_SPORT_C_151.pdf"]]},
+ {army:"marine",id:"epms",n:{fr:"Moniteur de sport (EPMS)",en:"PT instructor (EPMS)"},arm:{fr:"Marine nationale",en:"French Navy"},
+  note:{fr:"En plus des épreuves communes (Luc Léger, tractions ou tirage, squats), une journée d'épreuves spécifiques à Brest, Paris ou Toulon : course de 12 min, tractions, 100 m nage libre et sprint 40 m, notées sur 20. Minimum = 10/20, très bon = 20/20, bon = entre les deux.",
+        en:"On top of the common tests (beep test, pull-ups or pulldown, squats), a day of specific tests in Brest, Paris or Toulon: 12-min run, pull-ups, 100 m freestyle and 40 m sprint, graded out of 20. Minimum = 10/20, very good = 20/20, good = halfway."},
+  H:[["cooper",[3050,3425,3800],"oeo"],["tractions",[15,20,25],"oeo"],["crawl100",[77,68,59],"oeo"],["sprint40",[5.85,5.45,5.05],"oeo"],["lucleger",[7,10,12],"ooo"]],
+  F:[["cooper",[2600,2925,3250],"oeo"],["tractions",[7,12,17],"oeo"],["crawl100",[81,72,64],"oeo"],["sprint40",[6.44,6.04,5.64],"oeo"],["lucleger",[4.5,7,9],"ooe"]],
+  src:[["Marine nationale, moniteur d'EPMS (2023)","https://lamarinerecrute.fr/sites/default/files/2024-05/2023_MSRM_PAO_TRIPTYQUE_MONITEUR_EPMS_BD_E_36.pdf"]]},
+ {army:"air",id:"avi",n:{fr:"Aviateur, toutes spécialités",en:"Airman, all trades"},arm:{fr:"Armée de l'Air et de l'Espace",en:"French Air and Space Force"},
+  note:{fr:"Évaluation au CIRFA : Luc Léger, tractions (tirage poulie pour les femmes) et chaise de Killy, notés sur 20. La plupart des spécialités n'exigent pas de note minimale ; seuls fusilier de l'air, maître-chien et commando en ont une. Minimum = 10/20 (publié), bon = 15/20 (calculé), très bon = 20/20.",
+        en:"Assessment at the recruiting office: beep test, pull-ups (lat pulldown for women) and wall sit, graded out of 20. Most trades require no minimum grade; only security, dog handler and commando do. Minimum = 10/20 (published), good = 15/20 (interpolated), very good = 20/20."},
+  H:[["lucleger",[7.25,9.6,12],"oeo"],["tractions",[7,12,17],"oeo"],["killy",[88,128,168],"oeo"]],
+  F:[["lucleger",[5,7,9],"oeo"],["poulie",[30,44,58],"oeo"],["killy",[88,128,168],"oeo"]],
+  src:[["Armée de l'Air, carnet de l'évalué","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"]]},
+ {army:"air",id:"efa",n:{fr:"Fusilier de l'air / maître-chien",en:"Air Force security / dog handler"},arm:{fr:"Armée de l'Air et de l'Espace",en:"French Air and Space Force"},
   note:{fr:"Barème officiel de l'armée de l'Air : note minimale 8/20 exigée. Seuls 10/20 et 20/20 sont publiés ; 8/20 (minimum) et 14/20 (bon) sont calculés en ligne droite et appliqués à chaque épreuve par prudence.",
         en:"Official Air Force scale: minimum grade 8/20 required. Only 10/20 and 20/20 are published; 8/20 (minimum) and 14/20 (good) are interpolated and applied to each event to be safe."},
   H:[["lucleger",[6.3,9.2,12],"eeo"],["tractions",[5,11,17],"eeo"],["killy",[72,120,168],"eeo"]],
   F:[["lucleger",[4.2,6.6,9],"eeo"],["poulie",[24,41,58],"eeo"],["killy",[72,120,168],"eeo"]],
   src:[["Armée de l'Air, carnet de l'évalué","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"]]},
- {id:"cpa",n:{fr:"Commando parachutiste de l'air",en:"Air Force commando (CPA)"},arm:{fr:"Armée de l'Air et de l'Espace",en:"French Air and Space Force"},
+ {army:"air",id:"cpa",n:{fr:"Commando parachutiste de l'air",en:"Air Force commando (CPA)"},arm:{fr:"Armée de l'Air et de l'Espace",en:"French Air and Space Force"},
   note:{fr:"Barème officiel de l'armée de l'Air : note minimale 12/20 exigée. 12/20 et 16/20 sont calculés en ligne droite entre les 10/20 et 20/20 publiés, appliqués à chaque épreuve.",
         en:"Official Air Force scale: minimum grade 12/20 required. 12/20 and 16/20 are interpolated between the published 10/20 and 20/20, applied to each event."},
   H:[["lucleger",[8.2,10.1,12],"eeo"],["tractions",[9,13,17],"eeo"],["killy",[104,136,168],"eeo"]],
   F:[["lucleger",[5.8,7.4,9],"eeo"],["poulie",[35,47,58],"eeo"],["killy",[104,136,168],"eeo"]],
-  src:[["Armée de l'Air, carnet de l'évalué","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"]]},
- {id:"mat",n:{fr:"Matelot",en:"Navy sailor"},arm:{fr:"Marine nationale",en:"French Navy"},
-  note:{fr:"Barème Marine (dépliant sport 2022) : Luc Léger, natation 100 m + 10 m d'apnée, pompes. Minimum = 10/20, très bon = 20/20, bon = entre les deux. Pour la natation, finir l'épreuve donne 10/20.",
-        en:"Navy scale (2022 sports leaflet): beep test, 100 m swim + 10 m underwater, push-ups. Minimum = 10/20, very good = 20/20, good = halfway. For the swim, finishing earns 10/20."},
-  H:[["lucleger",[7.5,9.75,12],"oeo"],["pompes",[30,40,50],"oeo"],["nage100",[null,120,100],"oeo"]],
-  F:[["lucleger",[5.25,7.1,9],"oeo"],["pompes",[16,24,32],"oeo"],["nage100",[null,135,120],"oeo"]],
-  src:[["Marine nationale, épreuves sportives (2022)","https://www.lamarinerecrute.fr/sites/default/files/orientationkit/documents/2022_MSRM_PAO_TRYPTIQUE_SPORT_C_151.pdf"]]},
- {id:"fus",n:{fr:"Matelot fusilier marin",en:"Navy rifleman (fusilier marin)"},arm:{fr:"Marine nationale",en:"French Navy"},
-  note:{fr:"Barème Marine en trois niveaux S1 (le meilleur), S2, S3. Minimum = entrée en S2, très bon = S1, bon = entre les deux. Le protocole exact des squats est donné au CIRFA.",
-        en:"Navy scale with three bands S1 (best), S2, S3. Minimum = S2 entry, very good = S1, good = halfway. The exact squat protocol is given by the recruiting office."},
-  H:[["lucleger",[7,8.5,10],"oeo"],["tractions",[5,9,13],"oeo"],["squats",[46,50,55],"oeo"]],
-  F:[["poulie",[22,30,37],"oeo"],["squats",[43,48,53],"oeo"]],
-  src:[["Marine nationale, épreuves sportives (2022)","https://www.lamarinerecrute.fr/sites/default/files/orientationkit/documents/2022_MSRM_PAO_TRYPTIQUE_SPORT_C_151.pdf"]]}
+  src:[["Armée de l'Air, carnet de l'évalué","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"]]}
 ];
 // CCPG armée de Terre, barème hommes : valeurs donnant 10, 15 et 20 points (null = terminer l'épreuve)
 const CCPG={
@@ -750,9 +769,10 @@ const KEY="ruck365";
 const DEF={v:2,me:{name:"",sex:"H",age:25,bw:75,goal:"osce",id:""},sessions:[],tests:[],friends:{},advent:{done:{},kg:10},theme:"auto",lang:"auto",haptic:true,weekGoal:3,rem:{on:false,h:18,m:30},icon:"classic",wallet:{mv:[],goals:[],perks:null,cur:"$"},backup:{auto:true,at:0,path:""},feat:{wallet:true,rank:true},accent:"red",notif:{advent:{on:true,t:"12:00"},prog:{on:true,days:[1,3,5],t:"18:00"},week:{on:true,day:6,t:"17:00"}},routine:{on:true,n:25,am:"07:30",pm:"21:00",rem:true,coros:true},coros:{on:false,region:"",first:30,last:"",at:0,walkRuck:true,kg:10,auto:true,skip:[],h:null}};
 let st=JSON.parse(JSON.stringify(DEF));
 try{let raw0=null;try{raw0=localStorage.getItem(KEY)}catch(e){}if(!raw0&&window.Ruck&&window.Ruck.restore){raw0=window.Ruck.restore()||null;if(raw0)window.__restored=1}if(!raw0)window.__fresh=1;const s=JSON.parse(raw0||"null");if(s&&(s.v===1||s.v===2)){st=Object.assign(st,s);st.me=Object.assign({},DEF.me,s.me||{});st.advent=Object.assign({},DEF.advent,s.advent||{});st.rem=Object.assign({},DEF.rem,s.rem||{});st.wallet=Object.assign({},DEF.wallet,s.wallet||{});st.coros=Object.assign({},DEF.coros,s.coros||{});st.routine=Object.assign({},DEF.routine,s.routine||{});st.notif=Object.assign({},DEF.notif,s.notif||{});if(!st.notif.advent)st.notif.advent={on:true,t:"12:00"};st.backup=Object.assign({},DEF.backup,s.backup||{});st.feat=Object.assign({},DEF.feat,s.feat||{});st.v=2}}catch(e){}
+if(st.me.goal==="mar3")st.me.goal="inf";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(t("saveFail"))}notifState();syncNotifs();clearTimeout(save.t);save.t=setTimeout(afterSave,800)};
 const applyLang=()=>{L=st.lang==="auto"?((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"):st.lang;document.documentElement.lang=L};
-let view="home",rankPer="week",logYear=new Date().getFullYear(),logFilter="all",logQ="";
+let rdArmy=null,view="home",rankPer="week",logYear=new Date().getFullYear(),logFilter="all",logQ="";
 
 /* =========================================================
    Score
@@ -811,7 +831,7 @@ function readiness(p){
  const pr=crit.find(c=>c.v==null)||[...crit].filter(c=>c.lvl<2).sort((a,b)=>a.pc-b.pc)[0]||null;
  return{p,crit,pc,title,ok,lvl,tot,niv,pr};
 }
-const deltaTxt=(k,g)=>{const d=TESTS[k];if(d.time)return fmtTime(g);if(d.dec)return `${fmtDec(g)} ${t("unitPalier")}`;const n=Math.ceil(g);return `${fmtN(n)} ${d.u==="s"?"s":n>1?t("unitReps"):t("unitRep")}`};
+const deltaTxt=(k,g)=>{const d=TESTS[k];if(d.time)return fmtTime(g);if(d.u==="m")return `${fmtN(Math.ceil(g))} m`;if(d.dec===2)return `${fmtV(k,g)} s`;if(d.dec)return `${fmtDec(g)} ${t("unitPalier")}`;const n=Math.ceil(g);return `${fmtN(n)} ${d.u==="s"?"s":n>1?t("unitReps"):t("unitRep")}`};
 const ADVICE={
  lucleger:{fr:"2 séances par semaine : fractionné 30 s vite / 30 s lent × 12, et un footing de 40 min. Retest toutes les 3 semaines.",en:"Twice a week: 30 s fast / 30 s easy × 12, plus a 40 min easy run. Retest every 3 weeks."},
  tractions:{fr:"3 séances par semaine : négatives lentes, séries à l'élastique, puis séries courtes de strictes à 1 rep de l'échec.",en:"3 sessions a week: slow negatives, band sets, then short strict sets stopping 1 rep before failure."},
@@ -825,9 +845,12 @@ const ADVICE={
  c8km:{fr:"Une sortie longue par semaine en aisance, plus du fractionné en côte.",en:"One easy long run a week, plus hill repeats."},
  ruck15:{fr:"Monte par paliers : 5, 8, 10 puis 15 km, en ajoutant 1 à 2 kg par semaine au plus.",en:"Build up: 5, 8, 10 then 15 km, adding 1 to 2 kg a week at most."},
  nageCCPG:{fr:"Travaille d'abord la coulée de 15 m en apnée, puis un crawl régulier. Une séance de piscine par semaine.",en:"Work the 15 m underwater glide first, then steady front crawl. One pool session a week."},
+ cooper:{fr:"Une séance de fractionné long (5 × 1 000 m) et un footing de 45 min par semaine ; teste-toi sur piste toutes les 3 semaines.",en:"One long-interval session (5 × 1,000 m) and a 45-min easy run a week; test yourself on a track every 3 weeks."},
+ crawl100:{fr:"Deux séances de piscine : 8 × 50 m crawl rapide, récup 30 s, plus du travail de virage.",en:"Two pool sessions: 8 × 50 m fast crawl, 30 s rest, plus turn practice."},
+ sprint40:{fr:"Une séance de vitesse par semaine : 6 à 8 départs sur 20 à 40 m, récup complète.",en:"One speed session a week: 6 to 8 starts over 20 to 40 m, full rest."},
  nage100:{fr:"Apnée de 10 m puis 100 m de crawl sans arrêt, une à deux séances de piscine par semaine.",en:"10 m underwater then 100 m crawl without stopping, one or two pool sessions a week."}
 };
-const SUGG={lucleger:[{t:"course",km:5}],tractions:[{t:"elastique",reps:30},{t:"tractions",reps:10}],pompes:[{t:"pompes",reps:100}],abdos:[{t:"abdos",reps:150},{t:"gainage",s:180}],killy:[{t:"squats",reps:100},{t:"gainage",s:240}],poulie:[{t:"elastique",reps:40}],squats:[{t:"squats",reps:150}],c2400:[{t:"course",km:6}],c3000:[{t:"course",km:7}],c8km:[{t:"course",km:10}],ruck15:[{t:"ruck",km:10,kg:15}],nageCCPG:[{t:"natation",m:1000}],nage100:[{t:"natation",m:1000}]};
+const SUGG={lucleger:[{t:"course",km:5}],cooper:[{t:"course",km:6}],crawl100:[{t:"natation",m:1500}],sprint40:[{t:"course",km:3}],tractions:[{t:"elastique",reps:30},{t:"tractions",reps:10}],pompes:[{t:"pompes",reps:100}],abdos:[{t:"abdos",reps:150},{t:"gainage",s:180}],killy:[{t:"squats",reps:100},{t:"gainage",s:240}],poulie:[{t:"elastique",reps:40}],squats:[{t:"squats",reps:150}],c2400:[{t:"course",km:6}],c3000:[{t:"course",km:7}],c8km:[{t:"course",km:10}],ruck15:[{t:"ruck",km:10,kg:15}],nageCCPG:[{t:"natation",m:1000}],nage100:[{t:"natation",m:1000}]};
 
 /* =========================================================
    Badges
@@ -869,9 +892,12 @@ const ICONS={
 const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 function renderTabs(){const tabs=[["home","today"],["log","journal"],["progress","progress"],["rank","ranking"],["ready","ready"]].filter(([v])=>v!=="rank"||st.feat.rank);
- $("tabs").innerHTML=tabs.map(([v,k])=>`<button class="tab" data-v="${v}" ${view===v||(view==="advent"&&v==="progress")?'aria-current="page"':""}>${ICONS[v]}${esc(t(k))}</button>`).join("");
+ $("tabs").style.setProperty("--nt",tabs.length);$("tabs").innerHTML=tabs.map(([v,k])=>`<button class="tab" data-v="${v}" ${view===v||(view==="advent"&&v==="progress")?'aria-current="page"':""}>${ICONS[v]}${esc(t(k))}</button>`).join("");
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function render(){if((view==="wallet"&&!st.feat.wallet)||(view==="rank"&&!st.feat.rank))view="home";document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet,prog:vProg,report:vReport,help:vHelp})[view]()}
+function render(){if((view==="wallet"&&!st.feat.wallet)||(view==="rank"&&!st.feat.rank))view="home";document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet,prog:vProg,report:vReport,help:vHelp})[view]();compactHead()}
+/* titre et boutons sur la même ligne, juste sous la barre d'état */
+function compactHead(){const v=$("view"),n=v&&v.querySelector(":scope>.nav"),h=n&&n.nextElementSibling,l=n&&n.firstElementChild;
+ if(h&&h.matches("h1.title")&&l&&!l.innerHTML.trim()){l.appendChild(h);n.classList.add("big")}}
 const navBar=(right="",left="")=>`<div class="nav"><div class="side">${left}</div><div class="side">${right}</div></div>`;
 const plusBtn=`<button class="ib" id="add" aria-label="${esc(t("newSession"))}">${PLUS}</button>`;
 
@@ -1132,7 +1158,7 @@ function onboarding(only){let step=only?(hasCoros()?3:2):0;const steps=hasCoros(
    <div class="in-cell"><label for="obA">${esc(t("age"))}</label><input id="obA" type="number" inputmode="numeric" min="16" max="60" value="${st.me.age}"></div>
    <div class="in-cell"><label for="obW">${esc(t("weight"))}</label><input id="obW" type="number" inputmode="decimal" min="35" max="160" value="${st.me.bw}"></div></div>`;
   if(step===1)body=`${emptyIl("shield",L==="fr"?"Ton objectif":"Your goal",L==="fr"?"L'onglet Prêt ? compare tes tests aux barèmes de cette sélection.":"The Ready? tab compares your tests with this selection's standards.")}
-   <div class="chips" id="obG" style="flex-wrap:wrap">${PROFILES.map(x=>`<button class="chip" data-g="${x.id}" aria-pressed="${x.id===st.me.goal}">${esc(tr(x.n))}</button>`).join("")}</div>
+   <div id="obG">${ARMIES.map(([a,n])=>`<div class="h" style="margin:10px 4px 6px">${esc(tr(n))}</div><div class="chips" style="flex-wrap:wrap;padding:0">${PROFILES.filter(x=>x.army===a).map(x=>`<button class="chip" data-g="${x.id}" aria-pressed="${x.id===st.me.goal}">${esc(tr(x.n))}</button>`).join("")}</div>`).join("")}</div>
    <div class="grp" style="margin-top:14px"><div class="in-cell"><label for="obP">${esc(L==="fr"?"Suivre le programme 12 semaines":"Follow the 12-week program")}</label>${sw("obP",!(st.prog&&st.prog.on===false))}</div></div>`;
   if(step===2&&hasCoros())body=`${emptyIl("watch","COROS",t("cxIntro"))}<div style="margin-top:8px"><button class="btn" id="obC">${esc(st.coros.on?t("cxStatusOn"):t("cxConnect"))}</button></div><p class="foot">${esc(t("cxPrivacy"))}</p>`,next=L==="fr"?(st.coros.on?"Continuer":"Plus tard"):(st.coros.on?"Continue":"Later");
   if(step===TUTO){const it=[["+",L==="fr"?"Ajouter une séance (ou laisse ta COROS le faire)":"Log a session (or let your COROS do it)"],["⏱",L==="fr"?"Minuteur : intervalles, gainage, bande Luc Léger":"Timer: intervals, planks, beep test"],["✓",L==="fr"?"Routine pompes : matin et soir, sur l'accueil":"Push-up routine: morning and evening, on Today"],["🛡",L==="fr"?"Prêt ? : tes barèmes, le programme 12 semaines, le rapport PDF":"Ready?: your standards, the 12-week program, the PDF report"],["$",L==="fr"?"Ruck Me : tes points en dollars fictifs, défis de la semaine":"Ruck Me: your points as fake dollars, weekly challenges"],["⚙",L==="fr"?"Réglages : COROS, notifications, sauvegarde":"Settings: COROS, notifications, backup"]];
@@ -1282,7 +1308,9 @@ function vReady(){
    <div class="ths">${[0,1,2].map(i=>`<div><b class="${c.lvl!=null&&c.lvl>=i?"hit h"+(c.lvl===0?0:1):""}">${esc(thLabel(c,i))}<sup>${ORIG[c.orig[i]]}</sup></b>${esc(t("Lv"+i))}${c.ccpg?` · ${[10,15,20][i]} pts`:""}</div>`).join("")}</div>
    <div class="nxt">${nxt}</div></div>`}).join("");
  $("view").innerHTML=navBar(`<button class="ib" id="addT" aria-label="${esc(t("addTest"))}">${PLUS}</button>`)+`<h1 class="title">${esc(t("ready"))}</h1>
- <div class="chips" id="goals">${PROFILES.map(x=>`<button class="chip" data-g="${x.id}" aria-pressed="${x.id===p.id}">${esc(tr(x.n))}</button>`).join("")}</div>
+ ${seg("rdA",ARMIES.map(([v,n])=>[v,tr(n)]),rdArmy||p.army)}
+ <div class="chips" id="goals" style="margin-top:10px">${PROFILES.filter(x=>x.army===(rdArmy||p.army)).map(x=>`<button class="chip" data-g="${x.id}" aria-pressed="${x.id===p.id}">${esc(tr(x.n))}</button>`).join("")}</div>
+ <p class="foot" style="margin:-4px 4px 12px">${esc(L==="fr"?"Tests d'entrée (sélection), pas les contrôles annuels en unité.":"Entry (selection) tests, not the annual in-unit checks.")}</p>
  <div class="card verdict"><span class="pc dot" style="color:${lvColor(r.crit&&r.crit.length&&r.crit.every(c=>c.v!=null)?r.lvl:null)}">${r.pc}%</span><span class="sub">${esc(tr(p.arm))} · ${esc(st.me.sex==="H"?t("male"):t("female"))}, ${st.me.age}</span><b style="font-size:20px;line-height:1.2">${esc(r.title)}</b>${p.ccpg&&r.tot!=null?`<span class="sub">${esc(t("ccpgTotal",{t:r.tot,n:r.niv}))}</span>`:`<span class="sub">${esc(t("readyPc"))}</span>`}</div>
  ${r.crit&&r.crit.length&&r.crit.every(c=>c.v==null)?`<div class="card" style="margin-top:14px">${emptyIl("shield","",t("ilReady"))}</div>`:""}
  ${pCell()}
@@ -1293,7 +1321,8 @@ function vReady(){
  <details class="card sub fold" style="line-height:1.5;margin-top:22px"><summary>${esc(t("sources"))}</summary><p style="margin:10px 0 8px">${esc(tr(p.note))}</p><p style="margin:0 0 8px">${esc(t("legend"))} ${esc(t("fillRule"))}</p>
  <p style="margin:0 0 8px">${(p.ccpg?CCPG_SRC:p.src).map(([a,u])=>`<a href="${esc(u)}" style="color:var(--blue)">${esc(a)}</a>`).join("<br>")}</p><p style="margin:0">${esc(t("lastYear"))}</p></details>`;
  if($("goProg"))$("goProg").onclick=()=>go("prog");if($("goRep"))$("goRep").onclick=()=>go("report");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
- document.querySelectorAll("#goals .chip").forEach(b=>b.onclick=()=>{st.me.goal=b.dataset.g;save();render()});
+ document.querySelectorAll("#goals .chip").forEach(b=>b.onclick=()=>{st.me.goal=b.dataset.g;rdArmy=null;save();render()});
+ document.querySelectorAll("#rdA button").forEach(b=>b.onclick=()=>{rdArmy=b.dataset.v;haptic();render()});
  const sel=document.querySelector('#goals [aria-pressed="true"]');if(sel)sel.scrollIntoView({inline:"center",block:"nearest"});
  $("addT").onclick=()=>testSheet(null,r.pr?r.pr.k:null);
  if($("sugg"))$("sugg").onclick=()=>sessionSheet(null,{title:tr(TESTS[r.pr.k].n),efforts:JSON.parse(JSON.stringify(SUGG[r.pr.k]||[]))});
@@ -1426,7 +1455,7 @@ function testSheet(r,k0){
   <div class="grp" style="margin-top:8px"><div class="in-cell"><label for="tk">${esc(t("event"))}</label><select id="tk">${Object.entries(TESTS).map(([k,o])=>`<option value="${k}" ${k===d.k?"selected":""}>${esc(tr(o.n))}</option>`).join("")}</select></div>
   <div class="in-cell"><label for="td">${esc(t("date"))}</label><input type="date" id="td" value="${d.date}"></div>
   <div class="in-cell"><label for="tv">${esc(t("result"))} (${esc(unitOf(d.k))})</label><input id="tv" inputmode="${x.time?"numeric":"decimal"}" placeholder="${esc(x.hint||"0")}" value="${d.v==null?"":esc(fmtV(d.k,d.v))}"></div></div>
-  <p class="foot">${esc(x.time?t("timeHelp"):x.dec?t("palierHelp"):t("repsHelp"))}</p>
+  <p class="foot">${esc(x.time?t("timeHelp"):x.u==="palier"?t("palierHelp"):t("repsHelp"))}</p>
   ${isNew?"":`<div class="grp" style="margin-top:16px"><button class="cell" id="tdel"><span class="grow" style="color:var(--blue)">${esc(t("deleteT"))}</span></button></div>`}`;
   $("tk").onchange=e=>{d.k=e.target.value;d.v=null;d.date=$("td").value;draw()};
   $("cl").onclick=closeSheet;
@@ -1766,7 +1795,7 @@ const PNOTE2={1:{fr:"Niveau intermédiaire : même rythme de 3 séances, footing
  8:{fr:"Semaine d'allègement et test Luc Léger.",en:"Lighter week and beep test."},12:{fr:"Semaine 12 : allègement, puis bilan final.",en:"Week 12: taper, then final check."}};
 /* séance 4 « spécifique » selon la sélection visée : ruck, course chronométrée ou natation, en rotation */
 const SPEC_KIND={ruck15:"ruck",c8km:"run8",c3000:"run3",c2400:"run3",nage100:"swim",nageCCPG:"swim"};
-const SPEC_RUCK=["inf","mar3","cpa","fus","efa"];
+const SPEC_RUCK=["inf","leg","cpa","fus","efa"];
 const pTrack=()=>st.prog&&st.prog.track?PROFILES.find(x=>x.id===st.prog.track)||null:null;
 function pSpecKinds(p){p=p||pTrack();if(!p)return[];const ks=new Set((critList(p)||[]).map(c=>SPEC_KIND[c.k]).filter(Boolean));if(SPEC_RUCK.includes(p.id))ks.add("ruck");return["ruck","run8","run3","swim"].filter(k=>ks.has(k))}
 function pSpec(w){const K=pSpecKinds();if(!K.length)return null;const k=K[w%K.length],x=Math.min(w,10),l2=pLevel()===2,li=(a,b)=>Math.round(a+(b-a)*x/10),l5=(a,b)=>Math.round((a+(b-a)*x/10)/5)*5;
@@ -1966,7 +1995,7 @@ function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
 /* =========================================================
    Aide et à propos : les explications détaillées, hors des écrans
    ========================================================= */
-const APPV="2.3";let helpSec="";
+const APPV="2.4";let helpSec="";
 function openHelp(sec){helpSec=sec||"";if(sheetOpen())closeSheet();go("help")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-help]");if(b){e.preventDefault();openHelp(b.dataset.help)}});
 function helpSections(){const fr=L==="fr",P=(a,b)=>`<p>${esc(fr?a:b)}</p>`,U=(arr)=>`<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;

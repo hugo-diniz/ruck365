@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private int satPx = 0;
+    private int satPx = 0, sabPx = 0;
 
     @SuppressWarnings("deprecation")
     private void edgeToEdge() {
@@ -150,7 +150,9 @@ public class MainActivity extends Activity {
                         | android.view.WindowInsets.Type.displayCutout());
                 android.graphics.Insets ime = ins.getInsets(android.view.WindowInsets.Type.ime());
                 top = bars.top; left = bars.left; right = bars.right;
-                bottom = Math.max(bars.bottom, ime.bottom);  // clavier ouvert : la page remonte
+                // la barre d'onglets passe sous la barre de navigation ; le clavier, lui, fait remonter la page
+                sabPx = ime.bottom > 0 ? 0 : bars.bottom;
+                bottom = ime.bottom > 0 ? ime.bottom : 0;
             } else {
                 top = ins.getSystemWindowInsetTop(); left = ins.getSystemWindowInsetLeft();
                 right = ins.getSystemWindowInsetRight(); bottom = ins.getSystemWindowInsetBottom();
@@ -166,8 +168,9 @@ public class MainActivity extends Activity {
     private void pushInsets() {
         if (web == null) return;
         float dp = getResources().getDisplayMetrics().density;
-        int css = Math.round(satPx / (dp > 0 ? dp : 1));
-        web.evaluateJavascript("document.documentElement.style.setProperty('--sat','" + css + "px')", null);
+        float k = dp > 0 ? dp : 1;
+        int t = Math.round(satPx / k), b = Math.round(sabPx / k);
+        web.evaluateJavascript("(function(s){s.setProperty('--sat','" + t + "px');s.setProperty('--sab','" + b + "px')})(document.documentElement.style)", null);
     }
 
     /** Le moteur de la WebView s'est arrêté (mémoire, plantage) : on recharge au lieu de fermer l'app. */
