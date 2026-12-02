@@ -704,7 +704,7 @@ const PROFILES=[
   H:[["tractions",[10,12,17],"ooo"],["pompes",[30,36,42],"oee"],["abdos",[50,60,70],"oee"],["c3000",[T("13:12"),T("11:36"),T("10:29")],"ooo"],["c8km",[T("40:00"),T("36:48"),T("34:00")],"oee"],["ruck15",[T("3:00:00"),T("2:45:36"),T("2:33:00")],"oee"],["nage100",[120,110,102],"oee"]],
   F:[["tractions",[3,7,12],"oeo"],["pompes",[20,24,28],"oee"],["abdos",[40,48,56],"oee"],["c3000",[T("16:20"),T("14:39"),T("12:58")],"oeo"],["c8km",[T("44:00"),T("40:29"),T("37:24")],"oee"],["ruck15",[T("3:00:00"),T("2:45:36"),T("2:33:00")],"oee"],["nage100",[120,110,102],"oee"]],
   src:[["EMAC, dossier d'accueil OSC-E / OSC-P","https://www.terre.defense.gouv.fr/sites/default/files/amscc/EMAC%20-%20Formation%20OSC-E-P%20-%20Fiche%20renseignement.pdf"],["Arrêté du 30 août 2021, épreuves sportives","https://www.terre.defense.gouv.fr/sites/default/files/amscc/Arr%C3%AAt%C3%A9%20du%2030%20ao%C3%BBt%202021%20relatif%20aux%20%C3%A9preuves%20sportives.pdf"]]},
- {army:"terre",id:"oscs",n:{fr:"OSC Spécialiste cyber",en:"Contract officer (cyber)"},arm:{fr:"Armée de Terre",en:"French Army"},
+ {army:"terre",id:"oscs",n:{fr:"Officier cyber (OSC)",en:"Cyber officer (contract)"},arm:{fr:"Armée de Terre",en:"French Army"},
   H:[["lucleger",[6,8,10],"eee"],["tractions",[4,8,12],"eee"],["killy",[90,120,150],"eee"]],
   F:[["lucleger",[4.5,6,8],"eee"],["poulie",[20,32,45],"eee"],["killy",[90,120,150],"eee"]],
   note:{fr:"Recrutement sur dossier dès bac+3 en informatique, réseaux ou cyber, puis 3 mois de formation à Saint-Cyr Coëtquidan. Les épreuves sportives (Luc Léger, tractions ou tirage, chaise de Killy) sont passées sans barème éliminatoire publié : les seuils affichés sont estimés par l'app pour arriver en formation sans être en difficulté, un cran sous ceux de l'infanterie.",
@@ -745,7 +745,19 @@ const PROFILES=[
         en:"Official Air Force scale: minimum grade 12/20 required. 12/20 and 16/20 are interpolated between the published 10/20 and 20/20, applied to each event."},
   H:[["lucleger",[8.2,10.1,12],"eeo"],["tractions",[9,13,17],"eeo"],["killy",[104,136,168],"eeo"]],
   F:[["lucleger",[5.8,7.4,9],"eeo"],["poulie",[35,47,58],"eeo"],["killy",[104,136,168],"eeo"]],
-  src:[["Armée de l'Air, carnet de l'évalué","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"]]}
+  src:[["Armée de l'Air, carnet de l'évalué","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"]]},
+ {army:"marine",id:"oscsm",n:{fr:"Officier cyber (OSC)",en:"Cyber officer (contract)"},arm:{fr:"Marine nationale",en:"French Navy"},
+  H:[["lucleger",[6,8,10],"eee"],["tractions",[4,8,12],"eee"],["squats",[40,46,55],"eeo"]],
+  F:[["lucleger",[4.5,6,7],"eeo"],["poulie",[20,30,37],"eeo"],["squats",[38,43,53],"eeo"]],
+  note:{fr:"Officier sous contrat recruté sur dossier (bac+3 à bac+5 en informatique, réseaux ou cyber). Les épreuves sportives sont les épreuves communes de la Marine (Luc Léger, tractions ou tirage, squats), sans barème éliminatoire publié pour ce poste : minimum et bon sont estimés par l'app, un cran sous le matelot ; très bon = entrée ou haut du S1.",
+        en:"Contract officer selected on file (bachelor's to master's in IT, networks or cyber). The fitness tests are the Navy's common ones (beep test, pull-ups or pulldown, squats), with no published pass mark for this post: minimum and good are app estimates, one notch below the sailor profile; very good = S1 entry or top."},
+  src:[["Marine nationale, épreuves sportives (2022)","https://www.lamarinerecrute.fr/sites/default/files/orientationkit/documents/2022_MSRM_PAO_TRYPTIQUE_SPORT_C_151.pdf"]]},
+ {army:"air",id:"oscsa",n:{fr:"Officier cyber (OSC)",en:"Cyber officer (contract)"},arm:{fr:"Armée de l'Air et de l'Espace",en:"French Air and Space Force"},
+  H:[["lucleger",[6,8,10],"eee"],["tractions",[4,8,12],"eee"],["killy",[90,120,150],"eee"]],
+  F:[["lucleger",[4.5,6,8],"eee"],["poulie",[20,32,45],"eee"],["killy",[90,120,150],"eee"]],
+  note:{fr:"Officier sous contrat recruté sur dossier (bac+3 à bac+5 en informatique, réseaux ou cyber). Évaluation sportive de l'armée de l'Air (Luc Léger, tractions ou tirage poulie, chaise de Killy), sans note minimale exigée pour ce poste : les seuils sont estimés par l'app pour arriver en formation sans être en difficulté.",
+        en:"Contract officer selected on file (bachelor's to master's in IT, networks or cyber). Air Force fitness assessment (beep test, pull-ups or lat pulldown, wall sit), with no minimum grade required for this post: thresholds are app estimates to start training comfortably."},
+  src:[["Armée de l'Air, carnet de l'évalué (échelle de référence)","https://devenir-aviateur.gouv.fr/media/2556/download/carnet_evalue_AAE.pdf"]]}
 ];
 // CCPG armée de Terre, barème hommes : valeurs donnant 10, 15 et 20 points (null = terminer l'épreuve)
 const CCPG={
@@ -1995,7 +2007,7 @@ function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
 /* =========================================================
    Aide et à propos : les explications détaillées, hors des écrans
    ========================================================= */
-const APPV="2.4";let helpSec="";
+const APPV="2.4.1";let helpSec="";
 function openHelp(sec){helpSec=sec||"";if(sheetOpen())closeSheet();go("help")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-help]");if(b){e.preventDefault();openHelp(b.dataset.help)}});
 function helpSections(){const fr=L==="fr",P=(a,b)=>`<p>${esc(fr?a:b)}</p>`,U=(arr)=>`<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;

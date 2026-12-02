@@ -10,8 +10,8 @@ android {
         applicationId = "fr.ruck365.app"
         minSdk = 26          // icônes adaptatives
         targetSdk = 35
-        versionCode = 14
-        versionName = "2.4"
+        versionCode = 15
+        versionName = "2.4.1"
     }
 
     signingConfigs {
