@@ -813,7 +813,7 @@ function vHome(){
  const pr=r.pr;
  $("view").innerHTML=navBar(`<button class="ib" id="set" aria-label="${esc(t("settings"))}">${GEAR}</button>${plusBtn}`)+
  `<h1 class="title">${esc(t("today"))}</h1>
- <div class="card hero"><div><div class="sub">${esc(t("score",{y:T0.y}))}${st.me.name?` · ${esc(st.me.name)}`:""}</div><div class="big dot">${fmtN(T0.year)}</div>
+ <div class="card hero"><div><div class="sub">${esc(t("score",{y:T0.y}))}${st.me.name?` · ${esc(st.me.name)}`:""}</div><div class="big dot" style="${String(fmtN(T0.year)).length>9?"font-size:40px":String(fmtN(T0.year)).length>7?"font-size:52px":""}">${fmtN(T0.year)}</div>
    <div class="sub" style="margin-top:6px">${esc(t("thisWeek"))} · <b style="color:var(--label)">${fmtN(T0.week)} ${t("pts")}</b></div></div>
    ${ring(wkN,st.weekGoal)}
    <div class="week">${days.map(d=>`<div><b class="${d.on?"on":""} ${d.td?"td":""}"></b>${esc(d.l)}</div>`).join("")}</div>
@@ -1624,13 +1624,22 @@ function cxActs(v){if(typeof v==="string")return cxTextActs(v);let out=null;cons
  const walk=x=>{if(out||!x||typeof x!=="object")return;if(Array.isArray(x)){if(x.some(isA)){out=x.filter(isA);return}x.forEach(walk)}else Object.values(x).forEach(walk)};walk(v);return out||[]}
 const cxNum=v=>{if(typeof v==="number")return v;const m=String(v??"").replace(",",".").match(/-?\d+(\.\d+)?/);return m?+m[0]:NaN};
 const cxKey=(o,re,not)=>Object.keys(o).filter(k=>re.test(k)&&!(not&&not.test(k)));
-function cxMin(o){for(const k of cxKey(o,/dur|time|elapsed/i,/start|end|date|stamp|pace|zone|avg/i)){const v=o[k];
-  if(typeof v==="string"){if(/\d+:\d+/.test(v)){const p=v.trim().split(":").map(Number);return p.length===3?p[0]*60+p[1]+p[2]/60:p[0]+p[1]/60}
-   const h=v.match(/(\d+)\s*h/i),mi=v.match(/(\d+)\s*m(?!s)/i),se=v.match(/(\d+)\s*s/i);if(h||mi||se)return(h?+h[1]*60:0)+(mi?+mi[1]:0)+(se?+se[1]/60:0)}
-  const n=cxNum(v);if(!isFinite(n)||n<=0)continue;if(/min/i.test(k))return n;if(/hour/i.test(k))return n*60;if(/ms|milli/i.test(k))return n/6e4;return n/60}
+/* durée en minutes : clés de durée d'abord ; un horodatage (date) n'est jamais une durée */
+function cxMin(o){const bad=/start|end|date|stamp|pace|zone|avg|local|happen|create|update|upload|begin|time_?zone|offset/i;
+ const keys=[...cxKey(o,/dur|elapsed|total.?time|moving.?time|work.?time|sport.?time|active.?time/i,bad),...cxKey(o,/min/i,bad),...cxKey(o,/^time$|time$/i,bad)];
+ for(const k of [...new Set(keys)]){const v=o[k];let m=null;
+  if(typeof v==="string"&&!/\d{4}[-/.]\d{2}/.test(v)){if(/^\s*\d+:\d+(:\d+)?\s*$/.test(v)){const p=v.trim().split(":").map(Number);m=p.length===3?p[0]*60+p[1]+p[2]/60:p[0]+p[1]/60}
+   else{const h=v.match(/(\d+)\s*h/i),mi=v.match(/(\d+)\s*m(?!s|i?l)/i),se=v.match(/(\d+)\s*s/i);if(h||mi||se)m=(h?+h[1]*60:0)+(mi?+mi[1]:0)+(se?+se[1]/60:0)}}
+  if(m==null){const n=cxNum(v);if(!isFinite(n)||n<=0||n>=1e8)continue;
+   m=/ms|milli/i.test(k)?n/6e4:/min/i.test(k)?n:/hour/i.test(k)?n*60:n/60;
+   if(m>1440&&m/1000<=1440)m/=1000;   /* millisecondes non annoncées */
+   if(m>1440&&m/100<=1440)m/=100}     /* centièmes de seconde */
+  if(m>0&&m<=1440)return m}
  return 0}
-function cxKm(o){for(const k of cxKey(o,/dist/i)){const v=o[k],n=cxNum(v);if(!isFinite(n))continue;
-  if(/km/i.test(k)||/km/i.test(String(v)))return n;if(/(^|[^k])m$|meter|metre/i.test(k)||/\d\s*m\b/i.test(String(v)))return n/1000;return n>200?n/1000:n}
+function cxKm(o){for(const k of cxKey(o,/dist/i,/avg|pace|rate|per/i)){const v=o[k];let n=cxNum(v);if(!isFinite(n)||n<=0)continue;
+  if(/km/i.test(k)||/km/i.test(String(v)));else if(/(^|[^k])m$|meter|metre/i.test(k)||/\d\s*m\b/i.test(String(v)))n/=1000;else if(/cm|centi/i.test(k))n/=1e5;else if(n>200)n/=1000;
+  if(n>300&&n/100<=300)n/=100;          /* centimètres non annoncés */
+  if(n>0&&n<=300)return n}
  return 0}
 function cxDate(o){for(const k of cxKey(o,/date|day|start|time/i,/dur|elapsed|total|pace|end/i)){const v=o[k];
   if(typeof v==="string"){const a=v.trim().match(/^(\d{4})[-/.]?(\d{2})[-/.]?(\d{2})/);if(a)return`${a[1]}-${a[2]}-${a[3]}`;const b=v.trim().match(/^(\d{2})[/.](\d{2})[/.](\d{4})/);if(b)return`${b[3]}-${b[2]}-${b[1]}`}
@@ -1648,8 +1657,10 @@ const CX_CODE=c=>c>=100&&c<=101||c===103?"course":c===102?"trail":c===104||c===1
 function cxKind(o){const nk=cxKey(o,/sport.*name|^name$|^sport$|^activity$|sportType.*name|mode/i).map(k=>o[k]).find(v=>typeof v==="string")||"";
  const code=+(cxKey(o,/sport_?type|sport_?code|^sport$/i).map(k=>o[k]).find(v=>typeof v==="number"||/^\d+$/.test(v))||0);
  const n=nk.toLowerCase();if(n){for(const[re,k]of CX_NAME)if(re.test(n))return[k,nk];return["autre",nk]}return[CX_CODE(code),""]}
-function cxToSession(o){const idk=cxKey(o,/^label_?id$/i)[0];if(!idk)return null;const ext="coros:"+o[idk];
- const date=cxDate(o);if(!date)return null;const[k,nm]=cxKind(o);const km=Math.round(cxKm(o)*100)/100,min=Math.round(cxMin(o));
+function cxToSession(o){const idk=cxKey(o,/^label_?id$/i)[0];if(!idk)return null;const ext="coros:"+String(o[idk]).trim();
+ const date=cxDate(o);if(!date)return null;const[k,nm]=cxKind(o);const km=Math.round(cxKm(o)*100)/100;let mn=cxMin(o);
+ /* allure impossible (plus de 60 km/h à vélo, 30 km/h à pied) : la durée était en millisecondes et non en centièmes */
+ if(km>0&&mn>0&&mn/km<(k==="velo"?1:2)&&mn*10/km<(k==="velo"?10:25))mn*=10;const min=Math.round(mn);
  const KM=["course","trail","marche","rando"];let e;
  if(KM.includes(k)&&km>0)e={t:k,km,min};
  else if(k==="velo")e=km>0?{t:"velo",km,min}:{t:"velo",min:Math.max(1,min)};
@@ -1657,6 +1668,12 @@ function cxToSession(o){const idk=cxKey(o,/^label_?id$/i)[0];if(!idk)return null
  else if(FX[k]&&FX[k].f.length===1&&FX[k].f[0][0]==="min")e={t:k,min:Math.max(1,min)};
  else e={t:KM.includes(k)?"cardio":"autre",min:Math.max(1,min)};
  return{id:uid(),date,title:`${nm||tr(FX[e.t].n)} · COROS`,efforts:[e],rpe:null,notes:"",ext}}
+/* imports v1.1 à v1.6 : un horodatage pouvait être lu comme une durée. On retire ces séances
+   et on recule la date de synchro pour qu'elles reviennent avec les bonnes valeurs. */
+const cxAbsurd=e=>(+e.min||0)>1440||(+e.km||0)>300||(+e.m||0)>20000||(+e.reps||0)>2000||(+e.s||0)>36000||(FX[e.t]?.pts(e)||0)>5000;
+function cxRepair(){const bad=st.sessions.filter(x=>x.ext&&x.ext.startsWith("coros:")&&x.efforts.some(cxAbsurd));if(!bad.length)return 0;
+ const first=bad.reduce((m,x)=>x.date<m?x.date:m,"9999");st.sessions=st.sessions.filter(x=>!bad.includes(x));
+ st.coros.skip=st.coros.skip.filter(id=>!bad.some(x=>x.ext===id));if(!st.coros.last||first<st.coros.last)st.coros.last=first;st.coros.at=0;save();return bad.length}
 /* anciens imports (v1.1) : marche et rando avaient été convertis en ruck */
 function cxMigrate(){let n=0;for(const x of st.sessions){if(!x.ext||!x.ext.startsWith("coros:")||x.efforts.length!==1||x.efforts[0].t!=="ruck")continue;
   const nm=(x.title||"").toLowerCase();const k=/walk|marche/.test(nm)?"marche":/hik|rando|mountain|mtn|climb|trek/.test(nm)?"rando":null;if(!k)continue;
@@ -1738,7 +1755,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSh
 window.ruckBack=()=>{if(sheetOpen()){closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="prog"){go("ready");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
 window.__ruck={cxTextActs,notifPlan,rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
 const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet","prog"].includes(h0))view=h0;
-cxMigrate();applyLang();applyTheme();render();notifState();syncNotifs();
+cxRepair();cxMigrate();applyLang();applyTheme();render();notifState();syncNotifs();
 window.ruckGo=v=>{if(sheetOpen())closeSheet();if(["home","log","progress","rank","ready","advent","wallet","prog"].includes(v))go(v)};
 if(A&&A.notifAllowed&&!A.notifAllowed()&&!st.notifAsked&&(st.rem.on||(st.routine.on&&st.routine.rem)||st.notif.week.on)){st.notifAsked=true;save();setTimeout(()=>A.notifRequest(),1200)}
 function cxCheck(){if(!hasCoros())return;const cs=corosSt();
