@@ -15,18 +15,35 @@ import android.os.Build;
 import java.util.Calendar;
 import java.util.Locale;
 
-/** Affiche le rappel, sauf si une séance est déjà enregistrée aujourd'hui. */
+/**
+ * Affiche le rappel quotidien (sauf si une séance est déjà enregistrée aujourd'hui)
+ * ou le rappel de routine pompes du matin / du soir (sauf si ce créneau est déjà fait).
+ */
 public class ReminderReceiver extends BroadcastReceiver {
     private static final String CHANNEL = "rappels";
 
     @Override
     public void onReceive(Context c, Intent intent) {
         SharedPreferences p = c.getSharedPreferences(Reminders.PREFS, Context.MODE_PRIVATE);
-        if (!p.getBoolean("rem_on", false)) return;
         Calendar now = Calendar.getInstance();
         String today = String.format(Locale.ROOT, "%04d-%02d-%02d",
                 now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));
+        String slot = intent == null ? null : intent.getStringExtra("slot");
+        if (slot != null) {
+            Reminders.slot(c, slot);  // demain, même heure
+            if (!p.getBoolean("rt_on", false)) return;
+            String done = p.getString("rt_done", "");  // « aaaa-mm-jj|am,pm »
+            if (done.startsWith(today + "|") && done.substring(11).contains(slot)) return;
+            notify(c, p, "am".equals(slot) ? 2 : 3,
+                    p.getString("rt_" + slot + "_title", "Ruck 365"), p.getString("rt_body", ""));
+            return;
+        }
+        if (!p.getBoolean("rem_on", false)) return;
         if (today.equals(p.getString("last_active", ""))) return;
+        notify(c, p, 1, p.getString("rem_title", "Ruck 365"), p.getString("rem_body", null));
+    }
+
+    private static void notify(Context c, SharedPreferences p, int id, String title, String body) {
         if (Build.VERSION.SDK_INT >= 33
                 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
 
@@ -42,10 +59,10 @@ public class ReminderReceiver extends BroadcastReceiver {
 
         Notification.Builder b = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_mono)
-                .setContentTitle(p.getString("rem_title", "Ruck 365"))
-                .setContentText(p.getString("rem_body", fr ? "Pas encore de séance aujourd'hui." : "No session yet today."))
+                .setContentTitle(title)
+                .setContentText(body != null && !body.isEmpty() ? body : (fr ? "Pas encore de séance aujourd'hui." : "No session yet today."))
                 .setAutoCancel(true);
         if (tap != null) b.setContentIntent(tap);
-        nm.notify(1, b.build());
+        nm.notify(id, b.build());
     }
 }

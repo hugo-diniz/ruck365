@@ -245,6 +245,32 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::applyBars);
         }
 
+        /* ---- Routine pompes matin / soir ---- */
+
+        @JavascriptInterface
+        public void setRoutine(boolean on, boolean rem, int amH, int amM, int pmH, int pmM,
+                               String amTitle, String pmTitle, String body) {
+            prefs.edit()
+                    .putBoolean("rt_on", on).putBoolean("rt_rem", rem)
+                    .putInt("rt_am_h", amH).putInt("rt_am_m", amM)
+                    .putInt("rt_pm_h", pmH).putInt("rt_pm_m", pmM)
+                    .putString("rt_am_title", amTitle).putString("rt_pm_title", pmTitle)
+                    .putString("rt_body", body)
+                    .apply();
+            Reminders.slot(MainActivity.this, "am");
+            Reminders.slot(MainActivity.this, "pm");
+            if (on && rem && Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 8));
+            }
+        }
+
+        /** Créneaux faits aujourd'hui (« am », « pm », « am,pm ») : pas de rappel pour eux. */
+        @JavascriptInterface
+        public void markRoutine(String date, String slots) {
+            prefs.edit().putString("rt_done", (date == null ? "" : date) + "|" + (slots == null ? "" : slots)).apply();
+        }
+
         /* ---- COROS ---- */
 
         @JavascriptInterface

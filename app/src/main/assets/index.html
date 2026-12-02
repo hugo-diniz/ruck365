@@ -62,6 +62,9 @@ button.cell:active{background:var(--fill)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
 .big{font-size:clamp(50px,15vw,72px);line-height:.9}
 .ring{width:92px;height:92px}
+.rt-top{all:unset;display:flex;align-items:baseline;gap:10px;width:100%;cursor:pointer;flex-wrap:wrap}.rt-top b{font-size:17px}.rt-top .sub{flex:1}.rt-top .chev{align-self:center}
+.rt-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rt-t{background:var(--fill);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:88px;justify-content:space-between}
+.rt-t.ok{background:var(--good-fill,color-mix(in srgb,var(--green-f) 16%,transparent))}.rt-h{display:flex;align-items:center;gap:8px}.rt-h .sub{margin-left:auto}.rt-ok{color:var(--green);font-weight:700}.rt-t .btn.sm{width:100%}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .kpi{background:var(--card);border-radius:16px;padding:16px 14px}
 .kpi .v{font-size:26px;line-height:1}
@@ -345,7 +348,13 @@ const emptyIl=(n,title,txt)=>`<div class="emptyil">${illu(n)}${title?`<b>${esc(t
    Langues
    ========================================================= */
 const DICT={
-fr:{cxWatch:"Montre",cxTitle:"COROS",cxSub:"Activités et récupération depuis ta montre",
+fr:{ rtOff:"Désactivée",rtTitle:"Routine {n} pompes",rtAm:"Matin",rtPm:"Soir",rtDone:"Fait",rtDoIt:"J'ai fait",rtStreak:"{n} jour(s) d'affilée",rtStreak0:"Matin et soir, chaque jour",
+ rtHint:"Lance l'activité Force sur ta COROS et fais tes {n} pompes : la séance est validée à la synchro. Sinon, appuie sur « J'ai fait ».",
+ rtHintNoCx:"Fais tes {n} pompes puis appuie sur « J'ai fait ». Avec COROS connecté, l'activité Force de ta montre valide le créneau toute seule.",
+ rtAmT:"Pompes du matin",rtPmT:"Pompes du soir",rtSet:"Routine pompes",rtOn:"Routine matin et soir",rtCount:"Pompes par créneau",rtAmTime:"Rappel du matin",rtPmTime:"Rappel du soir",
+ rtRem:"Rappels",rtCx:"Valider avec la COROS",rtFoot:"Une activité Force de moins de 20 minutes sur ta COROS valide le créneau : avant midi pour le matin, après 16 h pour le soir. Si la montre a compté tes répétitions, ce nombre est repris. Journée complète : +50 $ sur Ruck Me.",
+ rtNotifAm:"{n} pompes du matin",rtNotifPm:"{n} pompes du soir",rtNotifBody:"Lance Force sur ta COROS, ou valide dans Ruck 365.",rtSaved:"Créneau validé",eRoutine:"Routine pompes complète",
+cxWatch:"Montre",cxTitle:"COROS",cxSub:"Activités et récupération depuis ta montre",
  cxIntro:"Ruck 365 lit toutes tes activités COROS (course, trail, marche, rando, vélo, natation, muscu, cardio, sports…) et les transforme en séances. Lecture seule : rien n'est modifié sur ton compte.",
  cxPrivacy:"La connexion passe par la page officielle COROS dans ton navigateur. Le jeton d'accès reste sur ce téléphone, hors de portée de l'interface.",
  cxRegion:"Serveur",cxEurope:"Europe",cxUSA:"États-Unis",cxChina:"Chine",cxFirst:"Premier import",cxDays30:"30 jours",cxDays90:"90 jours",cxYear:"Depuis janvier",
@@ -420,7 +429,13 @@ today:"Aujourd'hui",journal:"Journal",progress:"Progrès",ranking:"Classement",r
  weeks8:"Minutes de cardio, 8 dernières semaines",loadV:"charge {v}",ratio:"ratio {r}",
  catCardio:"Cardio",catRuck:"Ruck",catUpper:"Haut du corps",catLegs:"Jambes",catCore:"Tronc",catOther:"Autre",
  m_chest:"Pectoraux",m_shoulders:"Épaules",m_biceps:"Biceps",m_triceps:"Triceps",m_forearms:"Avant-bras",m_abs:"Abdos",m_obliques:"Obliques",m_lats:"Dorsaux",m_traps:"Trapèzes",m_lowerback:"Lombaires",m_glutes:"Fessiers",m_quads:"Quadriceps",m_hamstrings:"Ischios",m_calves:"Mollets",saveFail:"Sauvegarde impossible sur cet appareil",unitReps:"rép.",unitRep:"rép.",unitPalier:"palier",unitS:"s",unitTime:"temps"},
-en:{cxWatch:"Watch",cxTitle:"COROS",cxSub:"Activities and recovery from your watch",
+en:{ rtOff:"Off",rtTitle:"{n} push-up routine",rtAm:"Morning",rtPm:"Evening",rtDone:"Done",rtDoIt:"I did it",rtStreak:"{n} day(s) in a row",rtStreak0:"Morning and evening, every day",
+ rtHint:"Start the Strength activity on your COROS and do your {n} push-ups: the slot is ticked at the next sync. Or tap “I did it”.",
+ rtHintNoCx:"Do your {n} push-ups, then tap “I did it”. With COROS connected, your watch's Strength activity ticks the slot on its own.",
+ rtAmT:"Morning push-ups",rtPmT:"Evening push-ups",rtSet:"Push-up routine",rtOn:"Morning and evening routine",rtCount:"Push-ups per slot",rtAmTime:"Morning reminder",rtPmTime:"Evening reminder",
+ rtRem:"Reminders",rtCx:"Tick with COROS",rtFoot:"A Strength activity under 20 minutes on your COROS ticks the slot: before noon for the morning, after 4 pm for the evening. If the watch counted your reps, that number is used. Full day: +$50 on Ruck Me.",
+ rtNotifAm:"{n} morning push-ups",rtNotifPm:"{n} evening push-ups",rtNotifBody:"Start Strength on your COROS, or tick it in Ruck 365.",rtSaved:"Slot ticked",eRoutine:"Push-up routine complete",
+cxWatch:"Watch",cxTitle:"COROS",cxSub:"Activities and recovery from your watch",
  cxIntro:"Ruck 365 reads all your COROS activities (run, trail, walk, hike, bike, swim, strength, cardio, sports…) and turns them into sessions. Read-only: nothing changes on your account.",
  cxPrivacy:"You sign in on the official COROS page in your browser. The access token stays on this phone, out of reach of the interface.",
  cxRegion:"Server",cxEurope:"Europe",cxUSA:"US",cxChina:"China",cxFirst:"First import",cxDays30:"30 days",cxDays90:"90 days",cxYear:"Since January",
@@ -653,10 +668,10 @@ function ccpgPts(k,v,band){const a=CCPG[band][k];if(v==null||isNaN(v))return nul
    État et migration
    ========================================================= */
 const KEY="ruck365";
-const DEF={v:2,me:{name:"",sex:"H",age:25,bw:75,goal:"osce",id:""},sessions:[],tests:[],friends:{},advent:{done:{},kg:10},theme:"auto",lang:"auto",haptic:true,weekGoal:3,rem:{on:false,h:18,m:30},icon:"classic",wallet:{mv:[],goals:[],perks:null,cur:"$"},coros:{on:false,region:"",first:30,last:"",at:0,walkRuck:true,kg:10,auto:true,skip:[],h:null}};
+const DEF={v:2,me:{name:"",sex:"H",age:25,bw:75,goal:"osce",id:""},sessions:[],tests:[],friends:{},advent:{done:{},kg:10},theme:"auto",lang:"auto",haptic:true,weekGoal:3,rem:{on:false,h:18,m:30},icon:"classic",wallet:{mv:[],goals:[],perks:null,cur:"$"},routine:{on:true,n:25,am:"07:30",pm:"21:00",rem:true,coros:true},coros:{on:false,region:"",first:30,last:"",at:0,walkRuck:true,kg:10,auto:true,skip:[],h:null}};
 let st=JSON.parse(JSON.stringify(DEF));
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&(s.v===1||s.v===2)){st=Object.assign(st,s);st.me=Object.assign({},DEF.me,s.me||{});st.advent=Object.assign({},DEF.advent,s.advent||{});st.rem=Object.assign({},DEF.rem,s.rem||{});st.wallet=Object.assign({},DEF.wallet,s.wallet||{});st.coros=Object.assign({},DEF.coros,s.coros||{});st.v=2}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(t("saveFail"))}if(A&&A.markActive){const last=st.sessions.reduce((m,s)=>s.date>m?s.date:m,"");A.markActive(last)}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&(s.v===1||s.v===2)){st=Object.assign(st,s);st.me=Object.assign({},DEF.me,s.me||{});st.advent=Object.assign({},DEF.advent,s.advent||{});st.rem=Object.assign({},DEF.rem,s.rem||{});st.wallet=Object.assign({},DEF.wallet,s.wallet||{});st.coros=Object.assign({},DEF.coros,s.coros||{});st.routine=Object.assign({},DEF.routine,s.routine||{});st.v=2}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(t("saveFail"))}if(A&&A.markActive){const last=st.sessions.reduce((m,s)=>s.date>m?s.date:m,"");A.markActive(last)}if(A&&A.markRoutine){const d=rtDone(today());A.markRoutine(today(),[d.am&&"am",d.pm&&"pm"].filter(Boolean).join(","))}};
 const applyLang=()=>{L=st.lang==="auto"?((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"):st.lang;document.documentElement.lang=L};
 let view="home",rankPer="week",logYear=new Date().getFullYear(),logFilter="all";
 
@@ -785,6 +800,7 @@ function vHome(){
    <div class="week">${days.map(d=>`<div><b class="${d.on?"on":""} ${d.td?"td":""}"></b>${esc(d.l)}</div>`).join("")}</div>
    <div class="sub" style="grid-column:1/-1;margin-top:4px">${wkN>=WEEK_MIN?esc(t("bonusOk")):esc(tn("bonusLeft",WEEK_MIN-wkN))}</div></div>
  <div class="kpis"><div class="kpi"><div class="v dot">${fmtN(ys.km)}</div><div class="sub">${esc(t("kmRuck"))}</div></div><div class="kpi"><div class="v dot">${fmtN(ys.pu)}</div><div class="sub">${esc(t("pushups"))}</div></div><div class="kpi"><div class="v dot">${sk}</div><div class="sub">${esc(tn("streak",sk))}</div></div></div>
+ ${rtCard()}
  ${st.coros.on&&st.coros.h?`<div class="grp" style="margin-top:12px"><button class="cell" id="goCx">${cxChips()}${CHEV}</button></div>`:""}
  <button id="goWallet" style="all:unset;display:block;box-sizing:border-box;width:100%;margin-top:12px;cursor:pointer;border-radius:22px" aria-label="${esc(t("wallet"))}">${walletCard(walletState(),1)}</button>
  ${dec?`<div class="h">${esc(t("advent"))}</div><div class="grp"><button class="cell" id="goAdv"><span class="grow"><span class="t">${esc(tn("adventSub",nAd))}</span><br><span class="s">${esc(t("adventHint"))}</span></span>${CHEV}</button></div>`:""}
@@ -793,7 +809,7 @@ function vHome(){
  ${pr&&SUGG[pr.k]?`<div class="cell"><span class="grow"><span class="t">${esc(t("suggestion"))}</span><br><span class="s">${esc(tr(ADVICE[pr.k]))}</span></span><button class="btn sm" id="sugg">${esc(t("start"))}</button></div>`:""}</div>
  <div class="h">${esc(t("recent"))}</div>
  <div class="grp">${recent.length?recent.map(s=>sessCell(s,T0.per[s.id])).join("")+`<button class="cell" id="goLog"><span class="grow" style="color:var(--blue)">${esc(t("seeAll"))}</span>${CHEV}</button>`:emptyIl("walker",t("ilNoSess"),t("noSession"))}</div>`;
- $("set").onclick=settingsSheet;$("add").onclick=()=>sessionSheet();$("goWallet").onclick=()=>{rmV="home";go("wallet")};$("goReady").onclick=()=>go("ready");if($("goCx"))$("goCx").onclick=()=>corosSheet();
+ $("set").onclick=settingsSheet;$("add").onclick=()=>sessionSheet();$("goWallet").onclick=()=>{rmV="home";go("wallet")};$("goReady").onclick=()=>go("ready");if($("goCx"))$("goCx").onclick=()=>corosSheet();rtBind();
  if($("goLog"))$("goLog").onclick=()=>go("log");if($("goAdv"))$("goAdv").onclick=()=>go("advent");
  if($("sugg"))$("sugg").onclick=()=>sessionSheet(null,{title:tr(TESTS[pr.k].n),efforts:JSON.parse(JSON.stringify(SUGG[pr.k]))});
  bindSess();
@@ -959,6 +975,7 @@ function walletLedger(){
  for(const s of st.sessions){E.push({d:s.date,l:s.title||t("eSession"),a:Math.round(per[s.id]),k:"s",c:catOf(s)});if(s.advent)E.push({d:s.date,l:t("eAdvent",{n:s.advent.split("-")[1]}),a:100,k:"a"})}
  for(const w in weeks)if(weeks[w].bonus)E.push({d:weeks[w].first,l:t("eBonus",{w:+w.split("-W")[1]}),a:Math.round(weeks[w].bonus),k:"w"});
  const byK={};[...st.tests].sort((a,b)=>a.date<b.date?-1:1).forEach(r=>{const d=TESTS[r.k];if(!d)return;const b=byK[r.k];if(b!=null&&(d.up?r.v>b:r.v<b))E.push({d:r.date,l:t("eRecord",{n:tr(d.n)}),a:250,k:"r"});if(b==null||(d.up?r.v>b:r.v<b))byK[r.k]=r.v});
+ rtFullDays().forEach(d=>E.push({d,l:t("eRoutine"),a:50,k:"t"}));
  badgeList().filter(b=>b[2]).forEach(b=>E.push({d:"",l:t("eBadge",{n:tr(b[1])}),a:500,k:"b"}));
  for(const m of st.wallet.mv)E.push({d:m.d,l:m.l,a:m.a||0,sv:m.sv||0,k:m.k,id:m.id,e:m.e});
  return E}
@@ -1043,7 +1060,7 @@ function rmPerks(w){const P=st.wallet.perks;
   $("addPerk").onclick=()=>formSheet(t("newPerk"),[["n",t("goalName"),"text",t("perkPh")],["e",t("rmEmoji"),"text","🎁"],["p",t("price"),"number","1500"],["tier",t("rmTierReq")+" (0-4)","number","0"]],v=>{const pr=Math.round(+v.p),ti=Math.max(0,Math.min(4,Math.round(+v.tier)||0));
    if(!v.n.trim()||!(pr>0)){toast(t("badAmount"));return false}st.wallet.perks.push({id:uid(),n:v.n.trim().slice(0,30),e:[...(v.e.trim()||"🎁")].slice(0,2).join(""),p:pr,tier:ti});save();return true})})}
 function rmTxs(w){const H=w.E.filter(e=>e.d).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,80);
- const ic=e=>e.k==="p"?(e.e||"🎁"):e.k==="g"?"🎒":e.k==="r"?"📈":e.k==="w"?"⚡":e.k==="a"?"🎄":e.k==="b"?"🏅":`<i class="cd" style="background:var(--c-${e.c||"other"});width:14px;height:14px"></i>`;
+ const ic=e=>e.k==="p"?(e.e||"🎁"):e.k==="g"?"🎒":e.k==="r"?"📈":e.k==="w"?"⚡":e.k==="a"?"🎄":e.k==="b"?"🏅":e.k==="t"?"💪":`<i class="cd" style="background:var(--c-${e.c||"other"});width:14px;height:14px"></i>`;
  return rmHdr(t("rmTx"))+`<div class="rmwrap"><div class="rmglass">${H.length?H.map(e=>{const amt=e.k==="g"?-(e.sv||0):e.a;return `<div class="rmtx"><span class="ic">${ic(e)}</span><div class="m"><b>${esc(e.l)}</b><small>${esc(dShort(e.d))} ${e.d.slice(0,4)}</small></div><b class="${amt>=0?"plus":"minus"}">${amt>=0?"+":""}${esc(money(amt))}</b></div>`}).join(""):emptyIl("coins","",t("ilNoTx"))}</div><p class="rmfake">${esc(t("fake"))}.</p></div>`}
 function rmBind(fn){setTimeout(fn,0);return ""}
 function rmMove(toSav){const w=walletState();formSheet(toSav?t("rmSetAside"):t("rmTakeOut"),[["amt",t("amount"),"number",""]],v=>{const a=Math.round(+v.amt);const max=toSav?w.bal:w.sav;if(!(a>0)||a>max){toast(a>max?t("tooPoor"):t("badAmount"));return false}
@@ -1251,6 +1268,7 @@ function settingsSheet(){
   <div class="h">${esc(t("appearance"))}</div><div class="grp"><div class="in-cell">${seg("th",[["auto",t("auto")],["light",t("light")],["dark",t("dark")]],st.theme)}</div>
    <div class="in-cell"><label>${esc(t("icon"))}</label>${seg("ic",[["classic",t("classic")],["nothing","Nothing"]],cur)}</div>
    <div class="in-cell"><label for="hp">${esc(t("haptics"))}</label>${sw("hp",st.haptic)}</div></div>
+  <div class="h">${esc(t("rtSet"))}</div><div class="grp"><button class="cell" id="rtGo"><span class="grow"><span class="t">${esc(t("rtTitle",{n:st.routine.n}))}</span><br><span class="s">${esc(st.routine.on?`${st.routine.am} · ${st.routine.pm}`:t("rtOff"))}</span></span>${CHEV}</button></div>
   <div class="h">${esc(t("cxWatch"))}</div><div class="grp"><button class="cell" id="cxGo"><span class="grow"><span class="t">COROS</span><br><span class="s">${esc(st.coros.on?t("cxStatusOn")+" · "+cxLastTxt():t("cxSub"))}</span></span>${CHEV}</button></div>
   <div class="h">${esc(t("reminder"))}</div><div class="grp"><div class="in-cell"><label for="rm">${esc(t("reminder"))}</label>${sw("rm",st.rem.on)}</div>
    <div class="in-cell"><label for="rt">${esc(t("reminderTime"))}</label><input id="rt" type="time" value="${pad(st.rem.h)}:${pad(st.rem.m)}"></div></div>
@@ -1259,12 +1277,12 @@ function settingsSheet(){
   <div id="rsBox" hidden style="margin-top:10px"><textarea class="code" id="rsTxt" placeholder="${esc(t("importPh"))}"></textarea><div style="margin-top:10px"><button class="btn" id="rsGo">${esc(t("replaceAll"))}</button></div></div>
   <p class="foot">${esc(t("dataLocal"))}</p>`;
   const segBind=(id,fn)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{fn(b.dataset.v);save();draw()});
-  $("cl").onclick=()=>{closeSheet();render()};$("cxGo").onclick=()=>corosSheet(settingsSheet);
+  $("cl").onclick=()=>{closeSheet();render()};$("cxGo").onclick=()=>corosSheet(settingsSheet);$("rtGo").onclick=()=>routineSheet(settingsSheet);
   $("nm").onchange=e=>{st.me.name=e.target.value.trim().slice(0,24);save()};
   $("age").onchange=e=>{st.me.age=Math.max(16,Math.min(60,Math.round(+e.target.value)||25));save()};
   $("bw").onchange=e=>{st.me.bw=Math.max(35,Math.min(160,+e.target.value||75));save()};
   $("wg").onchange=e=>{st.weekGoal=Math.max(1,Math.min(14,Math.round(+e.target.value)||3));save()};
-  segBind("sx",v=>st.me.sex=v);segBind("lg",v=>{st.lang=v;applyLang();syncReminder()});segBind("th",v=>{st.theme=v;applyTheme()});
+  segBind("sx",v=>st.me.sex=v);segBind("lg",v=>{st.lang=v;applyLang();syncReminder();syncRoutine()});segBind("th",v=>{st.theme=v;applyTheme()});
   segBind("ic",v=>{st.icon=v;if(A&&A.setIcon){A.setIcon(v);toast(t("iconChanged"))}});
   $("hp").onchange=e=>{st.haptic=e.target.checked;save()};
   $("rm").onchange=e=>{st.rem.on=e.target.checked;save();syncReminder()};
@@ -1272,11 +1290,62 @@ function settingsSheet(){
   $("bk").onclick=()=>{const txt=JSON.stringify(st);if(A&&A.share)A.share(txt);else copy(txt)};
   $("rs").onclick=()=>{$("rsBox").hidden=false;$("rsTxt").focus()};
   let armed=false;$("rsGo").onclick=()=>{if(!armed){armed=true;$("rsGo").textContent=t("confirm");return}
-   try{const o=JSON.parse($("rsTxt").value);if(!(o.v===1||o.v===2)||!Array.isArray(o.sessions))throw 0;st=Object.assign(JSON.parse(JSON.stringify(DEF)),o);st.me=Object.assign({},DEF.me,o.me||{});st.advent=Object.assign({},DEF.advent,o.advent||{});st.rem=Object.assign({},DEF.rem,o.rem||{});st.coros=Object.assign({},DEF.coros,o.coros||{});st.v=2;save();applyLang();applyTheme();closeSheet();render();toast(t("imported"))}catch(e){toast(t("badBackup"))}};
+   try{const o=JSON.parse($("rsTxt").value);if(!(o.v===1||o.v===2)||!Array.isArray(o.sessions))throw 0;st=Object.assign(JSON.parse(JSON.stringify(DEF)),o);st.me=Object.assign({},DEF.me,o.me||{});st.advent=Object.assign({},DEF.advent,o.advent||{});st.rem=Object.assign({},DEF.rem,o.rem||{});st.coros=Object.assign({},DEF.coros,o.coros||{});st.routine=Object.assign({},DEF.routine,o.routine||{});st.v=2;save();applyLang();applyTheme();closeSheet();render();toast(t("imported"))}catch(e){toast(t("badBackup"))}};
  };
  lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw();
 }
 
+/* =========================================================
+   Routine pompes : matin et soir, validée par la COROS ou à la main
+   ========================================================= */
+const RT_IC={am:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="var(--orange-f)"/><g stroke="var(--orange-f)" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>`,
+ pm:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="var(--blue)"/></svg>`};
+function rtDone(date){const r={am:null,pm:null};for(const x of st.sessions)if(x.date===date&&x.routine&&!r[x.routine])r[x.routine]=x;return r}
+function rtFullDays(){const by={};for(const x of st.sessions)if(x.routine)(by[x.date]=by[x.date]||{})[x.routine]=1;return Object.keys(by).filter(d=>by[d].am&&by[d].pm)}
+function rtStreak(){const full=new Set(rtFullDays());const d=new Date();if(!full.has(iso(d)))d.setDate(d.getDate()-1);let n=0;while(full.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
+function rtCard(){const R=st.routine;if(!R.on)return"";const d=rtDone(today()),sk=rtStreak(),cx=hasCoros()&&st.coros.on;
+ const tile=sl=>{const x=d[sl];return`<div class="rt-t ${x?"ok":""}"><div class="rt-h">${RT_IC[sl]}<b>${esc(t(sl==="am"?"rtAm":"rtPm"))}</b><span class="sub">${esc(R[sl])}</span></div>
+  ${x?`<div><div class="rt-ok">✓ ${esc(t("rtDone"))}</div><div class="sub">${fmtN(x.efforts[0]?.reps||R.n)} ${esc(t("pushups"))}${x.ext?" · COROS":""}</div></div>`:`<button class="btn sm gray" data-rt="${sl}">${esc(t("rtDoIt"))}</button>`}</div>`};
+ return`<div class="card rt" style="margin-top:12px"><button class="rt-top" id="rtSet"><b>${esc(t("rtTitle",{n:R.n}))}</b><span class="sub">${esc(sk?tn("rtStreak",sk):t("rtStreak0"))}</span>${CHEV}</button>
+  <div class="rt-row">${tile("am")}${tile("pm")}</div>
+  ${d.am&&d.pm?"":`<p class="sub" style="margin:10px 0 0;line-height:1.4">${esc(t(cx?"rtHint":"rtHintNoCx",{n:R.n}))}</p>`}</div>`}
+function rtBind(){if($("rtSet"))$("rtSet").onclick=()=>routineSheet();
+ document.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{const sl=b.dataset.rt;const x={id:uid(),date:today(),title:t(sl==="am"?"rtAmT":"rtPmT"),efforts:[{t:"pompes",reps:st.routine.n}],rpe:null,notes:"",routine:sl};
+  st.sessions.push(x);save();haptic();render();toast(t("rtSaved"),t("undo"),()=>{st.sessions=st.sessions.filter(y=>y.id!==x.id);save();render()})})}
+function cxHour(o){for(const k of cxKey(o,/start|date|time|begin/i,/dur|elapsed|total|pace|end|zone/i)){const v=o[k];
+  if(typeof v==="number"&&v>1e9){const d=new Date(v>1e12?v:v*1000);if(!isNaN(d))return d.getHours()}
+  if(typeof v==="string"){const m=v.match(/(?:^|[T\s])(\d{1,2}):(\d{2})/);if(m&&+m[1]<24)return +m[1]}}return null}
+async function cxReps(o){try{const idk=cxKey(o,/^label_?id$/i)[0];const code=+(cxKey(o,/sport_?type|sport_?code/i).map(k=>o[k]).find(v=>/^\d+$/.test(String(v)))||402);
+  const v=cxData(await cxCall("getActivityDetail",{labelId:String(o[idk]),sportType:code}));
+  let n=cxPick(v,/total.?reps?|reps?.?total|total.?repetitions?/i);
+  if(n==null){let sum=0;const walk=x=>{if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return}for(const k in x){const y=x[k];if(/^(reps?|repetitions?)$/i.test(k)&&typeof y==="number")sum+=y;else if(typeof y==="object")walk(y)}};walk(v);if(sum)n=sum}
+  return n>0&&n<1000?Math.round(n):null}catch(e){if(e.auth)throw e;return null}}
+/* renvoie "merged" si l'activité a complété un créneau déjà validé à la main */
+async function rtFromCoros(s,o){const R=st.routine,e=s.efforts[0];if(!R.on||!R.coros||e.t!=="muscu"||(+e.min||0)>20)return null;
+ const d=rtDone(s.date);let h=cxHour(o);if(h==null&&s.date===today())h=new Date().getHours();
+ let sl=h==null?null:h<12?"am":h>=16?"pm":null;
+ if(!sl)sl=!(d.am&&d.am.ext)?"am":"pm";             /* heure inconnue ou entre 12 h et 16 h : premier créneau libre */
+ if(d[sl]&&d[sl].ext)sl=sl==="am"&&!(d.pm&&d.pm.ext)?"pm":null;if(!sl)return null;
+ const reps=(await cxReps(o))||R.n,title=`${t(sl==="am"?"rtAmT":"rtPmT")} · COROS`;
+ const man=d[sl];if(man&&!man.ext){man.ext=s.ext;man.title=title;man.efforts=[{t:"pompes",reps}];return"merged"}
+ s.efforts=[{t:"pompes",reps}];s.title=title;s.routine=sl;return"slot"}
+function syncRoutine(){const R=st.routine;if(!(A&&A.setRoutine))return;const hm=v=>{const[h,m]=String(v||"").split(":").map(Number);return[isNaN(h)?7:h,isNaN(m)?0:m]};
+ const[a,b]=hm(R.am),[c,d]=hm(R.pm);A.setRoutine(!!R.on,!!R.rem,a,b,c,d,t("rtNotifAm",{n:R.n}),t("rtNotifPm",{n:R.n}),t("rtNotifBody"));save()}
+function routineSheet(back){const R=st.routine;
+ const draw=()=>{$("sheet").innerHTML=`<div class="grabber"></div><div class="sbar">${back?`<button class="tbtn" id="rtBack">‹ ${esc(t("settings"))}</button>`:"<span></span>"}<span class="c">${esc(t("rtSet"))}</span><span class="r"><button class="tbtn b" id="rtOk">${esc(t("done"))}</button></span></div>
+  ${emptyIl("pullup","",t(hasCoros()&&st.coros.on?"rtHint":"rtHintNoCx",{n:R.n}))}
+  <div class="grp"><div class="in-cell"><label for="rtE">${esc(t("rtOn"))}</label>${sw("rtE",R.on)}</div>
+   <div class="in-cell"><label for="rtN">${esc(t("rtCount"))}</label><input id="rtN" type="number" min="1" max="300" inputmode="numeric" value="${R.n}"></div></div>
+  <div class="h">${esc(t("rtRem"))}</div><div class="grp"><div class="in-cell"><label for="rtR">${esc(t("rtRem"))}</label>${sw("rtR",R.rem)}</div>
+   <div class="in-cell"><label for="rtA">${esc(t("rtAmTime"))}</label><input id="rtA" type="time" value="${esc(R.am)}"></div>
+   <div class="in-cell"><label for="rtP">${esc(t("rtPmTime"))}</label><input id="rtP" type="time" value="${esc(R.pm)}"></div></div>
+  <div class="h">COROS</div><div class="grp"><div class="in-cell"><label for="rtC">${esc(t("rtCx"))}</label>${sw("rtC",R.coros)}</div></div>
+  <p class="foot">${esc(t("rtFoot"))}</p>`;
+  $("rtOk").onclick=()=>{closeSheet();render()};if($("rtBack"))$("rtBack").onclick=()=>back();
+  $("rtE").onchange=e=>{R.on=e.target.checked;syncRoutine()};$("rtR").onchange=e=>{R.rem=e.target.checked;syncRoutine()};$("rtC").onchange=e=>{R.coros=e.target.checked;save()};
+  $("rtN").onchange=e=>{R.n=Math.max(1,Math.min(300,Math.round(+e.target.value)||25));syncRoutine();draw()};
+  $("rtA").onchange=e=>{if(e.target.value){R.am=e.target.value;syncRoutine()}};$("rtP").onchange=e=>{if(e.target.value){R.pm=e.target.value;syncRoutine()}}};
+ lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw()}
 /* =========================================================
    COROS : serveur MCP officiel via le pont Android (jetons côté Java)
    ========================================================= */
@@ -1359,7 +1428,8 @@ async function corosSync(){if(!hasCoros()||CX.busy)return;CX.busy=true;if(CX.red
   for(const a=new Date(start);a<=end;a.setDate(a.getDate()+14)){const b=new Date(a);b.setDate(b.getDate()+13);if(b>end)b.setTime(end.getTime());
    const r=await cxCall("querySportRecords",{startDate:ymd(a),endDate:ymd(b),sportTypeCodes:[65535],minDistanceKm:0,maxDistanceKm:0,minDurationMinutes:0,maxDurationMinutes:0,maxAveragePace:"",locationKeyword:"",limit:50});
    const v=cxData(r);raw.push(typeof v==="string"?v:JSON.stringify(v));
-   for(const o of cxActs(v)){const s=cxToSession(o);if(!s||c.skip.includes(s.ext)||st.sessions.some(x=>x.ext===s.ext))continue;st.sessions.push(s);added++}}
+   for(const o of cxActs(v)){const s=cxToSession(o);if(!s||c.skip.includes(s.ext)||st.sessions.some(x=>x.ext===s.ext))continue;
+    if(await rtFromCoros(s,o)==="merged"){added++;continue}st.sessions.push(s);added++}}
   c.last=today();c.at=Date.now();c.err="";
   await corosHealth();
   toast(added?tn("cxAdded",added):t("cxNone"));if(added)haptic();
@@ -1415,9 +1485,9 @@ function go(v){view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"",
 $("scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSheet()});
 window.ruckBack=()=>{if(sheetOpen()){closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
-window.__ruck={cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
+window.__ruck={rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
 const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet"].includes(h0))view=h0;
-cxMigrate();applyLang();applyTheme();render();syncReminder();
+cxMigrate();applyLang();applyTheme();render();syncReminder();syncRoutine();
 if(hasCoros()){const cs=corosSt();if(st.coros.on&&!cs.connected){st.coros.on=false;save();render()}if(st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)setTimeout(corosSync,800)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hasCoros()&&st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)corosSync()});
 }

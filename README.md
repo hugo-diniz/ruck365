@@ -32,6 +32,10 @@ bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleu
   natation, muscu, cardio, aviron, corde, boxe, sports co et raquette, ski, ski de fond, kayak,
   yoga…), qui comptent pour le score, Ruck Me, les muscles et le cardio. Récupération, VO2max et FC de repos sur l'accueil. Synchro à l'ouverture
   (toutes les 6 h au plus) ou à la demande. Lecture seule. Voir « COROS » plus bas.
+- **Routine pompes** (accueil) : 25 pompes le matin et 25 le soir (nombre et heures réglables). Une activité
+  Force de moins de 20 minutes sur la COROS valide le créneau à la synchro (avant midi = matin, après 16 h =
+  soir, répétitions reprises si la montre les a comptées) ; sinon bouton « J'ai fait ». Rappels matin et
+  soir, sautés si le créneau est fait. Série de jours complets, +50 $ sur Ruck Me par journée complète.
 - **Rappel quotidien** (Android) : à l'heure choisie, sauté si tu as déjà une séance ce jour-là.
 
 ## Obtenir l'APK
