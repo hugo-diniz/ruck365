@@ -1,1 +1,64 @@
-# ruck365
+# Ruck 365 — suivi d'entraînement à l'année, score, classement et préparation militaire
+
+App Android (Java + WebView), hors ligne. Toutes les données restent sur le téléphone.
+
+## Ce que fait l'app
+Interface façon iOS aérée (listes groupées, barre d'onglets, feuilles modales), couleurs logiques :
+bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleur par type d'effort, en français ou en anglais
+(auto selon le téléphone, ou au choix dans Réglages). Thème clair, sombre ou auto.
+
+- **Aujourd'hui** : score de l'année, anneau de l'objectif hebdo, semaine en cours, séance conseillée
+  selon ton point faible pour l'objectif choisi, défi de l'Avent en décembre.
+- **Journal** : chaque séance et ses efforts (ruck km + charge avec % du poids, course, pompes,
+  tractions strictes ou élastique, abdos, squats, gainage, natation, vélo, autre), ressenti 1-10, notes.
+  Vue de l'année jour par jour, barres par mois, filtre par type, « refaire aujourd'hui », annulation
+  après suppression.
+- **Progrès › Corps** : muscles sollicités (14 groupes, du jaune au rouge selon la charge sur 72 h,
+  7 jours ou 30 jours). Cardio : cœur et électro animés au rythme de ta charge, jauge du rapport
+  charge 7 jours / 4 semaines, minutes de cardio des 8 dernières semaines.
+- **Progrès › Records / Badges** : records des 12 derniers mois avec courbe, 16 badges, tests, Avent.
+- **Ruck Me** : banque fictive de tes entraînements (monnaie sans valeur réelle), sur le modèle d'une appli
+  bancaire de jeu. Compte courant alimenté par tes séances (1 pt = 1 $), +10 % les semaines régulières,
+  +500 $ par badge, +250 $ par record, +100 $ par porte de l'Avent. Coffre Ruck à paliers (1 000, 5 000,
+  15 000, 40 000 $) : la carte change de couleur (Standard, Premium, Or, Platine, Noire) et la mascotte
+  — un sac à dos — change d'humeur et s'anime. Perks à débloquer selon la carte, historique des
+  transactions, $ ou €, écran d'ouverture animé, confettis aux paliers.
+- **Classement** : code à partager (WhatsApp, SMS…), semaine / mois / année, sans serveur.
+- **Prêt ?** : 8 objectifs militaires présentés tous pareil — ta valeur, minimum / bon / très bon,
+  barre de progression, niveau, ce qu'il te manque. Chaque seuil est marqué : officiel, repère (R) ou
+  estimé par l'app (≈), avec la règle et les sources.
+- **Montre COROS** (Réglages › Montre) : connexion au serveur MCP officiel de COROS, import des
+  activités en séances (course → course, marche/rando → ruck avec ta charge par défaut, vélo, natation,
+  muscu et autres en minutes), récupération, VO2max et FC de repos sur l'accueil. Synchro à l'ouverture
+  (toutes les 6 h au plus) ou à la demande. Lecture seule. Voir « COROS » plus bas.
+- **Rappel quotidien** (Android) : à l'heure choisie, sauté si tu as déjà une séance ce jour-là.
+
+## Obtenir l'APK
+1. **Android Studio** : File › Open sur ce dossier, puis Build › Build App Bundle(s) / APK(s) › Build APK(s).
+   L'APK est dans `app/build/outputs/apk/debug/`.
+2. **GitHub** : pousse ce dossier sur un dépôt ; le workflow `.github/workflows/build-apk.yml`
+   compile seul. Onglet Actions › dernier run › artefact `ruck365-apk`.
+
+Identifiant `fr.ruck365.app` : elle s'installe à côté de Ruck 24 sans la remplacer.
+
+## COROS
+COROS ouvre son serveur MCP aux apps sans demande d'accès (« Build on COROS MCP » : OAuth 2.0, un
+seul utilisateur, ses propres données). L'app fait tout côté Java (`Coros.java`, `CorosCore.java`) :
+découverte OAuth, enregistrement automatique du client, connexion PKCE dans le navigateur, retour sur
+`fr.ruck365.app://oauth/coros` (repli sur `http://127.0.0.1:47365/coros` si COROS refuse ce schéma),
+rafraîchissement du jeton, appels MCP (`querySportRecords`, `queryRecoveryStatus`,
+`queryFitnessAssessmentOverview`, `queryRestingHeartRate`). Le jeton est rangé dans les préférences
+privées de l'app et n'est jamais passé à la WebView.
+
+Non testé sur un vrai compte COROS : le flux complet a été vérifié contre un faux serveur qui suit
+les mêmes normes. Si la synchro coince, Réglages › Montre › COROS › Journal technique donne un
+rapport sans mot de passe ni jeton, à copier pour corriger la conversion.
+
+## Barèmes : à lire
+Les seuils sont dans `app/src/main/assets/index.html` (`PROFILES` et `CCPG`), chacun avec sa source.
+L'armée de Terre ne publie pas de barème complet pour la sélection des soldats : l'app le dit et
+utilise des repères. Vérifie toujours auprès de ton CIRFA avant une sélection.
+
+Police : Space Grotesk, licence SIL OFL 1.1. Illustrations et mascotte (SVG) dans `design/illustrations/`.
+
+Charte commune : violet de marque pour les actions, vert / orange / rouge pour les verdicts, Space Grotesk seule, illustrations plates uniquement dans les états vides.
