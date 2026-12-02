@@ -28,8 +28,9 @@ bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleu
   barre de progression, niveau, ce qu'il te manque. Chaque seuil est marqué : officiel, repère (R) ou
   estimé par l'app (≈), avec la règle et les sources.
 - **Montre COROS** (Réglages › Montre) : connexion au serveur MCP officiel de COROS, import des
-  activités en séances (course → course, marche/rando → ruck avec ta charge par défaut, vélo, natation,
-  muscu et autres en minutes), récupération, VO2max et FC de repos sur l'accueil. Synchro à l'ouverture
+  activités en séances, chaque mode natif gardant son type (course, trail, marche, rando, vélo,
+  natation, muscu, cardio, aviron, corde, boxe, sports co et raquette, ski, ski de fond, kayak,
+  yoga…), qui comptent pour le score, Ruck Me, les muscles et le cardio. Récupération, VO2max et FC de repos sur l'accueil. Synchro à l'ouverture
   (toutes les 6 h au plus) ou à la demande. Lecture seule. Voir « COROS » plus bas.
 - **Rappel quotidien** (Android) : à l'heure choisie, sauté si tu as déjà une séance ce jour-là.
 

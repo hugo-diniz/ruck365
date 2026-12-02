@@ -346,14 +346,14 @@ const emptyIl=(n,title,txt)=>`<div class="emptyil">${illu(n)}${title?`<b>${esc(t
    ========================================================= */
 const DICT={
 fr:{cxWatch:"Montre",cxTitle:"COROS",cxSub:"Activités et récupération depuis ta montre",
- cxIntro:"Ruck 365 lit tes activités COROS (course, marche, vélo, natation, muscu) et les transforme en séances. Lecture seule : rien n'est modifié sur ton compte.",
+ cxIntro:"Ruck 365 lit toutes tes activités COROS (course, trail, marche, rando, vélo, natation, muscu, cardio, sports…) et les transforme en séances. Lecture seule : rien n'est modifié sur ton compte.",
  cxPrivacy:"La connexion passe par la page officielle COROS dans ton navigateur. Le jeton d'accès reste sur ce téléphone, hors de portée de l'interface.",
  cxRegion:"Serveur",cxEurope:"Europe",cxUSA:"États-Unis",cxChina:"Chine",cxFirst:"Premier import",cxDays30:"30 jours",cxDays90:"90 jours",cxYear:"Depuis janvier",
  cxConnect:"Connecter COROS",cxOpening:"Ouverture de COROS…",cxConnected:"COROS connecté",cxDisconnect:"Déconnecter COROS",cxSure:"Confirmer la déconnexion",
  cxSync:"Synchroniser",cxSyncing:"Synchro en cours…",cxLast:"Dernière synchro {d}",cxNever:"Jamais synchronisé",cxStatusOn:"Connecté",
  cxAdded:"{n} séance(s) importée(s)",cxNone:"Rien de nouveau sur COROS",cxErr:"COROS ne répond pas. Réessaie plus tard.",cxReauth:"Reconnecte COROS",
  cxRec:"Récup",cxVo2:"VO2max",cxRhr:"FC repos",cxMapping:"Conversion",cxWalkRuck:"Marche et rando = ruck",cxKg:"Charge par défaut (kg)",cxAuto:"Synchro à l'ouverture",
- cxMapHint:"Course → Course · Marche/Rando → Ruck · Vélo → Vélo · Natation → Natation · Muscu et autres → minutes. Tu peux modifier chaque séance ensuite ; une séance supprimée n'est pas réimportée.",
+ cxMapHint:"Chaque mode de ta montre garde son type : course, trail, marche, rando, vélo, natation, muscu, cardio, aviron, corde, boxe, sports co et raquette, ski, ski de fond, kayak, yoga… Tous comptent pour le score, Ruck Me, les muscles et le cardio. Un ruck se saisit à la main (charge en kg). Une séance supprimée n'est pas réimportée.",
  cxLog:"Journal technique",cxLogHint:"À copier si la synchro coince : il ne contient ni mot de passe ni jeton.",cxAppOnly:"La liaison COROS fonctionne dans l'app Android, pas dans cet aperçu.",
  cxAgo:"à l'instant",
 today:"Aujourd'hui",journal:"Journal",progress:"Progrès",ranking:"Classement",ready:"Prêt ?",
@@ -421,14 +421,14 @@ today:"Aujourd'hui",journal:"Journal",progress:"Progrès",ranking:"Classement",r
  catCardio:"Cardio",catRuck:"Ruck",catUpper:"Haut du corps",catLegs:"Jambes",catCore:"Tronc",catOther:"Autre",
  m_chest:"Pectoraux",m_shoulders:"Épaules",m_biceps:"Biceps",m_triceps:"Triceps",m_forearms:"Avant-bras",m_abs:"Abdos",m_obliques:"Obliques",m_lats:"Dorsaux",m_traps:"Trapèzes",m_lowerback:"Lombaires",m_glutes:"Fessiers",m_quads:"Quadriceps",m_hamstrings:"Ischios",m_calves:"Mollets",saveFail:"Sauvegarde impossible sur cet appareil",unitReps:"rép.",unitRep:"rép.",unitPalier:"palier",unitS:"s",unitTime:"temps"},
 en:{cxWatch:"Watch",cxTitle:"COROS",cxSub:"Activities and recovery from your watch",
- cxIntro:"Ruck 365 reads your COROS activities (run, walk, bike, swim, strength) and turns them into sessions. Read-only: nothing changes on your account.",
+ cxIntro:"Ruck 365 reads all your COROS activities (run, trail, walk, hike, bike, swim, strength, cardio, sports…) and turns them into sessions. Read-only: nothing changes on your account.",
  cxPrivacy:"You sign in on the official COROS page in your browser. The access token stays on this phone, out of reach of the interface.",
  cxRegion:"Server",cxEurope:"Europe",cxUSA:"US",cxChina:"China",cxFirst:"First import",cxDays30:"30 days",cxDays90:"90 days",cxYear:"Since January",
  cxConnect:"Connect COROS",cxOpening:"Opening COROS…",cxConnected:"COROS connected",cxDisconnect:"Disconnect COROS",cxSure:"Confirm disconnect",
  cxSync:"Sync",cxSyncing:"Syncing…",cxLast:"Last sync {d}",cxNever:"Never synced",cxStatusOn:"Connected",
  cxAdded:"{n} session(s) imported",cxNone:"Nothing new on COROS",cxErr:"COROS isn't responding. Try again later.",cxReauth:"Reconnect COROS",
  cxRec:"Recovery",cxVo2:"VO2max",cxRhr:"Resting HR",cxMapping:"Conversion",cxWalkRuck:"Walks and hikes = ruck",cxKg:"Default load (kg)",cxAuto:"Sync when opening",
- cxMapHint:"Run → Run · Walk/Hike → Ruck · Bike → Bike · Swim → Swim · Strength and others → minutes. You can edit each session afterwards; a deleted session is not imported again.",
+ cxMapHint:"Each watch mode keeps its own type: run, trail, walk, hike, bike, swim, strength, cardio, rowing, jump rope, boxing, team and racket sports, ski, XC ski, paddling, yoga… All count toward your score, Ruck Me, muscles and cardio. Log rucks by hand (load in kg). A deleted session is not imported again.",
  cxLog:"Technical log",cxLogHint:"Copy it if sync gets stuck: it holds no password or token.",cxAppOnly:"The COROS link works in the Android app, not in this preview.",
  cxAgo:"just now",
 today:"Today",journal:"Log",progress:"Progress",ranking:"Ranking",ready:"Ready?",
@@ -534,15 +534,30 @@ const FX={
  squats:{n:{fr:"Squats",en:"Squats"},f:[["reps","reps"]],pts:e=>(+e.reps||0)*.5,rule:{fr:"0,5 pt par rep",en:"0.5 pt per rep"}},
  gainage:{n:{fr:"Gainage",en:"Plank"},f:[["s","s"]],pts:e=>(+e.s||0)*.2,rule:{fr:"1 pt par 5 s",en:"1 pt per 5 s"}},
  natation:{n:{fr:"Natation",en:"Swim"},f:[["m","m"]],pts:e=>(+e.m||0)*.15,rule:{fr:"15 pts par 100 m",en:"15 pts per 100 m"}},
- velo:{n:{fr:"Vélo",en:"Bike"},f:[["km","km"]],pts:e=>(+e.km||0)*2,rule:{fr:"2 pts par km",en:"2 pts per km"}},
+ velo:{n:{fr:"Vélo",en:"Bike"},f:[["km","km"],["min","min"]],pts:e=>+e.km?(+e.km)*2:(+e.min||0)*.8,rule:{fr:"2 pts par km (0,8 par minute sans distance)",en:"2 pts per km (0.8 per minute without distance)"}},
+ trail:{n:{fr:"Trail",en:"Trail run"},f:[["km","km"],["min","min"]],pts:e=>(+e.km||0)*10,rule:{fr:"10 pts par km",en:"10 pts per km"}},
+ marche:{n:{fr:"Marche",en:"Walk"},f:[["km","km"],["min","min"]],pts:e=>(+e.km||0)*3,rule:{fr:"3 pts par km",en:"3 pts per km"}},
+ rando:{n:{fr:"Rando / montagne",en:"Hike / mountain"},f:[["km","km"],["min","min"]],pts:e=>(+e.km||0)*6,rule:{fr:"6 pts par km",en:"6 pts per km"}},
+ muscu:{n:{fr:"Musculation",en:"Strength"},f:[["min","min"]],pts:e=>(+e.min||0)*1.5,rule:{fr:"1,5 pt par minute",en:"1.5 pts per minute"}},
+ cardio:{n:{fr:"Cardio / HIIT",en:"Cardio / HIIT"},f:[["min","min"]],pts:e=>(+e.min||0)*1.3,rule:{fr:"1,3 pt par minute",en:"1.3 pts per minute"}},
+ rameur:{n:{fr:"Aviron / rameur",en:"Rowing"},f:[["min","min"]],pts:e=>(+e.min||0)*1.5,rule:{fr:"1,5 pt par minute",en:"1.5 pts per minute"}},
+ corde:{n:{fr:"Corde à sauter",en:"Jump rope"},f:[["min","min"]],pts:e=>(+e.min||0)*2,rule:{fr:"2 pts par minute",en:"2 pts per minute"}},
+ combat:{n:{fr:"Boxe / combat",en:"Boxing"},f:[["min","min"]],pts:e=>(+e.min||0)*1.8,rule:{fr:"1,8 pt par minute",en:"1.8 pts per minute"}},
+ sportco:{n:{fr:"Sport co / raquette",en:"Team / racket sport"},f:[["min","min"]],pts:e=>(+e.min||0)*1.2,rule:{fr:"1,2 pt par minute",en:"1.2 pts per minute"}},
+ skifond:{n:{fr:"Ski de fond",en:"XC ski"},f:[["min","min"]],pts:e=>(+e.min||0)*1.6,rule:{fr:"1,6 pt par minute",en:"1.6 pts per minute"}},
+ ski:{n:{fr:"Ski / snowboard",en:"Ski / snowboard"},f:[["min","min"]],pts:e=>(+e.min||0)*.8,rule:{fr:"0,8 pt par minute",en:"0.8 pt per minute"}},
+ pagaie:{n:{fr:"Kayak / paddle",en:"Paddling"},f:[["min","min"]],pts:e=>(+e.min||0)*1,rule:{fr:"1 pt par minute",en:"1 pt per minute"}},
+ yoga:{n:{fr:"Yoga / Pilates",en:"Yoga / Pilates"},f:[["min","min"]],pts:e=>(+e.min||0)*.5,rule:{fr:"0,5 pt par minute",en:"0.5 pt per minute"}},
  autre:{n:{fr:"Autre",en:"Other"},f:[["min","min"]],pts:e=>(+e.min||0),rule:{fr:"1 pt par minute",en:"1 pt per minute"}}
 };
 const fxSum=e=>{const n=v=>fmtDec(+v||0);switch(e.t){
- case"ruck":return `${tr(FX.ruck.n)} ${n(e.km)} km · ${n(e.kg)} kg`;case"course":return `${tr(FX.course.n)} ${n(e.km)} km`;case"velo":return `${tr(FX.velo.n)} ${n(e.km)} km`;
+ case"ruck":return `${tr(FX.ruck.n)} ${n(e.km)} km · ${n(e.kg)} kg`;case"course":return `${tr(FX.course.n)} ${n(e.km)} km`;case"velo":return +e.km?`${tr(FX.velo.n)} ${n(e.km)} km`:`${tr(FX.velo.n)} ${n(e.min)} min`;
+ case"trail":case"marche":case"rando":return `${tr(FX[e.t].n)} ${n(e.km)} km`;
  case"gainage":return `${tr(FX.gainage.n)} ${n(e.s)} s`;case"natation":return `${tr(FX.natation.n)} ${n(e.m)} m`;case"autre":return `${n(e.min)} min`;
+ case"muscu":case"cardio":case"rameur":case"corde":case"combat":case"sportco":case"skifond":case"ski":case"pagaie":case"yoga":return `${tr(FX[e.t].n)} ${n(e.min)} min`;
  default:return `${n(e.reps)} ${tr(FX[e.t].n).toLowerCase()}`}};
 const DAILY_CAP=300,WEEK_BONUS=.10,WEEK_MIN=3;
-const CAT={ruck:"ruck",course:"cardio",velo:"cardio",natation:"cardio",pompes:"upper",tractions:"upper",elastique:"upper",squats:"legs",abdos:"core",gainage:"core",autre:"other"};
+const CAT={trail:"cardio",marche:"cardio",rando:"ruck",muscu:"upper",cardio:"cardio",rameur:"cardio",corde:"cardio",combat:"upper",sportco:"cardio",skifond:"cardio",ski:"legs",pagaie:"upper",yoga:"core",ruck:"ruck",course:"cardio",velo:"cardio",natation:"cardio",pompes:"upper",tractions:"upper",elastique:"upper",squats:"legs",abdos:"core",gainage:"core",autre:"other"};
 const CATN={cardio:"catCardio",ruck:"catRuck",upper:"catUpper",legs:"catLegs",core:"catCore",other:"catOther"};
 function catOf(s){const by={};for(const e of s.efforts){const c=CAT[e.t]||"other";by[c]=(by[c]||0)+(FX[e.t]?.pts(e)||0)}let b="other",m=-1;for(const c in by)if(by[c]>m){m=by[c];b=c}return b}
 const catLegend=()=>`<div class="legend">${Object.keys(CATN).map(c=>`<span><i class="cd" style="background:var(--c-${c})"></i>${esc(t(CATN[c]))}</span>`).join("")}</div>`;
@@ -843,8 +858,13 @@ const MUS=["chest","shoulders","biceps","triceps","forearms","abs","obliques","l
 const MW={ruck:{quads:.8,glutes:.7,calves:.8,hamstrings:.5,traps:.45,lowerback:.5,abs:.3,shoulders:.2},course:{quads:.7,hamstrings:.6,calves:.9,glutes:.5,abs:.2},
  velo:{quads:.9,calves:.5,glutes:.5,hamstrings:.4},natation:{lats:.8,shoulders:.9,triceps:.4,chest:.4,abs:.4,obliques:.3},pompes:{chest:1,triceps:.8,shoulders:.6,abs:.35},
  tractions:{lats:1,biceps:.8,forearms:.6,traps:.5,shoulders:.3,abs:.3},elastique:{lats:.9,biceps:.7,forearms:.5,traps:.4,shoulders:.3},abdos:{abs:1,obliques:.5,quads:.15},
- squats:{quads:1,glutes:.8,hamstrings:.4,calves:.3,lowerback:.2},gainage:{abs:.8,obliques:.6,lowerback:.5,shoulders:.3},autre:{quads:.2,chest:.2,lats:.2,abs:.2,shoulders:.2,glutes:.2}};
-const NORM={ruck:1,course:2.5,velo:1.5,natation:1,pompes:1,tractions:1.5,elastique:1.3,abdos:1.2,squats:1.2,gainage:1.5,autre:1};
+ squats:{quads:1,glutes:.8,hamstrings:.4,calves:.3,lowerback:.2},gainage:{abs:.8,obliques:.6,lowerback:.5,shoulders:.3},autre:{quads:.2,chest:.2,lats:.2,abs:.2,shoulders:.2,glutes:.2},
+ trail:{quads:.9,calves:.9,glutes:.7,hamstrings:.6,abs:.3},marche:{quads:.4,calves:.5,glutes:.3,hamstrings:.3},rando:{quads:.8,glutes:.7,calves:.7,hamstrings:.5,lowerback:.3},
+ muscu:{chest:.6,shoulders:.6,lats:.6,biceps:.5,triceps:.5,quads:.6,glutes:.5,hamstrings:.4,abs:.4,lowerback:.4,traps:.4},cardio:{quads:.5,calves:.5,glutes:.4,shoulders:.3,abs:.4},
+ rameur:{lats:.8,quads:.7,glutes:.6,hamstrings:.5,biceps:.4,lowerback:.5,traps:.4},corde:{calves:1,quads:.4,shoulders:.4,forearms:.4},combat:{shoulders:.9,chest:.5,triceps:.5,obliques:.7,abs:.5,calves:.4},
+ sportco:{quads:.6,calves:.6,hamstrings:.5,glutes:.4,shoulders:.3},skifond:{quads:.6,glutes:.5,lats:.6,triceps:.5,shoulders:.4,abs:.4},ski:{quads:.9,glutes:.6,hamstrings:.3,abs:.3},
+ pagaie:{lats:.8,shoulders:.7,obliques:.6,biceps:.4,abs:.4},yoga:{abs:.5,obliques:.4,lowerback:.5,hamstrings:.4,shoulders:.3}};
+const NORM={trail:2,marche:2.5,rando:1.2,muscu:1.5,cardio:1.5,rameur:1.5,corde:1.5,combat:1.5,sportco:1.5,skifond:1.5,ski:1.5,pagaie:1.5,yoga:1.5,ruck:1,course:2.5,velo:1.5,natation:1,pompes:1,tractions:1.5,elastique:1.3,abdos:1.2,squats:1.2,gainage:1.5,autre:1};
 const HTH={"72":[12,50,110],"7":[40,150,320],"30":[150,500,1100]};
 function muscleLoad(mode){const now=Date.now(),out={};MUS.forEach(m=>out[m]=0);const days=mode==="72"?4:+mode;
  for(const s of st.sessions){const age=Math.max(0,(now-(parseD(s.date).getTime()+18*3.6e6))/3.6e6);if(age>days*24)continue;
@@ -859,7 +879,10 @@ function heatCss(x,skin){const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice
 function cssHex(v){const d=document.createElement("i");d.style.color=`var(${v})`;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();const m=c.match(/\d+/g).map(Number);return "#"+m.slice(0,3).map(x=>x.toString(16).padStart(2,"0")).join("")}
 
 /* ---------- charge cardio ---------- */
-function cardioMin(e){if(e.t==="course")return +e.min||(+e.km||0)*6;if(e.t==="ruck")return +e.min||(+e.km||0)*11;if(e.t==="velo")return (+e.km||0)*3;if(e.t==="natation")return (+e.m||0)/100*2.5;return 0}
+const CARDIO_MIN={trail:9,marche:12,rando:15};
+function cardioMin(e){if(CARDIO_MIN[e.t])return +e.min||(+e.km||0)*CARDIO_MIN[e.t];
+ if(["cardio","rameur","corde","combat","sportco","skifond","ski","pagaie"].includes(e.t))return +e.min||0;if(e.t==="velo"&&!+e.km)return +e.min||0;
+ if(e.t==="course")return +e.min||(+e.km||0)*6;if(e.t==="ruck")return +e.min||(+e.km||0)*11;if(e.t==="velo")return (+e.km||0)*3;if(e.t==="natation")return (+e.m||0)/100*2.5;return 0}
 function cardioStats(){const now=new Date();const d0=iso(now);const back=n=>{const d=new Date(now);d.setDate(d.getDate()-n);return iso(d)};
  const a7=back(6),c35=back(34);let acute=0,chronic=0;const wk={};
  for(const s of st.sessions){const mins=s.efforts.reduce((a,e)=>a+cardioMin(e),0);if(!mins)continue;const load=mins*(s.rpe||6);
@@ -1294,26 +1317,31 @@ function cxDate(o){for(const k of cxKey(o,/date|day|start|time/i,/dur|elapsed|to
   if(typeof v==="number"&&v>1e9){const d=new Date(v>1e12?v:v*1000);if(!isNaN(d))return iso(d)}
   if(typeof v==="number"&&v>19000000&&v<30000000){const s=String(v);return`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}`}}
  return""}
+/* modes COROS → efforts Ruck 365 (nom du mode d'abord, code de sport en secours) */
+const CX_NAME=[[/trail/,"trail"],[/run|course|jog/,"course"],[/walk|marche/,"marche"],[/hik|rando|mountain|mtn|floor climb|trek/,"rando"],
+ [/bike|cycl|v[ée]lo|ride|gravel|mtb/,"velo"],[/swim|nat|open water/,"natation"],[/strength|muscu|weight/,"muscu"],
+ [/row/,"rameur"],[/xc ski|cross.?country|nordic|fond/,"skifond"],[/ski|snowboard/,"ski"],[/rope|corde/,"corde"],[/box|combat|martial/,"combat"],
+ [/basket|football|soccer|padel|pickle|tennis|badminton|frisbee|volley|hand|rugby|squash|golf|skate/,"sportco"],[/yoga|pilates|stretch/,"yoga"],
+ [/flatwater|kayak|paddle|canoe|sup|whitewater/,"pagaie"],[/cardio|hiit|hybrid|elliptic|triathlon|multisport|training|indoor climb|boulder|climb/,"cardio"]];
+const CX_CODE=c=>c>=100&&c<=101||c===103?"course":c===102?"trail":c===104||c===105?"rando":c===900?"marche":c>=200&&c<300?"velo":c===300||c===301?"natation":
+ c===402?"muscu":c===400||c===401||c>=10000?"cardio":c===500||c===501?"ski":c===502?"skifond":c===700||c===701?"rameur":c===901?"corde":"autre";
 function cxKind(o){const nk=cxKey(o,/sport.*name|^name$|^sport$|sportType.*name|mode/i).map(k=>o[k]).find(v=>typeof v==="string")||"";
  const code=+(cxKey(o,/sport_?type|sport_?code|^sport$/i).map(k=>o[k]).find(v=>typeof v==="number"||/^\d+$/.test(v))||0);
- const n=nk.toLowerCase();
- if(/indoor climb|boulder/.test(n))return["autre",nk];
- if(/run|course|track|jog/.test(n))return["course",nk];
- if(/hik|walk|march|rando|mountain|trek/.test(n))return["walk",nk];
- if(/bike|cycl|v[ée]lo|ride|gravel/.test(n))return["velo",nk];
- if(/swim|nat/.test(n))return["natation",nk];
- if(n)return["autre",nk];
- if(code>=100&&code<104)return["course",""];if(code===104||code===105||code===900)return["walk",""];
- if(code>=200&&code<300)return["velo",""];if(code===300||code===301)return["natation",""];return["autre",""]}
+ const n=nk.toLowerCase();if(n){for(const[re,k]of CX_NAME)if(re.test(n))return[k,nk];return["autre",nk]}return[CX_CODE(code),""]}
 function cxToSession(o){const idk=cxKey(o,/^label_?id$/i)[0];if(!idk)return null;const ext="coros:"+o[idk];
  const date=cxDate(o);if(!date)return null;const[k,nm]=cxKind(o);const km=Math.round(cxKm(o)*100)/100,min=Math.round(cxMin(o));
- const c=st.coros;let e;
- if(k==="course"&&km>0)e={t:"course",km,min};
- else if(k==="walk"&&km>0)e=c.walkRuck?{t:"ruck",km,kg:+c.kg||0,min}:{t:"autre",min};
- else if(k==="velo"&&km>0)e={t:"velo",km};
+ const KM=["course","trail","marche","rando"];let e;
+ if(KM.includes(k)&&km>0)e={t:k,km,min};
+ else if(k==="velo")e=km>0?{t:"velo",km,min}:{t:"velo",min:Math.max(1,min)};
  else if(k==="natation"&&km>0)e={t:"natation",m:Math.round(km*1000)};
- else e={t:"autre",min:Math.max(1,min)};
+ else if(FX[k]&&FX[k].f.length===1&&FX[k].f[0][0]==="min")e={t:k,min:Math.max(1,min)};
+ else e={t:KM.includes(k)?"cardio":"autre",min:Math.max(1,min)};
  return{id:uid(),date,title:`${nm||tr(FX[e.t].n)} · COROS`,efforts:[e],rpe:null,notes:"",ext}}
+/* anciens imports (v1.1) : marche et rando avaient été convertis en ruck */
+function cxMigrate(){let n=0;for(const x of st.sessions){if(!x.ext||!x.ext.startsWith("coros:")||x.efforts.length!==1||x.efforts[0].t!=="ruck")continue;
+  const nm=(x.title||"").toLowerCase();const k=/walk|marche/.test(nm)?"marche":/hik|rando|mountain|mtn|climb|trek/.test(nm)?"rando":null;if(!k)continue;
+  const e=x.efforts[0];x.efforts=[{t:k,km:+e.km||0,min:+e.min||0}];n++}
+ if(n)save();return n}
 function cxPick(v,re){let last=null;const walk=x=>{if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(walk);return}
  for(const k in x){const y=x[k];if(re.test(k)&&(typeof y==="number"||(typeof y==="string"&&/^\s*\d+(\.\d+)?\s*%?\s*$/.test(y))))last=cxNum(y);else if(typeof y==="object")walk(y)}};walk(v);return last}
 async function corosHealth(){const h=Object.assign({},st.coros.h||{});
@@ -1355,8 +1383,6 @@ function corosSheet(back){
     ${c.h?`<div class="cell">${cxChips()}</div>`:""}</div>
    ${c.err?`<p class="foot" style="color:var(--red)">${esc(c.err)}</p>`:""}
    <div class="h">${esc(t("cxMapping"))}</div><div class="grp">
-    <div class="in-cell"><label for="cxW">${esc(t("cxWalkRuck"))}</label>${sw("cxW",c.walkRuck)}</div>
-    <div class="in-cell"><label for="cxK">${esc(t("cxKg"))}</label><input id="cxK" type="number" min="0" max="60" inputmode="decimal" value="${c.kg}"></div>
     <div class="in-cell"><label for="cxA">${esc(t("cxAuto"))}</label>${sw("cxA",c.auto)}</div></div>
    <p class="foot">${esc(t("cxMapHint"))}</p>
    <div class="grp"><button class="cell" id="cxL"><span class="grow" style="color:var(--blue)">${esc(t("cxLog"))}</span></button><button class="cell" id="cxD"><span class="grow" style="color:var(--red)">${esc(t("cxDisconnect"))}</span></button></div>
@@ -1367,8 +1393,6 @@ function corosSheet(back){
   segBind("cxR",v=>c.region=v);segBind("cxF",v=>c.first=v==="year"?"year":+v);
   if($("cxCon"))$("cxCon").onclick=()=>{c.err="";c.last="";save();A.corosConnect(c.region||"");toast(t("cxOpening"))};
   if($("cxSy"))$("cxSy").onclick=()=>corosSync();
-  if($("cxW"))$("cxW").onchange=e=>{c.walkRuck=e.target.checked;save()};
-  if($("cxK"))$("cxK").onchange=e=>{c.kg=Math.max(0,Math.min(60,+e.target.value||0));save()};
   if($("cxA"))$("cxA").onchange=e=>{c.auto=e.target.checked;save()};
   if($("cxL"))$("cxL").onclick=()=>{const box=$("cxLogBox");box.hidden=!box.hidden;
    $("cxLogT").value=`Ruck 365 · ${new Date().toISOString()}\n${A.corosLog?A.corosLog():""}\n--- ${L==="fr"?"dernière réponse":"last response"}\n${CX.raw||"—"}`};
@@ -1393,7 +1417,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSh
 window.ruckBack=()=>{if(sheetOpen()){closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
 window.__ruck={cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
 const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet"].includes(h0))view=h0;
-applyLang();applyTheme();render();syncReminder();
+cxMigrate();applyLang();applyTheme();render();syncReminder();
 if(hasCoros()){const cs=corosSt();if(st.coros.on&&!cs.connected){st.coros.on=false;save();render()}if(st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)setTimeout(corosSync,800)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hasCoros()&&st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)corosSync()});
 }
