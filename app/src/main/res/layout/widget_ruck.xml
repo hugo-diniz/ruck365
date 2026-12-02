@@ -36,7 +36,7 @@
             android:id="@+id/w_week"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#B9B4D6"
+            android:textColor="#B4B4BA"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -70,7 +70,7 @@
                 android:id="@+id/w_am_s"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#A894FF"
+                android:textColor="#FF5A5F"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -97,7 +97,7 @@
                 android:id="@+id/w_pm_s"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#A894FF"
+                android:textColor="#FF5A5F"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
@@ -109,6 +109,6 @@
         android:layout_marginTop="10dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="#D8D4F0"
+        android:textColor="#DADADF"
         android:textSize="12sp" />
 </LinearLayout>

@@ -11,18 +11,32 @@
 @font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700}
 
 /* Style iOS, lisible et aéré. Police de la charte : Space Grotesk (texte et grands chiffres, 700 serré).
-   Couleurs logiques : bleu = action, vert = bien, orange = minimum / attention, rouge = à travailler.
+   Couleurs logiques : rouge de la marque = action (violet dans Ruck Me), vert = bien, orange = minimum / attention, rouge = à travailler.
    Catégories d'effort : cardio rose, ruck brun, haut du corps violet, jambes orange, tronc turquoise. */
-:root{--bg:#F3F2F9;--card:#FFFFFF;--label:#14112B;--label2:#57536E;--label3:#8C88A3;--sep:rgba(60,50,120,.14);--fill:rgba(91,63,224,.08);
+:root{--bg:#F2F2F0;--card:#FFFFFF;--label:#151515;--label2:#55555A;--label3:#8A8A8F;--sep:rgba(60,60,67,.14);--fill:rgba(215,25,33,.07);
+ --blue:#D71921;--on-blue:#FFFFFF;--red:#A30015;--orange:#A84B00;--green:#1E7B34;--red-f:#FF3B30;--orange-f:#FF9500;--green-f:#34C759;--yellow-f:#FFCC00;--blue-f:#D71921;
+ --c-cardio:#FF2D55;--c-ruck:#A2845E;--c-upper:#AF52DE;--c-legs:#FF9500;--c-core:#30B0C7;--c-other:#8E8E93;
+ --il-v:#D71921;--il-vl:#F3A9AC;--il-la:#FBE8E8;--il-g:#34C759;--il-o:#FF9F0A;--il-s:#F4D3B0;--il-i:#1C1414;--il-w:#FFFFFF;--il-y:#FFD60A;
+ --hm:100%;--skin:#D1D1D6;--bar:rgba(242,242,240,.88);--sheet:#F2F2F0;--seg:#FFFFFF;--shadow:0 1px 3px rgba(20,20,20,.12)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B0B0C;--card:#1A1A1C;--label:#F4F4F5;--label2:#B4B4BA;--label3:#8A8A8F;--sep:rgba(255,255,255,.13);--fill:rgba(255,90,95,.13);
+ --blue:#FF5A5F;--on-blue:#0B0B0C;--red:#FF7B73;--orange:#FFB340;--green:#30D158;--red-f:#FF453A;--orange-f:#FF9F0A;--green-f:#30D158;--yellow-f:#FFD60A;--blue-f:#FF5A5F;
+ --il-v:#FF5A5F;--il-vl:#7A2C30;--il-la:#2A1C1E;--il-g:#30D158;--il-o:#FF9F0A;--il-s:#C9A27E;--il-i:#EDEDED;--il-w:#2A2A2D;--il-y:#FFD60A;
+ --hm:26%;--skin:#48484A;--bar:rgba(11,11,12,.86);--sheet:#1A1A1C;--seg:#3A3A3C;--shadow:none}}
+:root[data-theme=dark]{--bg:#0B0B0C;--card:#1A1A1C;--label:#F4F4F5;--label2:#B4B4BA;--label3:#8A8A8F;--sep:rgba(255,255,255,.13);--fill:rgba(255,90,95,.13);
+ --blue:#FF5A5F;--on-blue:#0B0B0C;--red:#FF7B73;--orange:#FFB340;--green:#30D158;--red-f:#FF453A;--orange-f:#FF9F0A;--green-f:#30D158;--yellow-f:#FFD60A;--blue-f:#FF5A5F;
+ --il-v:#FF5A5F;--il-vl:#7A2C30;--il-la:#2A1C1E;--il-g:#30D158;--il-o:#FF9F0A;--il-s:#C9A27E;--il-i:#EDEDED;--il-w:#2A2A2D;--il-y:#FFD60A;
+ --hm:26%;--skin:#48484A;--bar:rgba(11,11,12,.86);--sheet:#1A1A1C;--seg:#3A3A3C;--shadow:none}
+/* Ruck Me garde son violet */
+body.rmode{--bg:#F3F2F9;--card:#FFFFFF;--label:#14112B;--label2:#57536E;--label3:#8C88A3;--sep:rgba(60,50,120,.14);--fill:rgba(91,63,224,.08);
  --blue:#5B3FE0;--on-blue:#FFFFFF;--red:#C4001A;--orange:#A84B00;--green:#1E7B34;--red-f:#FF3B30;--orange-f:#FF9500;--green-f:#34C759;--yellow-f:#FFCC00;--blue-f:#5B3FE0;
  --c-cardio:#FF2D55;--c-ruck:#A2845E;--c-upper:#AF52DE;--c-legs:#FF9500;--c-core:#30B0C7;--c-other:#8E8E93;
  --il-v:#5B3FE0;--il-vl:#B9AEF7;--il-la:#ECE9FB;--il-g:#34C759;--il-o:#FF9F0A;--il-s:#F4D3B0;--il-i:#1B1640;--il-w:#FFFFFF;--il-y:#FFD60A;
  --hm:100%;--skin:#D1D1D6;--bar:rgba(243,242,249,.88);--sheet:#F3F2F9;--seg:#FFFFFF;--shadow:0 1px 3px rgba(20,17,43,.12)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0C0B14;--card:#1A1826;--label:#F2F0FA;--label2:#B3AFC8;--label3:#8C88A3;--sep:rgba(180,170,230,.16);--fill:rgba(168,148,255,.14);
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body.rmode{--bg:#0C0B14;--card:#1A1826;--label:#F2F0FA;--label2:#B3AFC8;--label3:#8C88A3;--sep:rgba(180,170,230,.16);--fill:rgba(168,148,255,.14);
  --blue:#A894FF;--on-blue:#0C0B14;--red:#FF6961;--orange:#FFB340;--green:#30D158;--red-f:#FF453A;--orange-f:#FF9F0A;--green-f:#30D158;--yellow-f:#FFD60A;--blue-f:#8C74FF;
  --il-v:#8C74FF;--il-vl:#4A3D99;--il-la:#221E3A;--il-g:#30D158;--il-o:#FF9F0A;--il-s:#C9A27E;--il-i:#E9E6FA;--il-w:#2A2640;--il-y:#FFD60A;
  --hm:26%;--skin:#48484A;--bar:rgba(12,11,20,.86);--sheet:#1A1826;--seg:#3A3654;--shadow:none}}
-:root[data-theme=dark]{--bg:#0C0B14;--card:#1A1826;--label:#F2F0FA;--label2:#B3AFC8;--label3:#8C88A3;--sep:rgba(180,170,230,.16);--fill:rgba(168,148,255,.14);
+:root[data-theme=dark] body.rmode{--bg:#0C0B14;--card:#1A1826;--label:#F2F0FA;--label2:#B3AFC8;--label3:#8C88A3;--sep:rgba(180,170,230,.16);--fill:rgba(168,148,255,.14);
  --blue:#A894FF;--on-blue:#0C0B14;--red:#FF6961;--orange:#FFB340;--green:#30D158;--red-f:#FF453A;--orange-f:#FF9F0A;--green-f:#30D158;--yellow-f:#FFD60A;--blue-f:#8C74FF;
  --il-v:#8C74FF;--il-vl:#4A3D99;--il-la:#221E3A;--il-g:#30D158;--il-o:#FF9F0A;--il-s:#C9A27E;--il-i:#E9E6FA;--il-w:#2A2640;--il-y:#FFD60A;
  --hm:26%;--skin:#48484A;--bar:rgba(12,11,20,.86);--sheet:#1A1826;--seg:#3A3654;--shadow:none}
@@ -91,6 +105,9 @@ button.cell:active{background:var(--fill)}
 @keyframes glow{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.season i,.season .sun{animation:none}.season i{display:none}}
 #view{position:relative}#view>.title,#view>.card,#view>.grp,#view>.kpis,#view>.h{position:relative;z-index:1}
+.fold summary{cursor:pointer;font-weight:700;color:var(--label);list-style:none;display:flex;justify-content:space-between;align-items:center}.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"›";color:var(--label3);font-size:22px;transition:transform .2s}.fold[open] summary::after{transform:rotate(90deg)}
+.help .card{margin-bottom:10px;padding:16px 18px}.hb{margin-top:10px;color:var(--label2);line-height:1.5;font-size:16px}.hb p{margin:0 0 10px}.hb ul{margin:0 0 10px;padding-left:20px}.cell.hl .grow{color:var(--blue)}.rules{list-style:none;padding:0!important}.rules li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:.5px solid var(--sep)}.rules b{font-weight:600;color:var(--label)}.rules span{text-align:right}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .kpi{background:var(--card);border-radius:16px;padding:16px 14px}
 .kpi .v{font-size:26px;line-height:1}
@@ -817,7 +834,7 @@ const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function renderTabs(){const tabs=[["home","today"],["log","journal"],["progress","progress"],["rank","ranking"],["ready","ready"]];
  $("tabs").innerHTML=tabs.map(([v,k])=>`<button class="tab" data-v="${v}" ${view===v||(view==="advent"&&v==="progress")?'aria-current="page"':""}>${ICONS[v]}${esc(t(k))}</button>`).join("");
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function render(){document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet,prog:vProg,report:vReport})[view]()}
+function render(){document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet,prog:vProg,report:vReport,help:vHelp})[view]()}
 const navBar=(right="",left="")=>`<div class="nav"><div class="side">${left}</div><div class="side">${right}</div></div>`;
 const plusBtn=`<button class="ib" id="add" aria-label="${esc(t("newSession"))}">${PLUS}</button>`;
 
@@ -873,13 +890,12 @@ function vLog(){
  <div class="card"><div class="row" style="justify-content:space-between"><b>${esc(t("year",{y}))}</b><span class="sub">${esc(tn("sessionsN",inY.length))}</span></div>
   <div class="heat" style="margin-top:12px;grid-template-columns:repeat(${nw},minmax(0,1fr))">${cells}</div>
   <div class="months">${mp.map((v,i)=>`<div><span class="${i===cm?"cur":""}" style="height:${Math.round(v/mx*100)}%"></span><em>${esc(t("months")[i].slice(0,1).toUpperCase())}</em></div>`).join("")}</div>
-  <div class="sub" style="margin-top:8px">${esc(t("heatHint"))}</div></div>
+</div>
  <div class="h">${esc(t("sessions"))}</div>
  <div class="search"><input id="logQ" type="search" placeholder="${esc(L==="fr"?"Rechercher (titre, notes, exercice)":"Search (title, notes, exercise)")}" value="${esc(logQ)}" aria-label="${esc(L==="fr"?"Rechercher":"Search")}"></div>
  ${types.length>1?`<div class="chips" id="flt"><button class="chip" data-f="all" aria-pressed="${logFilter==="all"}">${esc(t("all"))}</button>${inY.some(s=>s.ext)?`<button class="chip" data-f="coros" aria-pressed="${logFilter==="coros"}">COROS</button>`:""}${inY.some(s=>s.prog)?`<button class="chip" data-f="prog" aria-pressed="${logFilter==="prog"}">${esc(L==="fr"?"Programme":"Program")}</button>`:""}${types.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${logFilter===k}">${esc(tr(FX[k].n))}</button>`).join("")}</div>`:""}
  ${list.length?catLegend():""}<div class="grp">${list.length?list.map(s=>sessCell(s,T0.per[s.id])).join(""):emptyIl("walker","",t("nothingYear",{y}))}</div>
- <div class="h">${esc(t("howScore"))}</div>
- <div class="card sub" style="line-height:1.5">${Object.values(FX).map(f=>`${esc(tr(f.n))} : ${esc(tr(f.rule))}`).join(" · ")}.<br>${esc(t("capRule",{c:DAILY_CAP,w:WEEK_MIN}))}</div>`;
+ <div class="grp" style="margin-top:12px"><button class="cell hl" data-help="score"><span class="grow">${esc(t("howScore"))}</span>${CHEV}</button></div>`;
  $("add").onclick=()=>sessionSheet();$("logQ").oninput=e=>{logQ=e.target.value;clearTimeout(vLog.t);vLog.t=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$("logQ");i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}},250)};$("yP").onclick=()=>{logYear--;logFilter="all";render()};$("yN").onclick=()=>{logYear++;logFilter="all";render()};
  document.querySelectorAll("#flt .chip").forEach(b=>b.onclick=()=>{logFilter=b.dataset.f;render()});
  bindSess();
@@ -1237,9 +1253,8 @@ function vReady(){
  <div class="legend" style="margin-top:14px"><span><i class="lvdot" style="background:var(--red-f)"></i>${esc(t("underMin"))}</span><span><i class="lvdot" style="background:var(--orange-f)"></i>${esc(t("Lv0"))}</span><span><i class="lvdot" style="background:var(--green-f)"></i>${esc(t("Lv1"))} / ${esc(t("Lv2"))}</span></div>
  <div class="grp">${rows}</div>
  ${r.pr&&ADVICE[r.pr.k]?`<div class="h">${esc(t("priority"))} · ${esc(tr(TESTS[r.pr.k].n))}</div><div class="grp"><div class="cell"><span class="grow s" style="color:var(--label)">${esc(tr(ADVICE[r.pr.k]))}</span><button class="btn sm" id="sugg">${esc(t("start"))}</button></div></div>`:""}
- <div class="h">${esc(t("sources"))}</div>
- <div class="card sub" style="line-height:1.5"><p style="margin:0 0 8px">${esc(tr(p.note))}</p><p style="margin:0 0 8px">${esc(t("legend"))} ${esc(t("fillRule"))}</p>
- <p style="margin:0 0 8px">${(p.ccpg?CCPG_SRC:p.src).map(([a,u])=>`<a href="${esc(u)}" style="color:var(--blue)">${esc(a)}</a>`).join("<br>")}</p><p style="margin:0">${esc(t("lastYear"))}</p></div>`;
+ <details class="card sub fold" style="line-height:1.5;margin-top:22px"><summary>${esc(t("sources"))}</summary><p style="margin:10px 0 8px">${esc(tr(p.note))}</p><p style="margin:0 0 8px">${esc(t("legend"))} ${esc(t("fillRule"))}</p>
+ <p style="margin:0 0 8px">${(p.ccpg?CCPG_SRC:p.src).map(([a,u])=>`<a href="${esc(u)}" style="color:var(--blue)">${esc(a)}</a>`).join("<br>")}</p><p style="margin:0">${esc(t("lastYear"))}</p></details>`;
  if($("goProg"))$("goProg").onclick=()=>go("prog");if($("goRep"))$("goRep").onclick=()=>go("report");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
  document.querySelectorAll("#goals .chip").forEach(b=>b.onclick=()=>{st.me.goal=b.dataset.g;save();render()});
  const sel=document.querySelector('#goals [aria-pressed="true"]');if(sel)sel.scrollIntoView({inline:"center",block:"nearest"});
@@ -1406,7 +1421,8 @@ function settingsSheet(){
   <div class="h">${esc(t("nTitle"))}</div><div class="grp"><button class="cell" id="nGo"><span class="grow"><span class="t">${esc(t("nTitle"))}</span><br><span class="s">${esc(A&&A.setNotifs?(A.notifAllowed&&!A.notifAllowed()?t("nOff"):t("nSub")):t("nApp"))}</span></span>${CHEV}</button></div>
   <div class="h">${esc(t("backup"))}</div><div class="grp">${A&&A.backupFile?`<div class="in-cell"><label for="abk">${esc(t("bkAuto"))}</label>${sw("abk",st.backup.auto)}</div><button class="cell" id="bkNow"><span class="grow"><span class="t" style="color:var(--blue)">${esc(t("bkNow"))}</span><br><span class="s">${esc(st.backup.at?t("bkLast",{d:dShort(iso(new Date(st.backup.at))),p:st.backup.path||""}):t("bkNever"))}</span></span></button>`:""}<button class="cell" id="bk"><span class="grow" style="color:var(--blue)">${esc(t("export"))}</span></button><button class="cell" id="rs"><span class="grow" style="color:var(--blue)">${esc(t("import"))}</span></button></div>
   <div id="rsBox" hidden style="margin-top:10px"><textarea class="code" id="rsTxt" placeholder="${esc(t("importPh"))}"></textarea><div style="margin-top:10px"><button class="btn" id="rsGo">${esc(t("replaceAll"))}</button></div></div>
-  <p class="foot">${esc(t("dataLocal"))}</p>
+  <p class="foot">${esc(L==="fr"?"Tes données restent sur ce téléphone.":"Your data stays on this phone.")}</p>
+  <div class="h">${esc(L==="fr"?"Aide":"Help")}</div><div class="grp"><button class="cell hl" data-help=""><span class="grow">${esc(L==="fr"?"Aide et à propos":"Help and about")}</span>${CHEV}</button></div>
   <div class="grp" style="margin-top:12px"><button class="cell" id="tuto"><span class="grow" style="color:var(--blue)">${esc(L==="fr"?"Revoir la présentation de l'app":"See the app tour again")}</span>${CHEV}</button></div>`;
   const segBind=(id,fn)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{fn(b.dataset.v);save();draw()});
   $("cl").onclick=()=>{closeSheet();render()};$("cxGo").onclick=()=>corosSheet(settingsSheet);$("rtGo").onclick=()=>routineSheet(settingsSheet);
@@ -1769,12 +1785,12 @@ function vProg(){pSync();const P=st.prog||{};const d=pDone(),pr=pProgress(),wNow
  <p class="sub" style="margin:-6px 0 12px">${esc(L==="fr"?"12 semaines · 3 séances par semaine · Luc Léger, tractions ou tirage, Killy":"12 weeks · 3 sessions a week · beep test, pull-ups or pulldown, wall sit")}</p>
  ${P.on?`<div class="seg" id="pLvl" style="margin:0 0 12px">${[[1,L==="fr"?"Débutant":"Beginner"],[2,L==="fr"?"Intermédiaire":"Intermediate"]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${pLevel()===v}">${esc(l)}</button>`).join("")}</div>
  ${(()=>{const g=PROFILES.find(x=>x.id===st.me.goal);const ok=g&&pSpecKinds(g).length;return ok?`<div class="seg" id="pTrk" style="margin:0 0 12px">${[["",L==="fr"?"Général":"General"],[g.id,tr(g.n)]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${(st.prog.track||"")===v}">${esc(l)}</button>`).join("")}</div>`:""})()}
- ${pTrack()?`<p class="sub" style="margin:-4px 4px 12px;line-height:1.45">${esc(L==="fr"?`Une 4e séance par semaine prépare les épreuves de ${tr(pTrack().n)} : `:`A 4th weekly session targets the ${tr(pTrack().n)} tests: `)}${esc(pSpecKinds().map(k=>({ruck:L==="fr"?"marche chargée":"loaded march",run8:L==="fr"?"8 km":"8 km run",run3:L==="fr"?"course chronométrée":"timed run",swim:L==="fr"?"natation":"swimming"})[k]).join(", "))}.</p>`:""}
+
  <div class="grp" style="margin-bottom:12px"><button class="cell" id="pDays"><span class="grow"><span class="t">${esc(L==="fr"?"Mes jours d'entraînement":"My training days")}</span><br><span class="s">${esc(st.notif.prog.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>t("dayShort")[d]).join(" · ")||"–")}${st.notif.prog.on?` · ${L==="fr"?"rappel":"reminder"} ${st.notif.prog.t}`:""}</span></span>${CHEV}</button><button class="cell" id="pRep"><span class="grow"><span class="t">${esc(L==="fr"?"Rapport de progression (PDF)":"Progress report (PDF)")}</span><br><span class="s">${esc(L==="fr"?"Tests, programme, volume : à montrer à ton CIRFA ou à un instructeur":"Tests, program, volume: to show your recruiter or a coach")}</span></span>${CHEV}</button></div>
  <div class="card"><div class="row" style="justify-content:space-between"><b>${pr.pc} %</b><span class="sub">${pr.n}/${pr.tot} ${esc(L==="fr"?"séances":"sessions")}</span></div><div class="track" style="margin-top:10px"><i style="width:${pr.pc}%;background:var(--blue)"></i></div></div>
  ${fin?`<div class="card" style="margin-top:12px">${emptyIl("podium",L==="fr"?"Bravo, 12 semaines bouclées":"Well done, 12 weeks complete",L==="fr"?"Compare tes 3 épreuves dans le bilan final (semaine 12), puis recommence pour viser plus haut.":"Compare your 3 tests in the final check (week 12), then go again to aim higher.")}<div class="row" style="gap:10px">${pLevel()===1?`<button class="btn" id="pNext2">${esc(L==="fr"?"Passer au niveau intermédiaire":"Move up to intermediate")}</button>`:""}<button class="btn gray" id="pAgain">${esc(L==="fr"?"Recommencer ce niveau":"Restart this level")}</button></div></div>`:""}
  <div class="h">${esc(L==="fr"?"Semaines":"Weeks")}</div>${weeks}
- <div class="h">${esc(L==="fr"?"Bien exécuter":"Good form")}</div><div class="card sub" style="line-height:1.5">${PTIPS.map(x=>`<p style="margin:0 0 8px">${esc(tr(x))}</p>`).join("")}</div>
+ <div class="grp" style="margin-top:12px"><button class="cell hl" data-help="prog"><span class="grow">${esc(L==="fr"?"Bien exécuter les épreuves, conseils":"Test technique and tips")}</span>${CHEV}</button></div>
  <p class="foot">${esc(L==="fr"?"Programme général de préparation : vérifie les épreuves exactes de ta sélection auprès de ton CIRFA.":"General prep program: check the exact tests for your selection with your recruiter.")}</p>`
  :`<div class="card">${emptyIl("shield",L==="fr"?"Prépare tes épreuves en 12 semaines":"Prepare your tests in 12 weeks",L==="fr"?"3 séances par semaine, des bilans en semaines 1, 6 et 12. Chaque séance validée compte pour ton score et Ruck Me.":"3 sessions a week, checks in weeks 1, 6 and 12. Each session counts for your score and Ruck Me.")}<button class="btn" id="pGo">${esc(L==="fr"?"Commencer le programme":"Start the program")}</button></div>`}`;
  $("back").onclick=()=>go("ready");
@@ -1866,20 +1882,20 @@ function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
   $("sheet").innerHTML=`<div class="grabber"></div><div class="sbar">${back?`<button class="tbtn" id="nBack">‹ ${esc(t("settings"))}</button>`:"<span></span>"}<span class="c">${esc(t("nTitle"))}</span><span class="r"><button class="tbtn b" id="nOk">${esc(t("done"))}</button></span></div>
   ${!has?`<p class="foot">${esc(t("nApp"))}</p>`:ok?"":`<div class="card" style="margin-bottom:12px;border:1px solid var(--orange-f)"><b>${esc(t("nOff"))}</b><p class="sub" style="margin:6px 0 12px">${esc(t("nOffTxt"))}</p><button class="btn" id="nAllow">${esc(t("nAllow"))}</button></div>`}
   <div class="h">${esc(t("nDaily"))}</div><div class="grp"><div class="in-cell"><label for="nD">${esc(t("nDaily"))}</label>${sw("nD",st.rem.on)}</div>
-   <div class="in-cell"><label for="nDt">${esc(t("nTime"))}</label><input id="nDt" type="time" value="${pad(st.rem.h)}:${pad(st.rem.m)}"></div></div><p class="foot">${esc(t("nDailyTxt"))}</p>
+   <div class="in-cell"><label for="nDt">${esc(t("nTime"))}</label><input id="nDt" type="time" value="${pad(st.rem.h)}:${pad(st.rem.m)}"></div></div>
   <div class="h">${esc(t("nRoutine"))}</div><div class="grp"><div class="in-cell"><label for="nR">${esc(t("nRoutine"))}</label>${sw("nR",R.on&&R.rem)}</div>
    <div class="in-cell"><label for="nRa">${esc(t("rtAm"))}</label><input id="nRa" type="time" value="${esc(R.am)}"></div>
-   <div class="in-cell"><label for="nRp">${esc(t("rtPm"))}</label><input id="nRp" type="time" value="${esc(R.pm)}"></div></div><p class="foot">${esc(t("nRoutineTxt"))}</p>
+   <div class="in-cell"><label for="nRp">${esc(t("rtPm"))}</label><input id="nRp" type="time" value="${esc(R.pm)}"></div></div>
   <div class="h">${esc(t("nProg"))}</div><div class="grp"><div class="in-cell"><label for="nP">${esc(t("nProg"))}</label>${sw("nP",N.prog.on)}</div>
    <div class="in-cell"><label>${esc(t("nDays"))}</label><div class="chips nd" id="nPd">${order.map(d=>`<button class="chip" data-d="${d}" aria-pressed="${N.prog.days.includes(d)}" aria-label="${esc(DN[d])}">${esc(DN[d].slice(0,1).toUpperCase())}</button>`).join("")}</div></div>
-   <div class="in-cell"><label for="nPt">${esc(t("nTime"))}</label><input id="nPt" type="time" value="${esc(N.prog.t)}"></div></div><p class="foot">${esc(progOn?t("nProgTxt"):t("nProgOff"))}</p>
+   <div class="in-cell"><label for="nPt">${esc(t("nTime"))}</label><input id="nPt" type="time" value="${esc(N.prog.t)}"></div></div>${progOn?"":`<p class="foot">${esc(t("nProgOff"))}</p>`}
   <div class="h">${esc(L==="fr"?"Défi de l'Avent":"Advent challenge")}</div><div class="grp"><div class="in-cell"><label for="nA">${esc(L==="fr"?"Porte du jour (1er au 24 déc.)":"Daily door (Dec 1–24)")}</label>${sw("nA",N.advent.on)}</div>
    <div class="in-cell"><label for="nAt">${esc(t("nTime"))}</label><input id="nAt" type="time" value="${esc(N.advent.t)}"></div></div>
   <div class="h">${esc(t("nWeek"))}</div><div class="grp"><div class="in-cell"><label for="nW">${esc(t("nWeek"))}</label>${sw("nW",N.week.on)}</div>
    <div class="in-cell"><label>${esc(t("nDay"))}</label>${seg("nWd",[[5,DN[5]],[6,DN[6]],[0,DN[0]]],N.week.day)}</div>
-   <div class="in-cell"><label for="nWt">${esc(t("nTime"))}</label><input id="nWt" type="time" value="${esc(N.week.t)}"></div></div><p class="foot">${esc(t("nWeekTxt"))}</p>
+   <div class="in-cell"><label for="nWt">${esc(t("nTime"))}</label><input id="nWt" type="time" value="${esc(N.week.t)}"></div></div>
   ${has?`<div class="grp" style="margin-top:12px"><button class="cell" id="nTest"><span class="grow" style="color:var(--blue)">${esc(t("nTest"))}</span></button><button class="cell" id="nAnd"><span class="grow" style="color:var(--blue)">${esc(t("nAndroid"))}</span></button></div>`:""}
-  <p class="foot">${esc(t("nFoot"))}</p>`;
+  <div class="grp" style="margin-top:12px"><button class="cell hl" data-help="notif"><span class="grow">${esc(L==="fr"?"Quand les rappels sautent":"When reminders are skipped")}</span>${CHEV}</button></div>`;
   $("nOk").onclick=()=>{closeSheet();render()};if($("nBack"))$("nBack").onclick=()=>back();
   if($("nAllow"))$("nAllow").onclick=()=>{st.notifAsked=true;save();A.notifRequest();setTimeout(draw,1500)};
   $("nD").onchange=e=>{st.rem.on=e.target.checked;save()};
@@ -1895,6 +1911,30 @@ function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
   if($("nTest"))$("nTest").onclick=()=>{A.notifTest("rappels",t("nTestT"),t("nTestB"));if(A.notifAllowed&&!A.notifAllowed())toast(t("nOff"))};
   if($("nAnd"))$("nAnd").onclick=()=>A.notifSettings()};
  lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw()}
+/* =========================================================
+   Aide et à propos : les explications détaillées, hors des écrans
+   ========================================================= */
+const APPV="2.2";let helpSec="";
+function openHelp(sec){helpSec=sec||"";if(sheetOpen())closeSheet();go("help")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-help]");if(b){e.preventDefault();openHelp(b.dataset.help)}});
+function helpSections(){const fr=L==="fr",P=(a,b)=>`<p>${esc(fr?a:b)}</p>`,U=(arr)=>`<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+ return[
+ ["start",fr?"Premiers pas":"Getting started",P("Ajoute une séance avec +, ou laisse ta montre COROS le faire. L'accueil montre ta semaine, la routine pompes et la prochaine séance du programme. Le chrono en haut ouvre le minuteur.","Log a session with +, or let your COROS watch do it. Today shows your week, the push-up routine and the next program session. The stopwatch at the top opens the timer.")+`<p><button class="btn sm gray" id="hTour">${esc(fr?"Revoir la présentation":"See the tour again")}</button></p>`],
+ ["score",fr?"Score et points":"Score and points",`<ul class="rules">${Object.values(FX).map(f=>`<li><b>${esc(tr(f.n))}</b><span>${esc(tr(f.rule))}</span></li>`).join("")}</ul>`+P(t("capRule",{c:DAILY_CAP,w:WEEK_MIN}),t("capRule",{c:DAILY_CAP,w:WEEK_MIN}))+P("Le journal colore chaque jour selon les points gagnés : plus c'est vert, plus la journée a rapporté.","The log colours each day by points earned: the greener, the more it paid off.")],
+ ["ruckme","Ruck Me",P("Ruck Me transforme tes points en dollars fictifs, sans valeur réelle.","Ruck Me turns your points into fictional dollars with no real value.")+U(fr?["1 point = 1 $ ; semaine régulière : +10 %","Badge : +500 $ · record : +250 $ · porte de l'Avent : +100 $","Journée de routine pompes complète : +50 $","Défi de la semaine réussi : +200 $ (3 défis par semaine)","Coffre Ruck : paliers 1 000, 5 000, 15 000 et 40 000 $ ; la carte et la mascotte évoluent"]:["1 point = $1; consistent week: +10%","Badge: +$500 · record: +$250 · Advent door: +$100","Full push-up routine day: +$50","Weekly challenge done: +$200 (3 a week)","Ruck vault: tiers at $1,000, 5,000, 15,000 and 40,000; card and mascot evolve"])],
+ ["ready",fr?"Prêt ? et barèmes":"Ready? and standards",P("Chaque critère compare ton meilleur résultat des 12 derniers mois au minimum, au bon et au très bon niveau de la sélection choisie.","Each criterion compares your best result of the last 12 months with the selection's minimum, good and very good levels.")+P(t("legend")+" "+t("fillRule"),t("legend")+" "+t("fillRule"))+P("Les barèmes sont indicatifs : vérifie toujours auprès de ton CIRFA.","Standards are indicative: always check with your recruiter.")],
+ ["prog",fr?"Programme sélection":"Selection program",P("12 semaines, 3 séances par semaine (jambes et cardio, haut du corps, fractionné et navettes), bilans en semaines 1, 6 et 12. Avec ta sélection choisie, une 4e séance prépare ses épreuves : marche chargée, 8 km, course chronométrée ou natation, en rotation.","12 weeks, 3 sessions a week (legs and cardio, upper body, intervals and shuttles), checks in weeks 1, 6 and 12. With your selection picked, a 4th session targets its tests: loaded march, 8 km, timed run or swim, in rotation.")+P("Si ta récupération COROS est sous 50 %, l'app propose une version allégée : un tiers de séries en moins, durées −20 %.","If your COROS recovery is under 50%, the app offers a light version: a third fewer sets, durations −20%.")+`<p><b>${esc(fr?"Bien exécuter":"Good form")}</b></p>`+U(PTIPS.map(x=>tr(x)))],
+ ["routine",fr?"Routine pompes":"Push-up routine",P(t("rtFoot"),t("rtFoot"))+P("Sur la COROS : activité Force, groupe Poitrine. Corrige le nombre de répétitions à la fin de la série si besoin, l'app reprend ce chiffre.","On the COROS: Strength activity, Chest group. Fix the rep count at the end of the set if needed; the app uses that number.")],
+ ["timer",fr?"Minuteur et Luc Léger":"Timer and beep test",P("Intervalles, tenue (gainage, Killy) et repos, avec bips : 2 aigus = effort, 1 grave = repos, 3 courts = dernières secondes. L'écran reste allumé.","Intervals, holds (planks, wall sit) and rest, with beeps: 2 high = work, 1 low = rest, 3 short = last seconds. The screen stays on.")+P("Luc Léger : navettes de 20 m, palier 1 à 8,5 km/h puis +0,5 km/h par palier d'environ 1 minute ; 3 bips annoncent chaque palier. À l'arrêt, le résultat s'enregistre dans tes tests.","Beep test: 20 m shuttles, stage 1 at 8.5 km/h then +0.5 km/h per ~1 minute stage; 3 beeps announce each stage. When you stop, the result goes to your tests.")],
+ ["coros","COROS",P(t("cxPrivacy"),t("cxPrivacy"))+P(t("cxMapHint"),t("cxMapHint"))+P("La synchro se fait à l'ouverture (toutes les 6 h au plus) et en arrière-plan toutes les 4 h environ. L'envoi d'une course sur la montre est un essai : en cas de refus, copie le journal technique.","Sync runs when you open the app (at most every 6 h) and in the background about every 4 h. Sending a run to the watch is in beta: if it fails, copy the technical log.")],
+ ["notif",fr?"Notifications":"Notifications",U(fr?["Rappel du jour : sauté si tu as déjà une séance ce jour-là.","Routine pompes : sauté si le créneau est fait.","Séance du programme : les jours choisis, sauté si la séance est faite.","Objectif de la semaine : seulement s'il te manque des séances.","Avent : du 1er au 24 décembre, sauté si la porte est faite."]:["Daily reminder: skipped if you've trained that day.","Push-up routine: skipped once the slot is done.","Program session: on chosen days, skipped once done.","Weekly goal: only if you're short of sessions.","Advent: Dec 1–24, skipped once the door is done."])+P(t("nFoot"),t("nFoot"))],
+ ["data",fr?"Données et sauvegarde":"Data and backup",P(t("dataLocal"),t("dataLocal"))+P("Si l'app plante, elle enregistre la cause et te propose un rapport à l'ouverture suivante : il ne contient aucune donnée perso.","If the app crashes, it records the cause and offers a report next time: it holds no personal data.")],
+ ["about",fr?"À propos":"About",P(`Ruck 365 version ${APPV}. Application indépendante, non affiliée au ministère des Armées ni à COROS. Police Space Grotesk (licence SIL OFL 1.1). Illustrations et animations originales.`,`Ruck 365 version ${APPV}. Independent app, not affiliated with the French Ministry of the Armed Forces or with COROS. Space Grotesk font (SIL OFL 1.1). Original illustrations and animations.`)+`<p><a href="https://hugo-diniz.github.io/ruck365/privacy.html" style="color:var(--blue)">${esc(fr?"Politique de confidentialité":"Privacy policy")}</a> · <a href="https://github.com/hugo-diniz/ruck365/issues" style="color:var(--blue)">${esc(fr?"Contact et suggestions":"Contact and ideas")}</a></p>`]]}
+function vHelp(){const S=helpSections();
+ $("view").innerHTML=navBar("",`<button class="tbtn" id="back">‹ ${esc(t("today"))}</button>`)+`<h1 class="title">${esc(L==="fr"?"Aide et à propos":"Help and about")}</h1>
+ <div class="help">${S.map(([k,ti,body])=>`<details class="card fold" id="h-${k}" ${k===helpSec?"open":""}><summary>${esc(ti)}</summary><div class="hb">${body}</div></details>`).join("")}</div>`;
+ $("back").onclick=()=>go("home");if($("hTour"))$("hTour").onclick=()=>onboarding(true);
+ if(helpSec){const el=$("h-"+helpSec);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),50)}helpSec=""}
 /* =========================================================
    Rapport de progression imprimable (PDF via l'impression Android)
    ========================================================= */
@@ -1932,7 +1972,7 @@ function rtCard(){const R=st.routine;if(!R.on)return"";const d=rtDone(today()),s
   ${x?`<div><div class="rt-ok">✓ ${esc(t("rtDone"))}</div><div class="sub">${fmtN(x.efforts[0]?.reps||R.n)} ${esc(t("pushups"))}${x.ext?" · COROS":""}</div></div>`:`<button class="btn sm gray" data-rt="${sl}">${esc(t("rtDoIt"))}</button>`}</div>`};
  return`<div class="card rt" style="margin-top:12px"><button class="rt-top" id="rtSet"><b>${esc(t("rtTitle",{n:R.n}))}</b><span class="sub">${esc(sk?tn("rtStreak",sk):t("rtStreak0"))}</span>${CHEV}</button>
   <div class="rt-row">${tile("am")}${tile("pm")}</div>
-  ${d.am&&d.pm?"":`<p class="sub" style="margin:10px 0 0;line-height:1.4">${esc(t(cx?"rtHint":"rtHintNoCx",{n:R.n}))}</p>`}</div>`}
+</div>`}
 function rtBind(){if($("rtSet"))$("rtSet").onclick=()=>routineSheet();
  document.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{const sl=b.dataset.rt;const x={id:uid(),date:today(),title:t(sl==="am"?"rtAmT":"rtPmT"),efforts:[{t:"pompes",reps:st.routine.n}],rpe:null,notes:"",routine:sl};
   st.sessions.push(x);save();haptic();render();toast(t("rtSaved"),t("undo"),()=>{st.sessions=st.sessions.filter(y=>y.id!==x.id);save();render()})})}
@@ -1964,7 +2004,7 @@ function routineSheet(back){const R=st.routine;
    <div class="in-cell"><label for="rtA">${esc(t("rtAmTime"))}</label><input id="rtA" type="time" value="${esc(R.am)}"></div>
    <div class="in-cell"><label for="rtP">${esc(t("rtPmTime"))}</label><input id="rtP" type="time" value="${esc(R.pm)}"></div></div>
   <div class="h">COROS</div><div class="grp"><div class="in-cell"><label for="rtC">${esc(t("rtCx"))}</label>${sw("rtC",R.coros)}</div></div>
-  <p class="foot">${esc(t("rtFoot"))}</p>`;
+  <div class="grp" style="margin-top:12px"><button class="cell hl" data-help="routine"><span class="grow">${esc(L==="fr"?"Comment la routine est validée":"How the routine is ticked")}</span>${CHEV}</button></div>`;
   $("rtOk").onclick=()=>{closeSheet();render()};$("rtMv").onclick=()=>moveSheet("pushup");if($("rtBack"))$("rtBack").onclick=()=>back();
   $("rtE").onchange=e=>{R.on=e.target.checked;syncRoutine()};$("rtR").onchange=e=>{R.rem=e.target.checked;syncRoutine()};$("rtC").onchange=e=>{R.coros=e.target.checked;save()};
   $("rtN").onchange=e=>{R.n=Math.max(1,Math.min(300,Math.round(+e.target.value)||25));syncRoutine();draw()};
@@ -2105,14 +2145,14 @@ function corosSheet(back){
    <div class="h">${esc(t("cxRegion"))}</div><div class="grp"><div class="in-cell">${seg("cxR",[["",t("auto")],["eu",t("cxEurope")],["us",t("cxUSA")],["cn",t("cxChina")]],c.region)}</div></div>
    <div class="h">${esc(t("cxFirst"))}</div><div class="grp"><div class="in-cell">${seg("cxF",[["30",t("cxDays30")],["90",t("cxDays90")],["year",t("cxYear")]],c.first)}</div></div>
    <div style="margin-top:16px"><button class="btn" id="cxCon">${esc(t("cxConnect"))}</button></div>
-   <p class="foot">${esc(t("cxPrivacy"))}</p>${c.err?`<p class="foot" style="color:var(--red)">${esc(c.err)}</p>`:""}`;
+   ${c.err?`<p class="foot" style="color:var(--red)">${esc(c.err)}</p>`:""}`;
   else body=`<div class="grp"><div class="cell"><span class="grow"><span class="t">${esc(t("cxStatusOn"))}</span><br><span class="s">${esc(CX.busy?t("cxSyncing"):cxLastTxt())}</span></span><button class="btn sm" id="cxSy" ${CX.busy?"disabled":""}>${esc(CX.busy?"…":t("cxSync"))}</button></div>
     ${c.h?`<div class="cell">${cxChips()}</div>`:""}</div>
    ${c.err?`<p class="foot" style="color:var(--red)">${esc(c.err)}</p>`:c.res?`<p class="foot">${esc(t("cxRes",{f:c.res.found,a:c.res.added}))}${c.res.found===0&&c.res.chars>40?" "+esc(t("cxResBad")):""}</p>`:""}
    <div class="h">${esc(t("cxMapping"))}</div><div class="grp">
     <div class="in-cell"><label for="cxA">${esc(t("cxAuto"))}</label>${sw("cxA",c.auto)}</div>
     ${A&&A.setCorosBackground?`<div class="in-cell"><label for="cxB">${esc(t("cxBg"))}</label>${sw("cxB",c.bg!==false)}</div>`:""}</div>
-   <p class="foot">${esc(t("cxMapHint"))}</p>
+   <div class="grp" style="margin-top:12px"><button class="cell hl" data-help="coros"><span class="grow">${esc(L==="fr"?"Comment marche la liaison COROS":"How the COROS link works")}</span>${CHEV}</button></div>
    <div class="grp"><button class="cell" id="cxL"><span class="grow" style="color:var(--blue)">${esc(t("cxLog"))}</span></button><button class="cell" id="cxD"><span class="grow" style="color:var(--red)">${esc(t("cxDisconnect"))}</span></button></div>
    <div id="cxLogBox" hidden style="margin-top:10px"><textarea class="code" id="cxLogT" readonly></textarea><p class="foot">${esc(t("cxLogHint"))}</p><button class="btn gray" id="cxLc">${esc(t("copy"))}</button></div>`;
   $("sheet").innerHTML=`<div class="grabber"></div>`+top+body;
@@ -2143,12 +2183,12 @@ function syncReminder(){save()}
 function go(v){view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}window.scrollTo(0,0);render()}
 $("scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSheet()});
-window.ruckBack=()=>{if(sheetOpen()){if(TM.run){clearInterval(TM.run.iv);TM.run=null;if(A&&A.keepAwake)A.keepAwake(false)}closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="prog"||view==="report"){go("ready");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
+window.ruckBack=()=>{if(sheetOpen()){if(TM.run){clearInterval(TM.run.iv);TM.run=null;if(A&&A.keepAwake)A.keepAwake(false)}closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="prog"||view==="report"){go("ready");return true}if(view==="help"){go("home");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
 window.__ruck={sBuild,pRunSteps,pS,pLevel,pProgress,pKey,PROG2,llPlan,cxTextActs,notifPlan,rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
-const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet","prog","report"].includes(h0))view=h0;
+const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet","prog","report","help"].includes(h0))view=h0;
 if(window.__restored)setTimeout(()=>toast(t("restored")),900);cxRepair();cxMigrate();applyLang();applyTheme();render();notifState();syncNotifs();
 widgetActions();setTimeout(()=>{corosPending();afterSave();if(st.backup.auto&&Date.now()-(st.backup.at||0)>7*864e5&&st.sessions.length)backupNow(false)},1500);
-window.ruckGo=v=>{if(sheetOpen())closeSheet();if(["home","log","progress","rank","ready","advent","wallet","prog","report"].includes(v))go(v)};
+window.ruckGo=v=>{if(sheetOpen())closeSheet();if(["home","log","progress","rank","ready","advent","wallet","prog","report","help"].includes(v))go(v)};
 if(!window.__fresh&&!st.onboarded){st.onboarded=true;save()}
 setTimeout(()=>{if(!sheetOpen())crashReport()},700);
 const obNeeded=!st.onboarded&&!!window.__fresh;if(obNeeded)setTimeout(onboarding,500);
