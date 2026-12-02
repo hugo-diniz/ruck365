@@ -86,6 +86,13 @@ public class RuckWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_pm_s, pm ? (fr ? "fait" : "done") : n + (fr ? " pompes" : " push-ups"));
         v.setInt(R.id.w_am, "setBackgroundResource", am ? R.drawable.w_btn_done : R.drawable.w_btn);
         v.setInt(R.id.w_pm, "setBackgroundResource", pm ? R.drawable.w_btn_done : R.drawable.w_btn);
+        // couleur d'accent choisie dans l'app
+        try {
+            int acc = android.graphics.Color.parseColor(w.optString("accent", "#FF5A5F"));
+            v.setTextColor(R.id.w_am_s, acc);
+            v.setTextColor(R.id.w_pm_s, acc);
+            v.setInt(R.id.w_dot, "setColorFilter", acc);
+        } catch (Exception ignored) { }
         String next = w.optString("next", "");
         v.setTextViewText(R.id.w_next, next.isEmpty() ? (fr ? "Touchez pour ouvrir Ruck 365" : "Tap to open Ruck 365") : next);
 

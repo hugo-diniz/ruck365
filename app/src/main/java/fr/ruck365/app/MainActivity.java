@@ -59,7 +59,9 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
 
         root = new FrameLayout(this);
-        root.setFitsSystemWindows(true);
+        // bord à bord : la page passe sous la barre d'état et autour de la caméra ;
+        // la hauteur de cette zone est donnée à la page (--sat), la barre du bas reste en marge
+        edgeToEdge();
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -83,6 +85,11 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return loader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pushInsets();
             }
 
             @Override
@@ -112,6 +119,55 @@ public class MainActivity extends Activity {
             RuckApp.safe(this, "geste retour", () -> getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack));
         }
+    }
+
+    private int satPx = 0;
+
+    @SuppressWarnings("deprecation")
+    private void edgeToEdge() {
+        Window w = getWindow();
+        RuckApp.safe(this, "bord à bord", () -> {
+            if (Build.VERSION.SDK_INT >= 28) {
+                android.view.WindowManager.LayoutParams lp = w.getAttributes();
+                lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
+                        ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(lp);
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                w.setDecorFitsSystemWindows(false);
+            } else {
+                View d = w.getDecorView();
+                d.setSystemUiVisibility(d.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+            }
+            if (Build.VERSION.SDK_INT < 35) w.setStatusBarColor(Color.TRANSPARENT);
+        });
+        root.setOnApplyWindowInsetsListener((v, ins) -> {
+            int top, bottom, left, right;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = ins.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = ins.getInsets(android.view.WindowInsets.Type.ime());
+                top = bars.top; left = bars.left; right = bars.right;
+                bottom = Math.max(bars.bottom, ime.bottom);  // clavier ouvert : la page remonte
+            } else {
+                top = ins.getSystemWindowInsetTop(); left = ins.getSystemWindowInsetLeft();
+                right = ins.getSystemWindowInsetRight(); bottom = ins.getSystemWindowInsetBottom();
+            }
+            v.setPadding(left, 0, right, bottom);
+            satPx = top;
+            pushInsets();
+            return ins;
+        });
+    }
+
+    /** Hauteur de la zone barre d'état / caméra, en pixels CSS. */
+    private void pushInsets() {
+        if (web == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+        int css = Math.round(satPx / (dp > 0 ? dp : 1));
+        web.evaluateJavascript("document.documentElement.style.setProperty('--sat','" + css + "px')", null);
     }
 
     /** Le moteur de la WebView s'est arrêté (mémoire, plantage) : on recharge au lieu de fermer l'app. */
@@ -206,7 +262,7 @@ public class MainActivity extends Activity {
         if (web != null) web.setBackgroundColor(bg);
         Window w = getWindow();
         if (Build.VERSION.SDK_INT < 35) {
-            w.setStatusBarColor(bg);
+            w.setStatusBarColor(Color.TRANSPARENT);
             w.setNavigationBarColor(bg);
         }
         if (Build.VERSION.SDK_INT >= 30) {
