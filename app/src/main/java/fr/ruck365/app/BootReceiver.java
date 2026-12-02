@@ -10,9 +10,9 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         String a = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(a) || "android.intent.action.MY_PACKAGE_REPLACED".equals(a)) {
-            Reminders.scheduleAll(c);
-            CorosJob.schedule(c);
-            RuckWidget.updateAll(c);
+            RuckApp.safe(c, "notifications (démarrage)", () -> Reminders.scheduleAll(c));
+            RuckApp.safe(c, "COROS (démarrage)", () -> CorosJob.schedule(c));
+            RuckApp.safe(c, "widget (démarrage)", () -> RuckWidget.updateAll(c));
         }
     }
 }

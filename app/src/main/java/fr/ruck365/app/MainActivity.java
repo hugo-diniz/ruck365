@@ -86,6 +86,11 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                return renderGone(detail != null && detail.didCrash());
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (HOST.equals(u.getHost())) return false;
@@ -100,13 +105,25 @@ public class MainActivity extends Activity {
         Coros.get(this).setListener(this::toJs);
         String go = getIntent() != null ? getIntent().getStringExtra("go") : null;
         web.loadUrl(START_URL + (go != null && go.matches("[a-z]+") ? "#" + go : ""));
-        Reminders.channels(this);
-        CorosJob.schedule(this);
+        RuckApp.safe(this, "canaux de notification", () -> Reminders.channels(this));
+        RuckApp.safe(this, "synchro COROS en arrière-plan", () -> CorosJob.schedule(this));
         if (Build.VERSION.SDK_INT >= 33) {
             // geste retour prédictif (Android 13+)
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+            RuckApp.safe(this, "geste retour", () -> getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack));
         }
+    }
+
+    /** Le moteur de la WebView s'est arrêté (mémoire, plantage) : on recharge au lieu de fermer l'app. */
+    private boolean renderGone(boolean crashed) {
+        RuckApp.log(this, "moteur d'affichage arrêté (" + (crashed ? "plantage" : "mémoire") + ")");
+        if (web != null) {
+            root.removeView(web);
+            web.destroy();
+            web = null;
+        }
+        recreate();
+        return true;
     }
 
     private void handleBack() {
@@ -344,7 +361,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setWidget(String json) {
             prefs.edit().putString("widget", json).apply();
-            RuckWidget.updateAll(MainActivity.this);
+            RuckApp.safe(MainActivity.this, "widget", () -> RuckWidget.updateAll(MainActivity.this));
         }
 
         /** Actions faites depuis le widget, à appliquer par l'app (puis effacées). */
@@ -370,7 +387,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setCorosBackground(boolean on) {
             prefs.edit().putBoolean("coros_bg", on).apply();
-            CorosJob.schedule(MainActivity.this);
+            RuckApp.safe(MainActivity.this, "synchro COROS en arrière-plan", () -> CorosJob.schedule(MainActivity.this));
+        }
+
+        /** Journal de plantage de la session précédente (puis effacé). */
+        @JavascriptInterface
+        public String lastCrash() {
+            return RuckApp.take(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -384,7 +407,7 @@ public class MainActivity extends Activity {
         /** Plan complet des notifications (JSON), voir {@link Reminders}. */
         @JavascriptInterface
         public void setNotifs(String planJson) {
-            Reminders.setPlan(MainActivity.this, planJson);
+            RuckApp.safe(MainActivity.this, "notifications", () -> Reminders.setPlan(MainActivity.this, planJson));
         }
 
         /** État du jour pour sauter les notifications inutiles : {date, active, am, pm, prog, week, weekOk}. */
