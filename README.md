@@ -59,6 +59,17 @@ bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleu
   filtres COROS et Programme, défis de la semaine dans Ruck Me (+200 $ chacun).
 - **Android 13-15** : geste retour prédictif, taille de police du téléphone respectée (jusqu'à 130 %).
 
+## Nouveautés v2.1
+- **Programmes par sélection** : en plus des 3 séances, une 4e séance « spécifique » selon l'objectif choisi
+  (marche chargée jusqu'à 15 km à 15 kg, 8 km, course chronométrée 3 000 / 2 400 m, natation et apnée), en rotation,
+  avec semaine d'allègement et test en semaine 12. Les bilans ajoutent les épreuves de la sélection.
+- **Séance de course envoyée sur la montre (essai)** : footing, fractionné, navettes, tempo et intervalles partent
+  dans le calendrier COROS via `createScheduledWorkout`. Le format de séance n'étant pas publié, l'app lit son schéma
+  sur le serveur et le remplit ; si la montre refuse, le journal technique contient le schéma et la réponse.
+- **Ruck 24 intégré** : chaque porte de l'Avent reprend les étapes et conseils de Ruck 24, les tests des jours 1 et 24
+  (pompes, tractions strictes, élastique) avec comparaison, et une notification quotidienne du 1er au 24 décembre.
+  L'app Ruck 24 séparée n'est plus nécessaire.
+
 ## Obtenir l'APK
 1. **Android Studio** : File › Open sur ce dossier, puis Build › Build App Bundle(s) / APK(s) › Build APK(s).
    L'APK est dans `app/build/outputs/apk/debug/`.

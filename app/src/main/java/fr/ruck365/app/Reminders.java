@@ -48,6 +48,7 @@ final class Reminders {
                 {"prog", fr ? "Programme d'entraînement" : "Training program"},
                 {"week", fr ? "Objectif de la semaine" : "Weekly goal"},
                 {"coros", fr ? "Activités COROS" : "COROS activities"},
+                {"avent", fr ? "Défi de l'Avent" : "Advent challenge"},
         };
         for (String[] ch : chs) {
             nm.createNotificationChannel(new NotificationChannel(ch[0], ch[1], NotificationManager.IMPORTANCE_DEFAULT));
