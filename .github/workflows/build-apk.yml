@@ -17,16 +17,9 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Clé privée (facultative, via les secrets du dépôt)
-        env:
-          KS: ${{ secrets.RUCK_KEYSTORE_B64 }}
-        run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/ruck.jks"; echo "RUCK_KEYSTORE_FILE=$RUNNER_TEMP/ruck.jks" >> "$GITHUB_ENV"; fi
+
+      # APK à installer à la main : toujours la clé stable du dépôt (mises à jour par-dessus)
       - name: Compiler l'APK
-        env:
-          RUCK_KEYSTORE_PASS: ${{ secrets.RUCK_KEYSTORE_PASS }}
-          RUCK_KEY_ALIAS: ${{ secrets.RUCK_KEY_ALIAS }}
-          RUCK_KEY_PASS: ${{ secrets.RUCK_KEY_PASS }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
@@ -35,7 +28,36 @@ jobs:
         with:
           name: ruck365-apk
           path: Ruck365.apk
-      # Dernière version toujours au même lien : releases/latest/download/Ruck365.apk
+
+      # Google Play : fichier AAB signé avec TA clé d'envoi privée (secrets du dépôt, voir le tuto)
+      - name: Clé d'envoi Google Play
+        id: upload
+        env:
+          KS: ${{ secrets.RUCK_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "RUCK_UPLOAD_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pas de secret RUCK_UPLOAD_KEYSTORE_B64 : pas d'AAB pour Google Play."
+          fi
+      - name: Compiler l'AAB (Google Play)
+        if: steps.upload.outputs.ok == '1'
+        env:
+          RUCK_UPLOAD_STORE_PASS: ${{ secrets.RUCK_UPLOAD_STORE_PASS }}
+          RUCK_UPLOAD_KEY_ALIAS: ${{ secrets.RUCK_UPLOAD_KEY_ALIAS }}
+          RUCK_UPLOAD_KEY_PASS: ${{ secrets.RUCK_UPLOAD_KEY_PASS }}
+        run: |
+          ./gradlew --no-daemon bundleRelease -Pupload=true
+          cp app/build/outputs/bundle/release/*.aab Ruck365.aab
+      - uses: actions/upload-artifact@v4
+        if: steps.upload.outputs.ok == '1'
+        with:
+          name: ruck365-play-aab
+          path: Ruck365.aab
+
+      # Dernière version toujours au même lien : releases/latest/download/Ruck365.apk (et Ruck365.aab)
       - name: Publier la release
         if: github.ref == 'refs/heads/main'
         env:
@@ -43,5 +65,6 @@ jobs:
         run: |
           V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           TAG="v$V-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" Ruck365.apk --title "Ruck 365 $V (build ${GITHUB_RUN_NUMBER})" \
-            --notes "APK à installer sur Android (autoriser les sources inconnues)." --latest
+          FILES="Ruck365.apk"; [ -f Ruck365.aab ] && FILES="$FILES Ruck365.aab"
+          gh release create "$TAG" $FILES --title "Ruck 365 $V (build ${GITHUB_RUN_NUMBER})" \
+            --notes "APK à installer sur Android (autoriser les sources inconnues). AAB (si présent) : à envoyer dans la Play Console." --latest

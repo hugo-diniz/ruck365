@@ -15,23 +15,31 @@ android {
     }
 
     signingConfigs {
-        // Clé stable : toutes les versions se mettent à jour par-dessus la précédente.
-        // Par défaut, la clé publique du dépôt (app/ruck365-stable.jks). Pour une clé privée,
-        // renseigne les secrets GitHub RUCK_KEYSTORE_B64, RUCK_KEYSTORE_PASS, RUCK_KEY_ALIAS, RUCK_KEY_PASS.
+        // Clé stable publique du dépôt : l'APK installé à la main se met à jour par-dessus.
         create("stable") {
-            val env = System.getenv()
-            val custom = env["RUCK_KEYSTORE_FILE"]
-            storeFile = file(if (!custom.isNullOrBlank()) custom else "ruck365-stable.jks")
-            storePassword = env["RUCK_KEYSTORE_PASS"]?.takeIf { it.isNotBlank() } ?: "ruck365-public"
-            keyAlias = env["RUCK_KEY_ALIAS"]?.takeIf { it.isNotBlank() } ?: "ruck365"
-            keyPassword = env["RUCK_KEY_PASS"]?.takeIf { it.isNotBlank() } ?: "ruck365-public"
+            storeFile = file("ruck365-stable.jks")
+            storePassword = "ruck365-public"
+            keyAlias = "ruck365"
+            keyPassword = "ruck365-public"
+        }
+        // Clé d'envoi Google Play (privée) : uniquement depuis les secrets GitHub, jamais dans le dépôt.
+        val env = System.getenv()
+        val up = env["RUCK_UPLOAD_FILE"]
+        if (!up.isNullOrBlank()) {
+            create("upload") {
+                storeFile = file(up)
+                storePassword = env["RUCK_UPLOAD_STORE_PASS"]
+                keyAlias = env["RUCK_UPLOAD_KEY_ALIAS"]
+                keyPassword = env["RUCK_UPLOAD_KEY_PASS"] ?: env["RUCK_UPLOAD_STORE_PASS"]
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("stable")
+            signingConfig = if (project.hasProperty("upload") && signingConfigs.findByName("upload") != null)
+                signingConfigs.getByName("upload") else signingConfigs.getByName("stable")
         }
         debug {
             signingConfig = signingConfigs.getByName("stable")

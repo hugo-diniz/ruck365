@@ -79,8 +79,9 @@ bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleu
 Identifiant `fr.ruck365.app` : elle s'installe à côté de Ruck 24 sans la remplacer.
 
 Signature : depuis la v2, toutes les versions sont signées avec la même clé (`app/ruck365-stable.jks`, publique),
-donc chaque nouvelle version s'installe par-dessus la précédente. Pour une clé privée, ajoute les secrets GitHub
-`RUCK_KEYSTORE_B64`, `RUCK_KEYSTORE_PASS`, `RUCK_KEY_ALIAS`, `RUCK_KEY_PASS` (indispensable avant une publication sur un store).
+donc chaque nouvelle version s'installe par-dessus la précédente. Pour Google Play, le fichier AAB est signé avec ta clé d'envoi
+privée, fournie par les secrets GitHub `RUCK_UPLOAD_KEYSTORE_B64`, `RUCK_UPLOAD_STORE_PASS`, `RUCK_UPLOAD_KEY_ALIAS`,
+`RUCK_UPLOAD_KEY_PASS` (voir le tuto de publication).
 
 ## COROS
 COROS ouvre son serveur MCP aux apps sans demande d'accès (« Build on COROS MCP » : OAuth 2.0, un
