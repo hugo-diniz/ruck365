@@ -65,6 +65,11 @@ button.cell:active{background:var(--fill)}
 .rt-top{all:unset;display:flex;align-items:baseline;gap:10px;width:100%;cursor:pointer;flex-wrap:wrap}.rt-top b{font-size:17px}.rt-top .sub{flex:1}.rt-top .chev{align-self:center}
 .rt-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rt-t{background:var(--fill);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:88px;justify-content:space-between}
 .rt-t.ok{background:var(--good-fill,color-mix(in srgb,var(--green-f) 16%,transparent))}.rt-h{display:flex;align-items:center;gap:8px}.rt-h .sub{margin-left:auto}.rt-ok{color:var(--green);font-weight:700}.rt-t .btn.sm{width:100%}
+.pl{list-style:none;margin:8px 0 6px;padding:0}.pl li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:.5px solid var(--sep)}.pl li:last-child{border:0}.pl li b{white-space:nowrap;font-weight:600}
+.ptag{font-style:normal;font-size:11px;font-weight:700;color:var(--blue);background:var(--fill);border-radius:6px;padding:1px 6px;margin-left:4px}
+.pd{margin:8px 0 0;font-size:14px;color:var(--label2)}.pd summary{cursor:pointer;font-weight:600;color:var(--label2)}.pd ul{margin:6px 0 0;padding-left:18px;line-height:1.45}
+.ps.done{opacity:.85}.pnote{margin:14px 4px 8px;line-height:1.45}.pwb{margin:-2px 0 14px}
+.ring-s{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--fill) 0);-webkit-mask:radial-gradient(circle,transparent 8px,#000 9px);mask:radial-gradient(circle,transparent 8px,#000 9px);flex:none}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .kpi{background:var(--card);border-radius:16px;padding:16px 14px}
 .kpi .v{font-size:26px;line-height:1}
@@ -349,11 +354,11 @@ const emptyIl=(n,title,txt)=>`<div class="emptyil">${illu(n)}${title?`<b>${esc(t
    ========================================================= */
 const DICT={
 fr:{ rtOff:"Désactivée",rtTitle:"Routine {n} pompes",rtAm:"Matin",rtPm:"Soir",rtDone:"Fait",rtDoIt:"J'ai fait",rtStreak:"{n} jour(s) d'affilée",rtStreak0:"Matin et soir, chaque jour",
- rtHint:"Lance l'activité Force sur ta COROS et fais tes {n} pompes : la séance est validée à la synchro. Sinon, appuie sur « J'ai fait ».",
+ rtHint:"Sur ta COROS : Force, puis choisis le groupe Poitrine (pas Épaules ni Core) et fais tes {n} pompes. Le créneau est validé à la synchro. Sinon, appuie sur « J'ai fait ».",
  rtHintNoCx:"Fais tes {n} pompes puis appuie sur « J'ai fait ». Avec COROS connecté, l'activité Force de ta montre valide le créneau toute seule.",
  rtAmT:"Pompes du matin",rtPmT:"Pompes du soir",rtSet:"Routine pompes",rtOn:"Routine matin et soir",rtCount:"Pompes par créneau",rtAmTime:"Rappel du matin",rtPmTime:"Rappel du soir",
  rtRem:"Rappels",rtCx:"Valider avec la COROS",rtFoot:"Une activité Force de moins de 20 minutes sur ta COROS valide le créneau : avant midi pour le matin, après 16 h pour le soir. Si la montre a compté tes répétitions, ce nombre est repris. Journée complète : +50 $ sur Ruck Me.",
- rtNotifAm:"{n} pompes du matin",rtNotifPm:"{n} pompes du soir",rtNotifBody:"Lance Force sur ta COROS, ou valide dans Ruck 365.",rtSaved:"Créneau validé",eRoutine:"Routine pompes complète",
+ rtNotifAm:"{n} pompes du matin",rtNotifPm:"{n} pompes du soir",rtNotifBody:"COROS : Force › Poitrine. Ou valide dans Ruck 365.",rtSaved:"Créneau validé",eRoutine:"Routine pompes complète",
 cxWatch:"Montre",cxTitle:"COROS",cxSub:"Activités et récupération depuis ta montre",
  cxIntro:"Ruck 365 lit toutes tes activités COROS (course, trail, marche, rando, vélo, natation, muscu, cardio, sports…) et les transforme en séances. Lecture seule : rien n'est modifié sur ton compte.",
  cxPrivacy:"La connexion passe par la page officielle COROS dans ton navigateur. Le jeton d'accès reste sur ce téléphone, hors de portée de l'interface.",
@@ -430,11 +435,11 @@ today:"Aujourd'hui",journal:"Journal",progress:"Progrès",ranking:"Classement",r
  catCardio:"Cardio",catRuck:"Ruck",catUpper:"Haut du corps",catLegs:"Jambes",catCore:"Tronc",catOther:"Autre",
  m_chest:"Pectoraux",m_shoulders:"Épaules",m_biceps:"Biceps",m_triceps:"Triceps",m_forearms:"Avant-bras",m_abs:"Abdos",m_obliques:"Obliques",m_lats:"Dorsaux",m_traps:"Trapèzes",m_lowerback:"Lombaires",m_glutes:"Fessiers",m_quads:"Quadriceps",m_hamstrings:"Ischios",m_calves:"Mollets",saveFail:"Sauvegarde impossible sur cet appareil",unitReps:"rép.",unitRep:"rép.",unitPalier:"palier",unitS:"s",unitTime:"temps"},
 en:{ rtOff:"Off",rtTitle:"{n} push-up routine",rtAm:"Morning",rtPm:"Evening",rtDone:"Done",rtDoIt:"I did it",rtStreak:"{n} day(s) in a row",rtStreak0:"Morning and evening, every day",
- rtHint:"Start the Strength activity on your COROS and do your {n} push-ups: the slot is ticked at the next sync. Or tap “I did it”.",
+ rtHint:"On your COROS: Strength, then pick the Chest group (not Shoulders or Core) and do your {n} push-ups. The slot is ticked at the next sync. Or tap “I did it”.",
  rtHintNoCx:"Do your {n} push-ups, then tap “I did it”. With COROS connected, your watch's Strength activity ticks the slot on its own.",
  rtAmT:"Morning push-ups",rtPmT:"Evening push-ups",rtSet:"Push-up routine",rtOn:"Morning and evening routine",rtCount:"Push-ups per slot",rtAmTime:"Morning reminder",rtPmTime:"Evening reminder",
  rtRem:"Reminders",rtCx:"Tick with COROS",rtFoot:"A Strength activity under 20 minutes on your COROS ticks the slot: before noon for the morning, after 4 pm for the evening. If the watch counted your reps, that number is used. Full day: +$50 on Ruck Me.",
- rtNotifAm:"{n} morning push-ups",rtNotifPm:"{n} evening push-ups",rtNotifBody:"Start Strength on your COROS, or tick it in Ruck 365.",rtSaved:"Slot ticked",eRoutine:"Push-up routine complete",
+ rtNotifAm:"{n} morning push-ups",rtNotifPm:"{n} evening push-ups",rtNotifBody:"COROS: Strength › Chest. Or tick it in Ruck 365.",rtSaved:"Slot ticked",eRoutine:"Push-up routine complete",
 cxWatch:"Watch",cxTitle:"COROS",cxSub:"Activities and recovery from your watch",
  cxIntro:"Ruck 365 reads all your COROS activities (run, trail, walk, hike, bike, swim, strength, cardio, sports…) and turns them into sessions. Read-only: nothing changes on your account.",
  cxPrivacy:"You sign in on the official COROS page in your browser. The access token stays on this phone, out of reach of the interface.",
@@ -777,7 +782,7 @@ const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function renderTabs(){const tabs=[["home","today"],["log","journal"],["progress","progress"],["rank","ranking"],["ready","ready"]];
  $("tabs").innerHTML=tabs.map(([v,k])=>`<button class="tab" data-v="${v}" ${view===v||(view==="advent"&&v==="progress")?'aria-current="page"':""}>${ICONS[v]}${esc(t(k))}</button>`).join("");
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function render(){document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet})[view]()}
+function render(){document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet,prog:vProg})[view]()}
 const navBar=(right="",left="")=>`<div class="nav"><div class="side">${left}</div><div class="side">${right}</div></div>`;
 const plusBtn=`<button class="ib" id="add" aria-label="${esc(t("newSession"))}">${PLUS}</button>`;
 
@@ -801,6 +806,7 @@ function vHome(){
    <div class="sub" style="grid-column:1/-1;margin-top:4px">${wkN>=WEEK_MIN?esc(t("bonusOk")):esc(tn("bonusLeft",WEEK_MIN-wkN))}</div></div>
  <div class="kpis"><div class="kpi"><div class="v dot">${fmtN(ys.km)}</div><div class="sub">${esc(t("kmRuck"))}</div></div><div class="kpi"><div class="v dot">${fmtN(ys.pu)}</div><div class="sub">${esc(t("pushups"))}</div></div><div class="kpi"><div class="v dot">${sk}</div><div class="sub">${esc(tn("streak",sk))}</div></div></div>
  ${rtCard()}
+ ${st.prog&&st.prog.on&&pProgress().n<pProgress().tot?`<div class="grp" style="margin-top:12px">${pCell(1)}</div>`:""}
  ${st.coros.on&&st.coros.h?`<div class="grp" style="margin-top:12px"><button class="cell" id="goCx">${cxChips()}${CHEV}</button></div>`:""}
  <button id="goWallet" style="all:unset;display:block;box-sizing:border-box;width:100%;margin-top:12px;cursor:pointer;border-radius:22px" aria-label="${esc(t("wallet"))}">${walletCard(walletState(),1)}</button>
  ${dec?`<div class="h">${esc(t("advent"))}</div><div class="grp"><button class="cell" id="goAdv"><span class="grow"><span class="t">${esc(tn("adventSub",nAd))}</span><br><span class="s">${esc(t("adventHint"))}</span></span>${CHEV}</button></div>`:""}
@@ -809,7 +815,7 @@ function vHome(){
  ${pr&&SUGG[pr.k]?`<div class="cell"><span class="grow"><span class="t">${esc(t("suggestion"))}</span><br><span class="s">${esc(tr(ADVICE[pr.k]))}</span></span><button class="btn sm" id="sugg">${esc(t("start"))}</button></div>`:""}</div>
  <div class="h">${esc(t("recent"))}</div>
  <div class="grp">${recent.length?recent.map(s=>sessCell(s,T0.per[s.id])).join("")+`<button class="cell" id="goLog"><span class="grow" style="color:var(--blue)">${esc(t("seeAll"))}</span>${CHEV}</button>`:emptyIl("walker",t("ilNoSess"),t("noSession"))}</div>`;
- $("set").onclick=settingsSheet;$("add").onclick=()=>sessionSheet();$("goWallet").onclick=()=>{rmV="home";go("wallet")};$("goReady").onclick=()=>go("ready");if($("goCx"))$("goCx").onclick=()=>corosSheet();rtBind();
+ $("set").onclick=settingsSheet;$("add").onclick=()=>sessionSheet();$("goWallet").onclick=()=>{rmV="home";go("wallet")};$("goReady").onclick=()=>go("ready");if($("goCx"))$("goCx").onclick=()=>corosSheet();rtBind();if($("goProg"))$("goProg").onclick=()=>go("prog");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
  if($("goLog"))$("goLog").onclick=()=>go("log");if($("goAdv"))$("goAdv").onclick=()=>go("advent");
  if($("sugg"))$("sugg").onclick=()=>sessionSheet(null,{title:tr(TESTS[pr.k].n),efforts:JSON.parse(JSON.stringify(SUGG[pr.k]))});
  bindSess();
@@ -1139,12 +1145,14 @@ function vReady(){
  <div class="chips" id="goals">${PROFILES.map(x=>`<button class="chip" data-g="${x.id}" aria-pressed="${x.id===p.id}">${esc(tr(x.n))}</button>`).join("")}</div>
  <div class="card verdict"><span class="pc dot" style="color:${lvColor(r.crit&&r.crit.length&&r.crit.every(c=>c.v!=null)?r.lvl:null)}">${r.pc}%</span><span class="sub">${esc(tr(p.arm))} · ${esc(st.me.sex==="H"?t("male"):t("female"))}, ${st.me.age}</span><b style="font-size:20px;line-height:1.2">${esc(r.title)}</b>${p.ccpg&&r.tot!=null?`<span class="sub">${esc(t("ccpgTotal",{t:r.tot,n:r.niv}))}</span>`:`<span class="sub">${esc(t("readyPc"))}</span>`}</div>
  ${r.crit&&r.crit.length&&r.crit.every(c=>c.v==null)?`<div class="card" style="margin-top:14px">${emptyIl("shield","",t("ilReady"))}</div>`:""}
+ ${pCell()}
  <div class="legend" style="margin-top:14px"><span><i class="lvdot" style="background:var(--red-f)"></i>${esc(t("underMin"))}</span><span><i class="lvdot" style="background:var(--orange-f)"></i>${esc(t("Lv0"))}</span><span><i class="lvdot" style="background:var(--green-f)"></i>${esc(t("Lv1"))} / ${esc(t("Lv2"))}</span></div>
  <div class="grp">${rows}</div>
  ${r.pr&&ADVICE[r.pr.k]?`<div class="h">${esc(t("priority"))} · ${esc(tr(TESTS[r.pr.k].n))}</div><div class="grp"><div class="cell"><span class="grow s" style="color:var(--label)">${esc(tr(ADVICE[r.pr.k]))}</span><button class="btn sm" id="sugg">${esc(t("start"))}</button></div></div>`:""}
  <div class="h">${esc(t("sources"))}</div>
  <div class="card sub" style="line-height:1.5"><p style="margin:0 0 8px">${esc(tr(p.note))}</p><p style="margin:0 0 8px">${esc(t("legend"))} ${esc(t("fillRule"))}</p>
  <p style="margin:0 0 8px">${(p.ccpg?CCPG_SRC:p.src).map(([a,u])=>`<a href="${esc(u)}" style="color:var(--blue)">${esc(a)}</a>`).join("<br>")}</p><p style="margin:0">${esc(t("lastYear"))}</p></div>`;
+ if($("goProg"))$("goProg").onclick=()=>go("prog");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
  document.querySelectorAll("#goals .chip").forEach(b=>b.onclick=()=>{st.me.goal=b.dataset.g;save();render()});
  const sel=document.querySelector('#goals [aria-pressed="true"]');if(sel)sel.scrollIntoView({inline:"center",block:"nearest"});
  $("addT").onclick=()=>testSheet(null,r.pr?r.pr.k:null);
@@ -1208,7 +1216,7 @@ function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.rem
 const sheetOpen=()=>$("sheet").classList.contains("on");
 
 function sessionSheet(s,preset){
- const isNew=!s;const d=s?JSON.parse(JSON.stringify(s)):{id:uid(),date:today(),title:preset?.title||"",efforts:preset?.efforts||[],rpe:null,notes:""};
+ const isNew=!s;const d=s?JSON.parse(JSON.stringify(s)):{id:uid(),date:today(),title:preset?.title||"",efforts:preset?.efforts||[],rpe:null,notes:"",...(preset?.prog?{prog:preset.prog}:{})};
  const draw=()=>{const pts=d.efforts.reduce((a,e)=>a+(FX[e.t]?.pts(e)||0),0);
   $("sheet").innerHTML=`<div class="grabber"></div><div class="sbar"><span><button class="tbtn" id="cl">${esc(t("cancel"))}</button></span><span class="c">${esc(isNew?t("newSession"):t("editSession"))}</span><span class="r"><button class="tbtn b" id="ssave">${esc(t("save"))}</button></span></div>
   <div class="grp" style="margin-top:8px"><div class="in-cell"><label for="sd">${esc(t("date"))}</label><input type="date" id="sd" value="${d.date}"></div><div class="in-cell"><label for="stt">${esc(t("title"))}</label><input id="stt" value="${esc(d.title)}" placeholder="${esc(t("titlePh"))}"></div></div>
@@ -1294,6 +1302,131 @@ function settingsSheet(){
  };
  lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw();
 }
+
+/* =========================================================
+   Programme débutant sélection armée : 12 semaines, 3 séances par semaine
+   Chaque exercice : [clé, séries, reps ou durée, sexe?]. Les clés donnent
+   le libellé, l'unité affichée et l'effort enregistré (points, muscles, cardio).
+   ========================================================= */
+const PX={
+ foot:{n:{fr:"Footing facile",en:"Easy run"},d:x=>`${x} min`,e:x=>({t:"course",km:Math.round(x/6.5*10)/10,min:x})},
+ sq:{n:{fr:"Squats au poids du corps",en:"Bodyweight squats"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"squats",reps:a*b})},
+ fe:{n:{fr:"Fentes avant",en:"Forward lunges"},d:(a,b)=>`${a} × ${b} ${L==="fr"?"par jambe":"per leg"}`,e:(a,b)=>({t:"squats",reps:a*b*2})},
+ ki:{n:{fr:"Killy (chaise)",en:"Wall sit (Killy)"},d:(a,b)=>`${a} × ${b<60?b+" s":b/60+" min"}`,e:(a,b)=>({t:"gainage",s:a*b})},
+ gv:{n:{fr:"Gainage ventral",en:"Front plank"},d:(a,b)=>`${a} × ${b} s`,e:(a,b)=>({t:"gainage",s:a*b})},
+ gl:{n:{fr:"Gainage latéral",en:"Side plank"},d:(a,b)=>`${a} × ${b} s ${L==="fr"?"de chaque côté":"each side"}`,e:(a,b)=>({t:"gainage",s:a*b*2})},
+ row:{n:{fr:"Rowing élastique ou machine",en:"Band or machine row"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"muscu",min:Math.round(a*1.5)})},
+ tra:{n:{fr:"Tractions assistées ou négatives",en:"Assisted or negative pull-ups"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"elastique",reps:a*b}),sex:"H"},
+ trs:{n:{fr:"Tractions strictes (sinon assistées)",en:"Strict pull-ups (or assisted)"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"tractions",reps:a*b}),sex:"H"},
+ trx:{n:{fr:"Test tractions propres, puis 3 × 3 assistées",en:"Clean pull-up max test, then 3 × 3 assisted"},d:()=>L==="fr"?"1 série max":"1 max set",e:()=>({t:"elastique",reps:9}),sex:"H",test:"tractions"},
+ pou:{n:{fr:"Tirage poulie haute",en:"Lat pulldown"},d:(a,b,x)=>`${a} × ${b}${x?" · "+x:""}`,e:(a,b)=>({t:"muscu",min:Math.round(a*1.5)}),sex:"F"},
+ poux:{n:{fr:"Tirage poulie haute : 1 série lourde, puis 3 × 10",en:"Lat pulldown: 1 heavy set, then 3 × 10"},d:()=>"8–10 + 3 × 10",e:()=>({t:"muscu",min:6}),sex:"F",test:"poulie"},
+ pi:{n:{fr:"Pompes inclinées ou contre un banc",en:"Incline push-ups"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"pompes",reps:a*b})},
+ po:{n:{fr:"Pompes",en:"Push-ups"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"pompes",reps:a*b})},
+ fr:{n:{fr:"Fractionné",en:"Intervals"},d:(n,on,off)=>`${n} × (${on} s ${L==="fr"?"rapide":"fast"} / ${off} s ${L==="fr"?"marche":"walk"})`,e:(n,on,off)=>({t:"cardio",min:Math.round(n*(on+off)/60)})},
+ nav:{n:{fr:"Navettes 20 m",en:"20 m shuttles"},d:(n,on,off)=>`${n} × (${on<60?on+" s":"1 min"} / ${off} s ${L==="fr"?"repos":"rest"})`,e:(n,on,off)=>({t:"cardio",min:Math.round(n*(on+off)/60)})},
+ st:{n:{fr:"Step-up sur banc ou marche",en:"Step-ups"},d:(a,b)=>`${a} × ${b} ${L==="fr"?"par jambe":"per leg"}`,e:(a,b)=>({t:"squats",reps:a*b*2})},
+ mc:{n:{fr:"Mountain climbers",en:"Mountain climbers"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"abdos",reps:a*b})},
+ ab:{n:{fr:"Crunchs ou relevés de genoux",en:"Crunches or knee raises"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"abdos",reps:a*b})},
+ bu:{n:{fr:"Burpees contrôlés",en:"Controlled burpees"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"cardio",min:Math.max(2,Math.round(a*b/8))})},
+ ll:{n:{fr:"Luc Léger partiel ou navettes 20 m",en:"Partial beep test or 20 m shuttles"},d:()=>L==="fr"?"8 min, sans finir à l'échec (sinon 8 × 40 s rapide / 30 s marche)":"8 min, not to failure (or 8 × 40 s fast / 30 s walk)",e:()=>({t:"cardio",min:8}),test:"lucleger"},
+ llf:{n:{fr:"Luc Léger (partiel ou complet)",en:"Beep test (partial or full)"},d:()=>L==="fr"?"selon ton niveau":"to your level",e:()=>({t:"cardio",min:10}),test:"lucleger"},
+ sim:{n:{fr:"Simulation Luc Léger",en:"Beep test simulation"},d:()=>L==="fr"?"effort soutenu, stop avant l'explosion":"hard, stop before blowing up",e:()=>({t:"cardio",min:10})},
+ rec:{n:{fr:"Marche de récupération",en:"Recovery walk"},d:x=>`${x} min`,e:x=>({t:"marche",km:Math.round(x/12*10)/10,min:x})},
+ mob:{n:{fr:"Mobilité et récupération",en:"Mobility and recovery"},d:()=>"10 min",e:()=>({t:"yoga",min:10})},
+ kim:{n:{fr:"Test Killy max",en:"Wall sit max test"},d:()=>"1 × max",e:()=>({t:"gainage",s:90}),test:"killy"},
+ llx:{n:{fr:"Test Luc Léger",en:"Beep test"},d:()=>"",e:()=>({t:"cardio",min:12}),test:"lucleger"},
+ trt:{n:{fr:"Test tractions",en:"Pull-up test"},d:()=>"1 × max",e:()=>({t:"tractions",reps:5}),sex:"H",test:"tractions"},
+ pot:{n:{fr:"Test tirage poulie haute",en:"Lat pulldown test"},d:()=>"1 × max",e:()=>({t:"muscu",min:5}),sex:"F",test:"poulie"}
+};
+/* séances : A = jambes et cardio, B = haut du corps, C = fractionné ou navettes */
+const PROG=[
+ {b:"start",s:[[["foot",20],["sq",3,12],["fe",3,8],["ki",3,20],["gv",3,20]],[["row",3,12],["tra",4,3],["pou",4,10],["pi",3,8],["gl",2,20]],[["fr",6,30,30],["st",3,10],["ki",3,20],["mc",3,20]]],rest:"45–60 s",rest3:"45 s"},
+ {s:[[["foot",22],["sq",3,15],["fe",3,10],["ki",3,25],["gv",3,25]],[["row",3,12],["tra",4,4],["pou",4,10],["pi",3,10],["gl",2,25]],[["fr",7,30,30],["st",3,12],["ki",3,25],["ab",3,15]]]},
+ {s:[[["foot",25],["sq",3,15],["fe",3,10],["ki",4,25],["gv",3,30]],[["row",4,10],["tra",5,3],["pou",4,12],["pi",3,10],["gl",3,20]],[["fr",8,30,30],["st",3,12],["ki",4,20],["bu",3,6]]]},
+ {s:[[["foot",25],["sq",3,18],["fe",3,12],["ki",4,30],["gv",3,30]],[["row",4,10],["tra",5,4],["pou",4,12],["pi",3,10],["gl",3,25]],[["ll"],["st",3,12],["ki",3,30]]]},
+ {ph:5,s:[[["foot",28],["sq",4,15],["fe",3,12],["ki",4,35],["gv",3,35]],[["row",4,12],["trs",5,4],["pou",4,10,"+"],["po",3,11],["gl",3,25]],[["nav",8,40,30],["st",3,14],["ki",4,30],["mc",3,25]]]},
+ {b:"mid",s:[[["foot",30],["sq",4,15],["fe",4,10],["ki",4,40],["gv",3,40]],[["row",4,12],["trs",5,5],["pou",4,10],["po",3,12],["gl",3,30]],[["nav",10,40,30],["st",3,14],["ki",4,35],["bu",3,8]]]},
+ {s:[[["foot",32],["sq",4,18],["fe",4,10],["ki",4,45],["gv",3,40]],[["row",4,10],["trs",6,4],["pou",4,12],["po",4,10],["gl",3,30]],[["nav",8,45,30],["st",3,15],["ki",4,40],["ab",3,20]]]},
+ {cons:1,s:[[["foot",30],["sq",3,15],["fe",3,10],["ki",3,40],["gv",3,35]],[["row",3,10],["trx"],["poux"],["po",3,10],["gl",2,30]],[["llf"],["ki",2,45],["rec",5]]]},
+ {ph:9,s:[[["foot",35],["sq",4,18],["fe",4,12],["ki",4,50],["gv",3,45]],[["row",4,10],["trs",5,4],["pou",4,10,"+"],["po",4,12],["gl",3,35]],[["nav",10,45,25],["st",3,15],["ki",4,45],["bu",3,8]]]},
+ {s:[[["foot",35],["sq",4,20],["fe",4,12],["ki",4,55],["gv",3,50]],[["row",4,12],["trs",6,4],["pou",4,9,"+"],["po",4,12],["gl",3,35]],[["sim"],["ki",3,50],["rec",5]]]},
+ {s:[[["foot",30],["sq",3,20],["fe",3,12],["ki",4,60],["gv",3,50]],[["row",3,10],["trx"],["poux"],["po",3,12],["gl",3,30]],[["nav",8,60,30],["st",3,12],["ki",3,60],["ab",3,20]]]},
+ {b:"final",light:1,s:[[["foot",20],["sq",2,15],["fe",2,10],["ki",2,45],["gv",2,30]],[["row",2,10],["tra",3,3],["pou",3,8],["po",2,8],["mob"]],[["llx"],["trt"],["pot"],["kim"]]]}
+];
+const PSN=[{fr:"Jambes et cardio",en:"Legs and cardio"},{fr:"Haut du corps",en:"Upper body"},{fr:"Fractionné et navettes",en:"Intervals and shuttles"}];
+const PNOTE={5:{fr:"Semaines 5 à 8 : progresser vraiment. On se rapproche des épreuves en gardant la base : travail plus spécifique Luc Léger, un peu plus haut sur le dos et les jambes.",en:"Weeks 5 to 8: real progress. Closer to the tests while keeping the base: more beep-test work, a bit more back and legs."},
+ 8:{fr:"Semaine de consolidation : on progresse sans s'écraser.",en:"Consolidation week: progress without burning out."},
+ 9:{fr:"Semaines 9 à 11 : bloc spécifique sélection. Plus proche des exigences des tests, toujours 3 séances.",en:"Weeks 9 to 11: selection block. Closer to the tests, still 3 sessions."},
+ 12:{fr:"Semaine 12 : allègement, puis bilan final.",en:"Week 12: taper, then final check."}};
+const PTIPS=[{fr:"Luc Léger : souffle, accélérations progressives, virages propres sur 20 m.",en:"Beep test: breathing, gradual speed-ups, clean turns over 20 m."},
+ {fr:"Tractions : menton au-dessus de la barre, bras tendus au départ, pas de demi-répétitions. Trop dur au début : assistées, négatives et rowing.",en:"Pull-ups: chin over the bar, arms straight at the bottom, no half reps. Too hard at first: assisted, negatives and rows."},
+ {fr:"Tirage poulie haute : prise un peu plus large que les épaules, tirer vers le haut de la poitrine, contrôler la descente. Quand 4 séries deviennent faciles, charger plus.",en:"Lat pulldown: grip slightly wider than shoulders, pull to the upper chest, control the way up. When 4 sets feel easy, add weight."},
+ {fr:"Killy : dos collé au mur, cuisses parallèles au sol, pieds stables, mains hors des cuisses.",en:"Wall sit: back flat on the wall, thighs parallel to the floor, feet still, hands off the thighs."},
+ {fr:"Ne saute pas de semaine : 3 séances propres valent mieux qu'une grosse semaine puis 10 jours d'arrêt.",en:"Don't skip weeks: 3 clean sessions beat one huge week then 10 days off."},
+ {fr:"Dors correctement, et garde 1 à 2 répétitions en réserve, sauf en semaine de test.",en:"Sleep well, and keep 1–2 reps in reserve except in test weeks."},
+ {fr:"Surpoids ou très sédentaire : allège les 2 premières semaines (moins de reps, footing plus lent, plus de marche). Le but est de tenir 12 semaines sans blessure.",en:"Overweight or very inactive: ease off the first 2 weeks (fewer reps, slower runs, more walking). The goal is 12 weeks without injury."}];
+const PWU=[{fr:"5 à 8 min de marche rapide ou footing léger",en:"5–8 min brisk walk or light jog"},
+ {fr:"Mobilité : 10 rotations de chevilles, 10 cercles de bras, 10 flexions de jambes, 10 fentes alternées",en:"Mobility: 10 ankle rotations, 10 arm circles, 10 leg bends, 10 alternating lunges"}];
+const PWU_RUN={fr:"Séances avec course ou fractionné : 2 accélérations progressives de 20 m",en:"Running or interval sessions: 2 progressive 20 m strides"};
+const PCD=[{fr:"3 à 5 min de marche",en:"3–5 min walking"},{fr:"Étirements légers des cuisses, mollets, dos, épaules",en:"Light stretches: thighs, calves, back, shoulders"}];
+const pKey=(w,i)=>`w${w+1}s${i+1}`;
+const pItems=(w,i)=>PROG[w].s[i].filter(([k])=>!PX[k].sex||PX[k].sex===(st.me.sex==="F"?"F":"H"));
+function pDone(){const m={};for(const x of st.sessions)if(x.prog&&!m[x.prog])m[x.prog]=x;return m}
+function pProgress(){const d=pDone();let n=0,tot=0;PROG.forEach((w,wi)=>w.s.forEach((_,i)=>{tot++;if(d[pKey(wi,i)])n++}));return{n,tot,pc:Math.round(n/tot*100)}}
+function pWeekNow(){const d=pDone();for(let w=0;w<PROG.length;w++)if(PROG[w].s.some((_,i)=>!d[pKey(w,i)]))return w;return PROG.length-1}
+function pNext(){const d=pDone(),w=pWeekNow();const i=PROG[w].s.findIndex((_,i)=>!d[pKey(w,i)]);return i<0?null:{w,i}}
+const pBilanKeys=()=>["lucleger",st.me.sex==="F"?"poulie":"tractions","killy"];
+/* valeur d'un test : la première à partir d'une date (départ) ou la dernière */
+function pTestAt(k,from,last){const rs=st.tests.filter(r=>r.k===k&&r.date>=from).sort((a,b)=>a.date<b.date?-1:1);return rs.length?(last?rs[rs.length-1]:rs[0]):null}
+function pStart(){st.prog={on:true,start:today(),run:(st.prog?.run||0)+1};save()}
+function pSessTitle(w,i){return`${L==="fr"?"Programme":"Program"} S${w+1} · ${tr(PSN[i])}`}
+function pStartSession(w,i){const ef=pItems(w,i).map(([k,...a])=>PX[k].e(...a));
+ /* même type d'effort dans une séance : on additionne */
+ const m=[];for(const e of ef){const x=m.find(y=>y.t===e.t);if(!x){m.push({...e});continue}for(const f in e)if(f!=="t")x[f]=(+x[f]||0)+(+e[f]||0)}
+ m.forEach(e=>{for(const f in e)if(typeof e[f]==="number")e[f]=Math.round(e[f]*10)/10});
+ sessionSheet(null,{title:pSessTitle(w,i),efforts:m,prog:`${pKey(w,i)}`})}
+function vProg(){const P=st.prog||{};const d=pDone(),pr=pProgress(),wNow=pWeekNow();
+ if(pOpen==null)pOpen=wNow;
+ const bilan=(w)=>{const B=PROG[w].b;if(!B)return"";const from=P.start||"0000",ks=pBilanKeys();
+  const ttl={start:{fr:"Bilan de départ",en:"Starting check"},mid:{fr:"Bilan mi-parcours",en:"Halfway check"},final:{fr:"Bilan final",en:"Final check"}}[B];
+  const txt={start:{fr:"Mesure tes 3 épreuves : c'est ta référence pour voir tes chiffres monter.",en:"Measure your 3 tests: your baseline to watch the numbers climb."},mid:{fr:"Re-teste tes 3 épreuves et compare à ton départ : la moitié du chemin.",en:"Retest your 3 tests and compare with your start: halfway there."},final:{fr:"Dernier test : tout le chemin parcouru depuis la semaine 1.",en:"Last test: everything you've gained since week 1."}}[B];
+  return`<div class="grp" style="margin-bottom:12px"><div class="cell"><span class="grow"><span class="t">${esc(tr(ttl))}</span><br><span class="s">${esc(tr(txt))}</span></span></div>
+   ${ks.map(k=>{const r=B==="start"?pTestAt(k,from,0):pTestAt(k,from,1);const base=pTestAt(k,from,0);
+    const dl=B!=="start"&&r&&base&&r.id!==base.id?r.v-base.v:null;
+    return`<button class="cell" data-ptest="${k}"><span class="grow"><span class="t">${esc(tr(TESTS[k].n))}</span>${dl!=null?`<br><span class="s">${dl>=0?"+":""}${esc(fmtV(k,Math.abs(dl))===fmtV(k,dl)?fmtV(k,dl):(dl<0?"−":"")+fmtV(k,Math.abs(dl)))} ${esc(L==="fr"?"depuis le départ":"since start")}</span>`:""}</span><span class="pts">${r?esc(fmtV(k,r.v)):"–"}</span>${CHEV}</button>`}).join("")}</div>`};
+ const sess=(w,i)=>{const k=pKey(w,i),x=d[k],its=pItems(w,i);
+  return`<div class="card ps ${x?"done":""}" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px">
+   <b>${esc(L==="fr"?"Séance":"Session")} ${i+1} · ${esc(tr(PSN[i]))}</b>${x?`<span class="pill p-2">✓ ${esc(dShort(x.date))}</span>`:""}</div>
+   <details class="pd"><summary>${esc(L==="fr"?"Échauffement avant la séance":"Warm-up")}</summary><ul>${[...PWU,...(i!==1?[PWU_RUN]:[])].map(x=>`<li>${esc(tr(x))}</li>`).join("")}</ul></details>
+   <ul class="pl">${its.map(([kk,...a])=>`<li><span>${esc(tr(PX[kk].n))}${PX[kk].test?` <i class="ptag">${esc(L==="fr"?"test":"test")}</i>`:""}</span><b>${esc(PX[kk].d(...a))}</b></li>`).join("")}</ul>
+   ${(i===0&&PROG[w].rest)||(i===2&&PROG[w].rest3)?`<p class="sub" style="margin:4px 0 0">${esc(L==="fr"?"Repos entre séries":"Rest between sets")} : ${i===0?PROG[w].rest:PROG[w].rest3}</p>`:""}
+   <details class="pd" style="margin-bottom:10px"><summary>${esc(L==="fr"?"Retour au calme":"Cool-down")}</summary><ul>${PCD.map(x=>`<li>${esc(tr(x))}</li>`).join("")}</ul></details>
+   ${x?`<button class="btn gray" data-popen="${x.id}">${esc(L==="fr"?"Voir la séance":"View session")}</button>`:`<button class="btn" data-pgo="${w},${i}">${esc(L==="fr"?"Faire cette séance":"Do this session")}</button>`}</div>`};
+ const weeks=PROG.map((W,w)=>{const n=W.s.filter((_,i)=>d[pKey(w,i)]).length,pc=Math.round(n/3*100);
+  return`${PNOTE[w+1]?`<p class="sub pnote">${esc(tr(PNOTE[w+1]))}</p>`:""}<div class="grp pw" style="margin-bottom:10px"><button class="cell" data-pw="${w}"><span class="grow"><span class="t">${esc(L==="fr"?"Semaine":"Week")} ${w+1}${w===wNow?` · <span style="color:var(--blue)">${esc(L==="fr"?"en cours":"current")}</span>`:""}</span><br><span class="s">${n}/3 · ${pc} %</span></span>
+   <span class="ring-s" style="--p:${pc}"></span></button></div>${pOpen===w?`<div class="pwb">${bilan(w)}${W.s.map((_,i)=>sess(w,i)).join("")}</div>`:""}`}).join("");
+ const fin=pr.n===pr.tot;
+ $("view").innerHTML=navBar("",`<button class="tbtn" id="back">‹ ${esc(t("ready"))}</button>`)+
+ `<h1 class="title">${esc(L==="fr"?"Programme sélection":"Selection program")}</h1>
+ <p class="sub" style="margin:-6px 0 12px">${esc(L==="fr"?"Débutant · 12 semaines · 3 séances par semaine · Luc Léger, tractions ou tirage, Killy":"Beginner · 12 weeks · 3 sessions a week · beep test, pull-ups or pulldown, wall sit")}</p>
+ ${P.on?`<div class="card"><div class="row" style="justify-content:space-between"><b>${pr.pc} %</b><span class="sub">${pr.n}/${pr.tot} ${esc(L==="fr"?"séances":"sessions")}</span></div><div class="track" style="margin-top:10px"><i style="width:${pr.pc}%;background:var(--blue)"></i></div></div>
+ ${fin?`<div class="card" style="margin-top:12px">${emptyIl("podium",L==="fr"?"Bravo, 12 semaines bouclées":"Well done, 12 weeks complete",L==="fr"?"Compare tes 3 épreuves dans le bilan final (semaine 12), puis recommence pour viser plus haut.":"Compare your 3 tests in the final check (week 12), then go again to aim higher.")}<button class="btn gray" id="pAgain">${esc(L==="fr"?"Recommencer le programme":"Restart the program")}</button></div>`:""}
+ <div class="h">${esc(L==="fr"?"Semaines":"Weeks")}</div>${weeks}
+ <div class="h">${esc(L==="fr"?"Bien exécuter":"Good form")}</div><div class="card sub" style="line-height:1.5">${PTIPS.map(x=>`<p style="margin:0 0 8px">${esc(tr(x))}</p>`).join("")}</div>
+ <p class="foot">${esc(L==="fr"?"Programme général de préparation : vérifie les épreuves exactes de ta sélection auprès de ton CIRFA.":"General prep program: check the exact tests for your selection with your recruiter.")}</p>`
+ :`<div class="card">${emptyIl("shield",L==="fr"?"Prépare tes épreuves en 12 semaines":"Prepare your tests in 12 weeks",L==="fr"?"3 séances par semaine, des bilans en semaines 1, 6 et 12. Chaque séance validée compte pour ton score et Ruck Me.":"3 sessions a week, checks in weeks 1, 6 and 12. Each session counts for your score and Ruck Me.")}<button class="btn" id="pGo">${esc(L==="fr"?"Commencer le programme":"Start the program")}</button></div>`}`;
+ $("back").onclick=()=>go("ready");
+ if($("pGo"))$("pGo").onclick=()=>{pStart();pOpen=0;render()};
+ if($("pAgain"))$("pAgain").onclick=()=>{for(const x of st.sessions)if(x.prog)x.prog="r"+(st.prog.run||1)+"-"+x.prog;pStart();pOpen=0;render()};
+ document.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{const w=+b.dataset.pw;pOpen=pOpen===w?-1:w;render()});
+ document.querySelectorAll("[data-pgo]").forEach(b=>b.onclick=()=>{const[w,i]=b.dataset.pgo.split(",").map(Number);pStartSession(w,i)});
+ document.querySelectorAll("[data-popen]").forEach(b=>b.onclick=()=>sessionSheet(st.sessions.find(s=>s.id===b.dataset.popen)));
+ document.querySelectorAll("[data-ptest]").forEach(b=>b.onclick=()=>testSheet(null,b.dataset.ptest))}
+let pOpen=null;
+function pCell(inner){const P=st.prog||{},pr=pProgress(),n=pNext();
+ const c=`<button class="cell" id="goProg"><span class="grow"><span class="t">${esc(L==="fr"?"Programme sélection 12 semaines":"12-week selection program")}</span><br><span class="s">${P.on?(n?`${pr.pc} % · ${L==="fr"?"semaine":"week"} ${n.w+1}, ${L==="fr"?"séance":"session"} ${n.i+1} : ${tr(PSN[n.i])}`:`${pr.pc} %`):(L==="fr"?"Débutant · 3 séances par semaine · bilans semaines 1, 6, 12":"Beginner · 3 sessions a week · checks in weeks 1, 6, 12")}</span></span>${P.on&&n?`<span class="btn sm" id="pNext" role="button">${esc(t("start"))}</span>`:CHEV}</button>`;
+ return inner?c:`<div class="grp" style="margin-top:14px">${c}</div>`}
 
 /* =========================================================
    Routine pompes : matin et soir, validée par la COROS ou à la main
@@ -1484,9 +1617,9 @@ function syncReminder(){if(A&&A.setReminder)A.setReminder(!!st.rem.on,st.rem.h,s
 function go(v){view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}window.scrollTo(0,0);render()}
 $("scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSheet()});
-window.ruckBack=()=>{if(sheetOpen()){closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
+window.ruckBack=()=>{if(sheetOpen()){closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="prog"){go("ready");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
 window.__ruck={rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
-const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet"].includes(h0))view=h0;
+const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet","prog"].includes(h0))view=h0;
 cxMigrate();applyLang();applyTheme();render();syncReminder();syncRoutine();
 if(hasCoros()){const cs=corosSt();if(st.coros.on&&!cs.connected){st.coros.on=false;save();render()}if(st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)setTimeout(corosSync,800)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hasCoros()&&st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)corosSync()});
