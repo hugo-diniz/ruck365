@@ -10,8 +10,8 @@ android {
         applicationId = "fr.ruck365.app"
         minSdk = 26          // icônes adaptatives
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     buildTypes {

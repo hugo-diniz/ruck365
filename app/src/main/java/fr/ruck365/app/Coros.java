@@ -65,18 +65,29 @@ public final class Coros {
         }, ver);
     }
 
+    /** Événements arrivés sans interface (retour OAuth pendant que l'app était fermée). */
+    private final java.util.ArrayList<String> queue = new java.util.ArrayList<>();
+
     public void setListener(Listener l) {
         listener = l;
+        if (l == null) return;
+        java.util.ArrayList<String> q;
+        synchronized (queue) { q = new java.util.ArrayList<>(queue); queue.clear(); }
+        for (String e : q) l.event(e);
+    }
+
+    private void send(String json) {
+        Listener l = listener;
+        if (l != null) { l.event(json); return; }
+        synchronized (queue) { if (queue.size() < 20) queue.add(json); }
     }
 
     private void emit(String type, String key, String val) {
-        Listener l = listener;
-        if (l == null) return;
         try {
             JSONObject o = new JSONObject();
             o.put("type", type);
             if (key != null) o.put(key, val);
-            l.event(o.toString());
+            send(o.toString());
         } catch (Exception ignored) { }
     }
 
@@ -159,8 +170,7 @@ public final class Coros {
                 o.put("type", "result");
                 o.put("id", id);
                 o.put("result", new JSONObject(res));
-                Listener l = listener;
-                if (l != null) l.event(o.toString());
+                send(o.toString());
             } catch (Exception e) {
                 try {
                     JSONObject o = new JSONObject();
@@ -168,8 +178,7 @@ public final class Coros {
                     o.put("id", id);
                     o.put("error", String.valueOf(e.getMessage()));
                     o.put("auth", e instanceof CorosCore.AuthException);
-                    Listener l = listener;
-                    if (l != null) l.event(o.toString());
+                    send(o.toString());
                 } catch (Exception ignored) { }
             }
         });
