@@ -1,6 +1,7 @@
 package fr.ruck365.app;
 
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
@@ -37,7 +38,7 @@ import androidx.webkit.WebViewAssetLoader;
  *  - le choix de l'icône (classique ou Nothing) via deux activity-alias,
  *  - la couleur des barres système selon le thème choisi dans l'app,
  *  - le partage du code de classement (WhatsApp, SMS…) et la copie dans le presse-papiers,
- *  - le rappel quotidien (sauté les jours où une séance est déjà enregistrée),
+ *  - les notifications (rappel du jour, routine pompes, programme, objectif de la semaine),
  *  - la liaison avec la montre COROS (serveur MCP officiel, voir {@link Coros}).
  */
 public class MainActivity extends Activity {
@@ -95,7 +96,32 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(isDark() ? BLACK : PAPER);
         web.addJavascriptInterface(new Bridge(), "Ruck");
         Coros.get(this).setListener(this::toJs);
-        web.loadUrl(START_URL);
+        String go = getIntent() != null ? getIntent().getStringExtra("go") : null;
+        web.loadUrl(START_URL + (go != null && go.matches("[a-z]+") ? "#" + go : ""));
+        Reminders.channels(this);
+    }
+
+    /** Notification touchée alors que l'app est ouverte : on va à la bonne vue. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String go = intent != null ? intent.getStringExtra("go") : null;
+        if (web != null && go != null && go.matches("[a-z]+")) {
+            web.evaluateJavascript("window.ruckGo&&window.ruckGo('" + go + "')", null);
+        }
+    }
+
+    private void openNotifSettings() {
+        try {
+            Intent i = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
+            i.putExtra("android.provider.extra.APP_PACKAGE", getPackageName());
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS",
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) { }
+        }
     }
 
     /** Événement COROS vers le JavaScript : window.corosEvent({...}). */
@@ -218,57 +244,56 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void setReminder(boolean on, int hour, int minute, String title, String body) {
-            prefs.edit()
-                    .putBoolean("rem_on", on)
-                    .putInt("rem_h", hour)
-                    .putInt("rem_m", minute)
-                    .putString("rem_title", title)
-                    .putString("rem_body", body)
-                    .apply();
-            Reminders.schedule(MainActivity.this);
-            if (on && Build.VERSION.SDK_INT >= 33
-                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7));
-            }
-        }
-
-        /** Date (aaaa-mm-jj) de la dernière séance : pas de rappel ce jour-là. */
-        @JavascriptInterface
-        public void markActive(String date) {
-            prefs.edit().putString("last_active", date == null ? "" : date).apply();
-        }
-
-        @JavascriptInterface
         public void setTheme(String theme) {
             prefs.edit().putString("theme", theme).apply();
             runOnUiThread(MainActivity.this::applyBars);
         }
 
-        /* ---- Routine pompes matin / soir ---- */
+        /* ---- Notifications (toutes) ---- */
 
+        /** Plan complet des notifications (JSON), voir {@link Reminders}. */
         @JavascriptInterface
-        public void setRoutine(boolean on, boolean rem, int amH, int amM, int pmH, int pmM,
-                               String amTitle, String pmTitle, String body) {
-            prefs.edit()
-                    .putBoolean("rt_on", on).putBoolean("rt_rem", rem)
-                    .putInt("rt_am_h", amH).putInt("rt_am_m", amM)
-                    .putInt("rt_pm_h", pmH).putInt("rt_pm_m", pmM)
-                    .putString("rt_am_title", amTitle).putString("rt_pm_title", pmTitle)
-                    .putString("rt_body", body)
-                    .apply();
-            Reminders.slot(MainActivity.this, "am");
-            Reminders.slot(MainActivity.this, "pm");
-            if (on && rem && Build.VERSION.SDK_INT >= 33
-                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 8));
-            }
+        public void setNotifs(String planJson) {
+            Reminders.setPlan(MainActivity.this, planJson);
         }
 
-        /** Créneaux faits aujourd'hui (« am », « pm », « am,pm ») : pas de rappel pour eux. */
+        /** État du jour pour sauter les notifications inutiles : {date, active, am, pm, prog, week, weekOk}. */
         @JavascriptInterface
-        public void markRoutine(String date, String slots) {
-            prefs.edit().putString("rt_done", (date == null ? "" : date) + "|" + (slots == null ? "" : slots)).apply();
+        public void markState(String json) {
+            prefs.edit().putString("notif_state", json == null ? "{}" : json).apply();
+        }
+
+        @JavascriptInterface
+        public boolean notifAllowed() {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm == null || nm.areNotificationsEnabled();
+        }
+
+        /** Demande l'autorisation (Android 13+), sinon ouvre les réglages de notifications de l'app. */
+        @JavascriptInterface
+        public void notifRequest() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        && !prefs.getBoolean("notif_asked", false)) {
+                    prefs.edit().putBoolean("notif_asked", true).apply();
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+                } else {
+                    openNotifSettings();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void notifSettings() {
+            runOnUiThread(MainActivity.this::openNotifSettings);
+        }
+
+        @JavascriptInterface
+        public void notifTest(String channel, String title, String body) {
+            Reminders.show(MainActivity.this, 99, channel == null || channel.isEmpty() ? "rappels" : channel, title, body, "");
         }
 
         /* ---- COROS ---- */

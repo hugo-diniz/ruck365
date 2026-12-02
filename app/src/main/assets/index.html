@@ -70,6 +70,7 @@ button.cell:active{background:var(--fill)}
 .pd{margin:8px 0 0;font-size:14px;color:var(--label2)}.pd summary{cursor:pointer;font-weight:600;color:var(--label2)}.pd ul{margin:6px 0 0;padding-left:18px;line-height:1.45}
 .ps.done{opacity:.85}.pnote{margin:14px 4px 8px;line-height:1.45}.pwb{margin:-2px 0 14px}
 .ring-s{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--fill) 0);-webkit-mask:radial-gradient(circle,transparent 8px,#000 9px);mask:radial-gradient(circle,transparent 8px,#000 9px);flex:none}
+.chips.nd{flex-wrap:nowrap;gap:5px;margin:0;overflow:visible}.chips.nd .chip{padding:0;width:32px;min-height:32px;justify-content:center}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .kpi{background:var(--card);border-radius:16px;padding:16px 14px}
 .kpi .v{font-size:26px;line-height:1}
@@ -353,7 +354,13 @@ const emptyIl=(n,title,txt)=>`<div class="emptyil">${illu(n)}${title?`<b>${esc(t
    Langues
    ========================================================= */
 const DICT={
-fr:{ rtOff:"Désactivée",rtTitle:"Routine {n} pompes",rtAm:"Matin",rtPm:"Soir",rtDone:"Fait",rtDoIt:"J'ai fait",rtStreak:"{n} jour(s) d'affilée",rtStreak0:"Matin et soir, chaque jour",
+fr:{ nTitle:"Notifications",nSub:"Rappels, routine, programme, objectif",nOff:"Notifications bloquées sur ce téléphone",nOffTxt:"Autorise-les pour recevoir les rappels choisis ici.",nAllow:"Autoriser",
+ nOk:"Notifications autorisées",nDaily:"Rappel du jour",nDailyTxt:"Sauté si tu as déjà une séance ce jour-là.",nRoutine:"Routine pompes",nRoutineTxt:"Matin et soir, sautés si le créneau est fait.",
+ nProg:"Séance du programme",nProgTxt:"Les jours choisis, sauté si tu as déjà fait ta séance du programme.",nProgOff:"Lance le programme dans Prêt ? pour activer ce rappel.",nDays:"Jours",
+ nWeek:"Objectif de la semaine",nWeekTxt:"Le jour choisi, seulement s'il te manque des séances pour ton objectif.",nDay:"Jour",nTime:"Heure",nTest:"Envoyer une notification d'essai",nTestT:"Ruck 365",nTestB:"Les notifications marchent.",
+ nAndroid:"Réglages Android des notifications",nFoot:"Chaque type a son propre canal Android : tu peux changer son son ou le couper depuis les réglages du téléphone. Tout est calculé sur le téléphone, rien ne passe par un serveur.",
+ nProgT:"Séance du programme",nProgB:"Semaine {w}, séance {i} : {n}.",nBilan:" Pense au bilan de la semaine.",nWeekT:"Objectif de la semaine",nWeekB:"Il te manque des séances pour atteindre tes {g} séances cette semaine et décrocher le bonus de +10 %.",nApp:"Disponible dans l'app Android.",
+ rtOff:"Désactivée",rtTitle:"Routine {n} pompes",rtAm:"Matin",rtPm:"Soir",rtDone:"Fait",rtDoIt:"J'ai fait",rtStreak:"{n} jour(s) d'affilée",rtStreak0:"Matin et soir, chaque jour",
  rtHint:"Sur ta COROS : Force, puis choisis le groupe Poitrine (pas Épaules ni Core) et fais tes {n} pompes. Le créneau est validé à la synchro. Sinon, appuie sur « J'ai fait ».",
  rtHintNoCx:"Fais tes {n} pompes puis appuie sur « J'ai fait ». Avec COROS connecté, l'activité Force de ta montre valide le créneau toute seule.",
  rtAmT:"Pompes du matin",rtPmT:"Pompes du soir",rtSet:"Routine pompes",rtOn:"Routine matin et soir",rtCount:"Pompes par créneau",rtAmTime:"Rappel du matin",rtPmTime:"Rappel du soir",
@@ -434,7 +441,13 @@ today:"Aujourd'hui",journal:"Journal",progress:"Progrès",ranking:"Classement",r
  weeks8:"Minutes de cardio, 8 dernières semaines",loadV:"charge {v}",ratio:"ratio {r}",
  catCardio:"Cardio",catRuck:"Ruck",catUpper:"Haut du corps",catLegs:"Jambes",catCore:"Tronc",catOther:"Autre",
  m_chest:"Pectoraux",m_shoulders:"Épaules",m_biceps:"Biceps",m_triceps:"Triceps",m_forearms:"Avant-bras",m_abs:"Abdos",m_obliques:"Obliques",m_lats:"Dorsaux",m_traps:"Trapèzes",m_lowerback:"Lombaires",m_glutes:"Fessiers",m_quads:"Quadriceps",m_hamstrings:"Ischios",m_calves:"Mollets",saveFail:"Sauvegarde impossible sur cet appareil",unitReps:"rép.",unitRep:"rép.",unitPalier:"palier",unitS:"s",unitTime:"temps"},
-en:{ rtOff:"Off",rtTitle:"{n} push-up routine",rtAm:"Morning",rtPm:"Evening",rtDone:"Done",rtDoIt:"I did it",rtStreak:"{n} day(s) in a row",rtStreak0:"Morning and evening, every day",
+en:{ nTitle:"Notifications",nSub:"Reminders, routine, program, goal",nOff:"Notifications are blocked on this phone",nOffTxt:"Allow them to get the reminders you pick here.",nAllow:"Allow",
+ nOk:"Notifications allowed",nDaily:"Daily reminder",nDailyTxt:"Skipped if you've already trained that day.",nRoutine:"Push-up routine",nRoutineTxt:"Morning and evening, skipped once the slot is done.",
+ nProg:"Program session",nProgTxt:"On the days you pick, skipped once you've done your program session.",nProgOff:"Start the program in Ready? to turn on this reminder.",nDays:"Days",
+ nWeek:"Weekly goal",nWeekTxt:"On the day you pick, only if you're short of sessions for your goal.",nDay:"Day",nTime:"Time",nTest:"Send a test notification",nTestT:"Ruck 365",nTestB:"Notifications work.",
+ nAndroid:"Android notification settings",nFoot:"Each type has its own Android channel: change its sound or mute it in your phone settings. Everything runs on the phone, nothing goes through a server.",
+ nProgT:"Program session",nProgB:"Week {w}, session {i}: {n}.",nBilan:" Remember this week's check.",nWeekT:"Weekly goal",nWeekB:"You're short of sessions to reach your {g} sessions this week and earn the +10% bonus.",nApp:"Available in the Android app.",
+ rtOff:"Off",rtTitle:"{n} push-up routine",rtAm:"Morning",rtPm:"Evening",rtDone:"Done",rtDoIt:"I did it",rtStreak:"{n} day(s) in a row",rtStreak0:"Morning and evening, every day",
  rtHint:"On your COROS: Strength, then pick the Chest group (not Shoulders or Core) and do your {n} push-ups. The slot is ticked at the next sync. Or tap “I did it”.",
  rtHintNoCx:"Do your {n} push-ups, then tap “I did it”. With COROS connected, your watch's Strength activity ticks the slot on its own.",
  rtAmT:"Morning push-ups",rtPmT:"Evening push-ups",rtSet:"Push-up routine",rtOn:"Morning and evening routine",rtCount:"Push-ups per slot",rtAmTime:"Morning reminder",rtPmTime:"Evening reminder",
@@ -673,10 +686,10 @@ function ccpgPts(k,v,band){const a=CCPG[band][k];if(v==null||isNaN(v))return nul
    État et migration
    ========================================================= */
 const KEY="ruck365";
-const DEF={v:2,me:{name:"",sex:"H",age:25,bw:75,goal:"osce",id:""},sessions:[],tests:[],friends:{},advent:{done:{},kg:10},theme:"auto",lang:"auto",haptic:true,weekGoal:3,rem:{on:false,h:18,m:30},icon:"classic",wallet:{mv:[],goals:[],perks:null,cur:"$"},routine:{on:true,n:25,am:"07:30",pm:"21:00",rem:true,coros:true},coros:{on:false,region:"",first:30,last:"",at:0,walkRuck:true,kg:10,auto:true,skip:[],h:null}};
+const DEF={v:2,me:{name:"",sex:"H",age:25,bw:75,goal:"osce",id:""},sessions:[],tests:[],friends:{},advent:{done:{},kg:10},theme:"auto",lang:"auto",haptic:true,weekGoal:3,rem:{on:false,h:18,m:30},icon:"classic",wallet:{mv:[],goals:[],perks:null,cur:"$"},notif:{prog:{on:true,days:[1,3,5],t:"18:00"},week:{on:true,day:6,t:"17:00"}},routine:{on:true,n:25,am:"07:30",pm:"21:00",rem:true,coros:true},coros:{on:false,region:"",first:30,last:"",at:0,walkRuck:true,kg:10,auto:true,skip:[],h:null}};
 let st=JSON.parse(JSON.stringify(DEF));
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&(s.v===1||s.v===2)){st=Object.assign(st,s);st.me=Object.assign({},DEF.me,s.me||{});st.advent=Object.assign({},DEF.advent,s.advent||{});st.rem=Object.assign({},DEF.rem,s.rem||{});st.wallet=Object.assign({},DEF.wallet,s.wallet||{});st.coros=Object.assign({},DEF.coros,s.coros||{});st.routine=Object.assign({},DEF.routine,s.routine||{});st.v=2}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(t("saveFail"))}if(A&&A.markActive){const last=st.sessions.reduce((m,s)=>s.date>m?s.date:m,"");A.markActive(last)}if(A&&A.markRoutine){const d=rtDone(today());A.markRoutine(today(),[d.am&&"am",d.pm&&"pm"].filter(Boolean).join(","))}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&(s.v===1||s.v===2)){st=Object.assign(st,s);st.me=Object.assign({},DEF.me,s.me||{});st.advent=Object.assign({},DEF.advent,s.advent||{});st.rem=Object.assign({},DEF.rem,s.rem||{});st.wallet=Object.assign({},DEF.wallet,s.wallet||{});st.coros=Object.assign({},DEF.coros,s.coros||{});st.routine=Object.assign({},DEF.routine,s.routine||{});st.notif=Object.assign({},DEF.notif,s.notif||{});st.v=2}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(t("saveFail"))}notifState();syncNotifs()};
 const applyLang=()=>{L=st.lang==="auto"?((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"):st.lang;document.documentElement.lang=L};
 let view="home",rankPer="week",logYear=new Date().getFullYear(),logFilter="all";
 
@@ -1278,9 +1291,7 @@ function settingsSheet(){
    <div class="in-cell"><label for="hp">${esc(t("haptics"))}</label>${sw("hp",st.haptic)}</div></div>
   <div class="h">${esc(t("rtSet"))}</div><div class="grp"><button class="cell" id="rtGo"><span class="grow"><span class="t">${esc(t("rtTitle",{n:st.routine.n}))}</span><br><span class="s">${esc(st.routine.on?`${st.routine.am} · ${st.routine.pm}`:t("rtOff"))}</span></span>${CHEV}</button></div>
   <div class="h">${esc(t("cxWatch"))}</div><div class="grp"><button class="cell" id="cxGo"><span class="grow"><span class="t">COROS</span><br><span class="s">${esc(st.coros.on?t("cxStatusOn")+" · "+cxLastTxt():t("cxSub"))}</span></span>${CHEV}</button></div>
-  <div class="h">${esc(t("reminder"))}</div><div class="grp"><div class="in-cell"><label for="rm">${esc(t("reminder"))}</label>${sw("rm",st.rem.on)}</div>
-   <div class="in-cell"><label for="rt">${esc(t("reminderTime"))}</label><input id="rt" type="time" value="${pad(st.rem.h)}:${pad(st.rem.m)}"></div></div>
-  <p class="foot">${esc(A&&A.setReminder?t("reminderHint"):t("reminderApp"))}</p>
+  <div class="h">${esc(t("nTitle"))}</div><div class="grp"><button class="cell" id="nGo"><span class="grow"><span class="t">${esc(t("nTitle"))}</span><br><span class="s">${esc(A&&A.setNotifs?(A.notifAllowed&&!A.notifAllowed()?t("nOff"):t("nSub")):t("nApp"))}</span></span>${CHEV}</button></div>
   <div class="h">${esc(t("backup"))}</div><div class="grp"><button class="cell" id="bk"><span class="grow" style="color:var(--blue)">${esc(t("export"))}</span></button><button class="cell" id="rs"><span class="grow" style="color:var(--blue)">${esc(t("import"))}</span></button></div>
   <div id="rsBox" hidden style="margin-top:10px"><textarea class="code" id="rsTxt" placeholder="${esc(t("importPh"))}"></textarea><div style="margin-top:10px"><button class="btn" id="rsGo">${esc(t("replaceAll"))}</button></div></div>
   <p class="foot">${esc(t("dataLocal"))}</p>`;
@@ -1293,12 +1304,11 @@ function settingsSheet(){
   segBind("sx",v=>st.me.sex=v);segBind("lg",v=>{st.lang=v;applyLang();syncReminder();syncRoutine()});segBind("th",v=>{st.theme=v;applyTheme()});
   segBind("ic",v=>{st.icon=v;if(A&&A.setIcon){A.setIcon(v);toast(t("iconChanged"))}});
   $("hp").onchange=e=>{st.haptic=e.target.checked;save()};
-  $("rm").onchange=e=>{st.rem.on=e.target.checked;save();syncReminder()};
-  $("rt").onchange=e=>{const[h,m]=e.target.value.split(":").map(Number);if(!isNaN(h)){st.rem.h=h;st.rem.m=m||0;save();syncReminder()}};
+  $("nGo").onclick=()=>notifSheet(settingsSheet);
   $("bk").onclick=()=>{const txt=JSON.stringify(st);if(A&&A.share)A.share(txt);else copy(txt)};
   $("rs").onclick=()=>{$("rsBox").hidden=false;$("rsTxt").focus()};
   let armed=false;$("rsGo").onclick=()=>{if(!armed){armed=true;$("rsGo").textContent=t("confirm");return}
-   try{const o=JSON.parse($("rsTxt").value);if(!(o.v===1||o.v===2)||!Array.isArray(o.sessions))throw 0;st=Object.assign(JSON.parse(JSON.stringify(DEF)),o);st.me=Object.assign({},DEF.me,o.me||{});st.advent=Object.assign({},DEF.advent,o.advent||{});st.rem=Object.assign({},DEF.rem,o.rem||{});st.coros=Object.assign({},DEF.coros,o.coros||{});st.routine=Object.assign({},DEF.routine,o.routine||{});st.v=2;save();applyLang();applyTheme();closeSheet();render();toast(t("imported"))}catch(e){toast(t("badBackup"))}};
+   try{const o=JSON.parse($("rsTxt").value);if(!(o.v===1||o.v===2)||!Array.isArray(o.sessions))throw 0;st=Object.assign(JSON.parse(JSON.stringify(DEF)),o);st.me=Object.assign({},DEF.me,o.me||{});st.advent=Object.assign({},DEF.advent,o.advent||{});st.rem=Object.assign({},DEF.rem,o.rem||{});st.coros=Object.assign({},DEF.coros,o.coros||{});st.routine=Object.assign({},DEF.routine,o.routine||{});st.notif=Object.assign({},DEF.notif,o.notif||{});st.v=2;save();applyLang();applyTheme();closeSheet();render();toast(t("imported"))}catch(e){toast(t("badBackup"))}};
  };
  lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw();
 }
@@ -1429,6 +1439,57 @@ function pCell(inner){const P=st.prog||{},pr=pProgress(),n=pNext();
  return inner?c:`<div class="grp" style="margin-top:14px">${c}</div>`}
 
 /* =========================================================
+   Notifications : un seul plan pour Android (Reminders.java)
+   ========================================================= */
+const hmOf=v=>{const[h,m]=String(v||"").split(":").map(Number);return[isNaN(h)?18:h,isNaN(m)?0:m]};
+const dayMask=a=>(a||[]).reduce((m,d)=>m|(1<<d),0);
+function weekCount(d){const wk=isoWeek(d||new Date());return st.sessions.filter(x=>isoWeek(parseD(x.date))===wk).length}
+function notifPlan(){const P=[],R=st.routine,N=st.notif;
+ if(st.rem.on)P.push({id:"daily",rc:1,h:st.rem.h,m:st.rem.m,days:127,ch:"rappels",title:t("remTitle"),body:t("remBody"),skip:"active",go:"home"});
+ if(R.on&&R.rem)[["am",2],["pm",3]].forEach(([sl,rc])=>{const[h,m]=hmOf(R[sl]);P.push({id:"rt_"+sl,rc,h,m,days:127,ch:"routine",title:t(sl==="am"?"rtNotifAm":"rtNotifPm",{n:R.n}),body:t("rtNotifBody"),skip:sl,go:"home"})});
+ const n=st.prog&&st.prog.on?pNext():null;
+ if(N.prog.on&&n){const[h,m]=hmOf(N.prog.t);P.push({id:"prog",rc:4,h,m,days:dayMask(N.prog.days),ch:"prog",title:t("nProgT"),
+  body:t("nProgB",{w:n.w+1,i:n.i+1,n:tr(PSN[n.i])})+(PROG[n.w].b?t("nBilan"):""),skip:"prog",go:"prog"})}
+ if(N.week.on){const[h,m]=hmOf(N.week.t);P.push({id:"week",rc:5,h,m,days:1<<N.week.day,ch:"week",title:t("nWeekT"),body:t("nWeekB",{g:st.weekGoal}),skip:"week",go:"home"})}
+ return P}
+let lastPlan="";
+function syncNotifs(){if(!(A&&A.setNotifs))return;const j=JSON.stringify(notifPlan());if(j!==lastPlan){lastPlan=j;A.setNotifs(j)}}
+function notifState(){if(!(A&&A.markState))return;const d=today(),r=rtDone(d);
+ A.markState(JSON.stringify({date:d,active:st.sessions.some(x=>x.date===d),am:!!r.am,pm:!!r.pm,prog:st.sessions.some(x=>x.date===d&&x.prog),week:isoWeek(new Date()),weekOk:weekCount()>=st.weekGoal}))}
+function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
+ const DN=t("dayShort");const order=[1,2,3,4,5,6,0];
+ const draw=()=>{const ok=!has||!A.notifAllowed||A.notifAllowed();const progOn=st.prog&&st.prog.on;
+  $("sheet").innerHTML=`<div class="grabber"></div><div class="sbar">${back?`<button class="tbtn" id="nBack">‹ ${esc(t("settings"))}</button>`:"<span></span>"}<span class="c">${esc(t("nTitle"))}</span><span class="r"><button class="tbtn b" id="nOk">${esc(t("done"))}</button></span></div>
+  ${!has?`<p class="foot">${esc(t("nApp"))}</p>`:ok?"":`<div class="card" style="margin-bottom:12px;border:1px solid var(--orange-f)"><b>${esc(t("nOff"))}</b><p class="sub" style="margin:6px 0 12px">${esc(t("nOffTxt"))}</p><button class="btn" id="nAllow">${esc(t("nAllow"))}</button></div>`}
+  <div class="h">${esc(t("nDaily"))}</div><div class="grp"><div class="in-cell"><label for="nD">${esc(t("nDaily"))}</label>${sw("nD",st.rem.on)}</div>
+   <div class="in-cell"><label for="nDt">${esc(t("nTime"))}</label><input id="nDt" type="time" value="${pad(st.rem.h)}:${pad(st.rem.m)}"></div></div><p class="foot">${esc(t("nDailyTxt"))}</p>
+  <div class="h">${esc(t("nRoutine"))}</div><div class="grp"><div class="in-cell"><label for="nR">${esc(t("nRoutine"))}</label>${sw("nR",R.on&&R.rem)}</div>
+   <div class="in-cell"><label for="nRa">${esc(t("rtAm"))}</label><input id="nRa" type="time" value="${esc(R.am)}"></div>
+   <div class="in-cell"><label for="nRp">${esc(t("rtPm"))}</label><input id="nRp" type="time" value="${esc(R.pm)}"></div></div><p class="foot">${esc(t("nRoutineTxt"))}</p>
+  <div class="h">${esc(t("nProg"))}</div><div class="grp"><div class="in-cell"><label for="nP">${esc(t("nProg"))}</label>${sw("nP",N.prog.on)}</div>
+   <div class="in-cell"><label>${esc(t("nDays"))}</label><div class="chips nd" id="nPd">${order.map(d=>`<button class="chip" data-d="${d}" aria-pressed="${N.prog.days.includes(d)}" aria-label="${esc(DN[d])}">${esc(DN[d].slice(0,1).toUpperCase())}</button>`).join("")}</div></div>
+   <div class="in-cell"><label for="nPt">${esc(t("nTime"))}</label><input id="nPt" type="time" value="${esc(N.prog.t)}"></div></div><p class="foot">${esc(progOn?t("nProgTxt"):t("nProgOff"))}</p>
+  <div class="h">${esc(t("nWeek"))}</div><div class="grp"><div class="in-cell"><label for="nW">${esc(t("nWeek"))}</label>${sw("nW",N.week.on)}</div>
+   <div class="in-cell"><label>${esc(t("nDay"))}</label>${seg("nWd",[[5,DN[5]],[6,DN[6]],[0,DN[0]]],N.week.day)}</div>
+   <div class="in-cell"><label for="nWt">${esc(t("nTime"))}</label><input id="nWt" type="time" value="${esc(N.week.t)}"></div></div><p class="foot">${esc(t("nWeekTxt"))}</p>
+  ${has?`<div class="grp" style="margin-top:12px"><button class="cell" id="nTest"><span class="grow" style="color:var(--blue)">${esc(t("nTest"))}</span></button><button class="cell" id="nAnd"><span class="grow" style="color:var(--blue)">${esc(t("nAndroid"))}</span></button></div>`:""}
+  <p class="foot">${esc(t("nFoot"))}</p>`;
+  $("nOk").onclick=()=>{closeSheet();render()};if($("nBack"))$("nBack").onclick=()=>back();
+  if($("nAllow"))$("nAllow").onclick=()=>{st.notifAsked=true;save();A.notifRequest();setTimeout(draw,1500)};
+  $("nD").onchange=e=>{st.rem.on=e.target.checked;save()};
+  $("nDt").onchange=e=>{const[h,m]=hmOf(e.target.value);st.rem.h=h;st.rem.m=m;save()};
+  $("nR").onchange=e=>{R.rem=e.target.checked;if(R.rem)R.on=true;save()};
+  $("nRa").onchange=e=>{if(e.target.value){R.am=e.target.value;save()}};$("nRp").onchange=e=>{if(e.target.value){R.pm=e.target.value;save()}};
+  $("nP").onchange=e=>{N.prog.on=e.target.checked;save()};
+  document.querySelectorAll("#nPd .chip").forEach(b=>b.onclick=()=>{const d=+b.dataset.d;N.prog.days=N.prog.days.includes(d)?N.prog.days.filter(x=>x!==d):[...N.prog.days,d];save();draw()});
+  $("nPt").onchange=e=>{if(e.target.value){N.prog.t=e.target.value;save()}};
+  $("nW").onchange=e=>{N.week.on=e.target.checked;save()};
+  $("nWd").querySelectorAll("button").forEach(b=>b.onclick=()=>{N.week.day=+b.dataset.v;save();draw()});
+  $("nWt").onchange=e=>{if(e.target.value){N.week.t=e.target.value;save()}};
+  if($("nTest"))$("nTest").onclick=()=>{A.notifTest("rappels",t("nTestT"),t("nTestB"));if(A.notifAllowed&&!A.notifAllowed())toast(t("nOff"))};
+  if($("nAnd"))$("nAnd").onclick=()=>A.notifSettings()};
+ lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw()}
+/* =========================================================
    Routine pompes : matin et soir, validée par la COROS ou à la main
    ========================================================= */
 const RT_IC={am:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="var(--orange-f)"/><g stroke="var(--orange-f)" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>`,
@@ -1462,8 +1523,7 @@ async function rtFromCoros(s,o){const R=st.routine,e=s.efforts[0];if(!R.on||!R.c
  const reps=(await cxReps(o))||R.n,title=`${t(sl==="am"?"rtAmT":"rtPmT")} · COROS`;
  const man=d[sl];if(man&&!man.ext){man.ext=s.ext;man.title=title;man.efforts=[{t:"pompes",reps}];return"merged"}
  s.efforts=[{t:"pompes",reps}];s.title=title;s.routine=sl;return"slot"}
-function syncRoutine(){const R=st.routine;if(!(A&&A.setRoutine))return;const hm=v=>{const[h,m]=String(v||"").split(":").map(Number);return[isNaN(h)?7:h,isNaN(m)?0:m]};
- const[a,b]=hm(R.am),[c,d]=hm(R.pm);A.setRoutine(!!R.on,!!R.rem,a,b,c,d,t("rtNotifAm",{n:R.n}),t("rtNotifPm",{n:R.n}),t("rtNotifBody"));save()}
+function syncRoutine(){save()}
 function routineSheet(back){const R=st.routine;
  const draw=()=>{$("sheet").innerHTML=`<div class="grabber"></div><div class="sbar">${back?`<button class="tbtn" id="rtBack">‹ ${esc(t("settings"))}</button>`:"<span></span>"}<span class="c">${esc(t("rtSet"))}</span><span class="r"><button class="tbtn b" id="rtOk">${esc(t("done"))}</button></span></div>
   ${emptyIl("pullup","",t(hasCoros()&&st.coros.on?"rtHint":"rtHintNoCx",{n:R.n}))}
@@ -1613,14 +1673,16 @@ function toast(m,action,fn){$("toastT").textContent=m;const b=$("toastB");if(act
  $("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),action?5000:2400)}
 function haptic(){if(st.haptic&&A&&A.haptic)A.haptic()}
 function applyTheme(){document.documentElement.dataset.theme=st.theme==="auto"?"":st.theme;if(A&&A.setTheme)A.setTheme(st.theme)}
-function syncReminder(){if(A&&A.setReminder)A.setReminder(!!st.rem.on,st.rem.h,st.rem.m,t("remTitle"),t("remBody"))}
+function syncReminder(){save()}
 function go(v){view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}window.scrollTo(0,0);render()}
 $("scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSheet()});
 window.ruckBack=()=>{if(sheetOpen()){closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="prog"){go("ready");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
-window.__ruck={rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
+window.__ruck={notifPlan,rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
 const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet","prog"].includes(h0))view=h0;
-cxMigrate();applyLang();applyTheme();render();syncReminder();syncRoutine();
+cxMigrate();applyLang();applyTheme();render();notifState();syncNotifs();
+window.ruckGo=v=>{if(sheetOpen())closeSheet();if(["home","log","progress","rank","ready","advent","wallet","prog"].includes(v))go(v)};
+if(A&&A.notifAllowed&&!A.notifAllowed()&&!st.notifAsked&&(st.rem.on||(st.routine.on&&st.routine.rem)||st.notif.week.on)){st.notifAsked=true;save();setTimeout(()=>A.notifRequest(),1200)}
 if(hasCoros()){const cs=corosSt();if(st.coros.on&&!cs.connected){st.coros.on=false;save();render()}if(st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)setTimeout(corosSync,800)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hasCoros()&&st.coros.on&&st.coros.auto&&Date.now()-st.coros.at>6*36e5)corosSync()});
 }

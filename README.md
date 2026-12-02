@@ -40,7 +40,10 @@ bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleu
   Force de moins de 20 minutes sur la COROS valide le créneau à la synchro (avant midi = matin, après 16 h =
   soir, répétitions reprises si la montre les a comptées) ; sinon bouton « J'ai fait ». Rappels matin et
   soir, sautés si le créneau est fait. Série de jours complets, +50 $ sur Ruck Me par journée complète.
-- **Rappel quotidien** (Android) : à l'heure choisie, sauté si tu as déjà une séance ce jour-là.
+- **Notifications** (Réglages › Notifications), toutes au même endroit : rappel du jour, routine pompes
+  matin et soir, séance du programme (jours et heure au choix), objectif de la semaine (seulement s'il
+  manque des séances). Chacune est sautée si c'est déjà fait, ouvre la bonne page au toucher et a son
+  propre canal Android. Autorisation, notification d'essai et accès aux réglages Android depuis l'app.
 
 ## Obtenir l'APK
 1. **Android Studio** : File › Open sur ce dossier, puis Build › Build App Bundle(s) / APK(s) › Build APK(s).
