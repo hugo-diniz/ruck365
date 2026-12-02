@@ -72,6 +72,15 @@ button.cell:active{background:var(--fill)}
 .ps.done{opacity:.85}.pnote{margin:14px 4px 8px;line-height:1.45}.pwb{margin:-2px 0 14px}
 .ring-s{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--fill) 0);-webkit-mask:radial-gradient(circle,transparent 8px,#000 9px);mask:radial-gradient(circle,transparent 8px,#000 9px);flex:none}
 .chips.nd{flex-wrap:nowrap;gap:5px;margin:0;overflow:visible}.chips.nd .chip{padding:0;width:32px;min-height:32px;justify-content:center}
+.tm{text-align:center;border-radius:22px;padding:26px 16px;background:var(--fill);transition:background .3s}.tm.work{background:color-mix(in srgb,var(--green-f) 22%,var(--card))}.tm.rest{background:color-mix(in srgb,var(--blue-f) 16%,var(--card))}
+.tm-l{font-weight:700;font-size:20px}.tm-big{font-size:84px;line-height:1.05;margin:8px 0;font-variant-numeric:tabular-nums}.tm-s{color:var(--label2);font-size:17px}
+.rp{width:100%;border-collapse:collapse;font-size:14px}.rp th{text-align:left;font-size:12px;color:var(--label2);font-weight:600;padding:8px 4px}.rp td{padding:8px 4px;border-top:.5px solid var(--sep);vertical-align:top}.rp small{color:var(--label2)}.rp .up{color:var(--green)}.rp .dn{color:var(--red)}
+.rp-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rp-k{background:var(--card);border-radius:14px;padding:12px 10px}.rp-k b{display:block;font-size:22px}.rp-k span{font-size:12px;color:var(--label2)}
+@media print{.tabbar,#tabs,.nav,.noprint,#toast{display:none!important}body{background:#fff!important}.card,.rp-k{box-shadow:none!important;border:1px solid #ddd}.report{padding-top:0}}
+.search{margin:0 0 10px}.search input{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:0;background:var(--fill);color:var(--label);padding:0 14px;font:inherit;font-size:16px}
+.chal{position:relative;display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden;font-size:15px}.chal small{opacity:.75;white-space:nowrap}
+.chal i{position:absolute;left:0;bottom:0;height:3px;background:#A894FF;border-radius:2px}.chal.ok{background:rgba(48,209,88,.16)}.chal.ok i{background:#30D158}
+.obdots{display:flex;gap:6px;justify-content:center}.obdots i{width:7px;height:7px;border-radius:50%;background:var(--fill)}.obdots i.on{background:var(--blue);width:18px;border-radius:4px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .kpi{background:var(--card);border-radius:16px;padding:16px 14px}
 .kpi .v{font-size:26px;line-height:1}
@@ -377,7 +386,7 @@ cxWatch:"Montre",cxTitle:"COROS",cxSub:"Activités et récupération depuis ta m
  cxRec:"Récup",cxVo2:"VO2max",cxRhr:"FC repos",cxMapping:"Conversion",cxWalkRuck:"Marche et rando = ruck",cxKg:"Charge par défaut (kg)",cxAuto:"Synchro à l'ouverture",
  cxMapHint:"Chaque mode de ta montre garde son type : course, trail, marche, rando, vélo, natation, muscu, cardio, aviron, corde, boxe, sports co et raquette, ski, ski de fond, kayak, yoga… Tous comptent pour le score, Ruck Me, les muscles et le cardio. Un ruck se saisit à la main (charge en kg). Une séance supprimée n'est pas réimportée.",
  cxLog:"Journal technique",cxLogHint:"À copier si la synchro coince : il ne contient ni mot de passe ni jeton.",cxAppOnly:"La liaison COROS fonctionne dans l'app Android, pas dans cet aperçu.",
- cxAgo:"à l'instant",cxRes:"Dernière synchro : {f} activité(s) trouvée(s) sur COROS, {a} nouvelle(s).",cxResBad:"COROS a répondu dans un format que l'app ne lit pas encore : envoie-moi le journal technique.",
+ cxAgo:"à l'instant",cxBg:"Synchro en arrière-plan (toutes les 4 h, avec notification)",cxRes:"Dernière synchro : {f} activité(s) trouvée(s) sur COROS, {a} nouvelle(s).",cxResBad:"COROS a répondu dans un format que l'app ne lit pas encore : envoie-moi le journal technique.",
 today:"Aujourd'hui",journal:"Journal",progress:"Progrès",ranking:"Classement",ready:"Prêt ?",
  score:"Score {y}",thisWeek:"Cette semaine",pts:"pts",weekGoal:"Objectif semaine",sessionsOf:"{n} séance(s) sur {g}",
  bonusOk:"Bonus régularité +10 % acquis",bonusLeft:"Encore {n} séance(s) pour +10 %",
@@ -417,7 +426,7 @@ today:"Aujourd'hui",journal:"Journal",progress:"Progrès",ranking:"Classement",r
  haptics:"Vibrations",weeklyGoal:"Séances par semaine",reminder:"Rappel quotidien",reminderTime:"Heure",reminderHint:"Pas de rappel les jours où tu as déjà fait une séance.",
  reminderApp:"Disponible dans l'app Android.",backup:"Sauvegarde",export:"Exporter",import:"Importer",importPh:"Colle ta sauvegarde ici",
  replaceAll:"Remplacer toutes mes données",imported:"Données importées",badBackup:"Sauvegarde illisible",confirm:"Confirmer",
- dataLocal:"Tes données restent sur ce téléphone. Exporte une sauvegarde de temps en temps.",iconChanged:"Icône changée, ton lanceur peut mettre quelques secondes.",
+ dataLocal:"Tes données restent sur ce téléphone. Une copie est gardée dans l'app (sauvegarde Android) et un fichier part chaque semaine dans Téléchargements/Ruck365 : garde-le en cas de changement de téléphone.",bkAuto:"Sauvegarde chaque semaine",bkNow:"Sauvegarder maintenant",bkLast:"Dernière : {d} · {p}",bkNever:"Pas encore de fichier",bkDone:"Sauvegarde enregistrée : {p}",bkFail:"Sauvegarde impossible",restored:"Données restaurées depuis la copie de l'app",iconChanged:"Icône changée, ton lanceur peut mettre quelques secondes.",
  remTitle:"Ruck 365",remBody:"Pas encore de séance aujourd'hui. 20 minutes suffisent.",
  ofBw:"{p} % du poids",dayShort:["dim.","lun.","mar.","mer.","jeu.","ven.","sam."],months:["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],
  pullFrom:"Choisir un objectif",
@@ -464,7 +473,7 @@ cxWatch:"Watch",cxTitle:"COROS",cxSub:"Activities and recovery from your watch",
  cxRec:"Recovery",cxVo2:"VO2max",cxRhr:"Resting HR",cxMapping:"Conversion",cxWalkRuck:"Walks and hikes = ruck",cxKg:"Default load (kg)",cxAuto:"Sync when opening",
  cxMapHint:"Each watch mode keeps its own type: run, trail, walk, hike, bike, swim, strength, cardio, rowing, jump rope, boxing, team and racket sports, ski, XC ski, paddling, yoga… All count toward your score, Ruck Me, muscles and cardio. Log rucks by hand (load in kg). A deleted session is not imported again.",
  cxLog:"Technical log",cxLogHint:"Copy it if sync gets stuck: it holds no password or token.",cxAppOnly:"The COROS link works in the Android app, not in this preview.",
- cxAgo:"just now",cxRes:"Last sync: {f} activit(y/ies) found on COROS, {a} new.",cxResBad:"COROS replied in a format the app can't read yet: send me the technical log.",
+ cxAgo:"just now",cxBg:"Background sync (every 4 h, with a notification)",cxRes:"Last sync: {f} activit(y/ies) found on COROS, {a} new.",cxResBad:"COROS replied in a format the app can't read yet: send me the technical log.",
 today:"Today",journal:"Log",progress:"Progress",ranking:"Ranking",ready:"Ready?",
  score:"{y} score",thisWeek:"This week",pts:"pts",weekGoal:"Weekly goal",sessionsOf:"{n} of {g} sessions",
  bonusOk:"+10% consistency bonus earned",bonusLeft:"{n} more session(s) for +10%",
@@ -504,7 +513,7 @@ today:"Today",journal:"Log",progress:"Progress",ranking:"Ranking",ready:"Ready?"
  haptics:"Haptics",weeklyGoal:"Sessions per week",reminder:"Daily reminder",reminderTime:"Time",reminderHint:"No reminder on days you've already trained.",
  reminderApp:"Available in the Android app.",backup:"Backup",export:"Export",import:"Import",importPh:"Paste your backup here",
  replaceAll:"Replace all my data",imported:"Data imported",badBackup:"Unreadable backup",confirm:"Confirm",
- dataLocal:"Your data stays on this phone. Export a backup now and then.",iconChanged:"Icon changed, your launcher may take a few seconds.",
+ dataLocal:"Your data stays on this phone. A copy is kept by the app (Android backup) and a file goes to Downloads/Ruck365 every week: keep it when you change phones.",bkAuto:"Weekly backup",bkNow:"Back up now",bkLast:"Last: {d} · {p}",bkNever:"No file yet",bkDone:"Backup saved: {p}",bkFail:"Backup failed",restored:"Data restored from the app copy",iconChanged:"Icon changed, your launcher may take a few seconds.",
  remTitle:"Ruck 365",remBody:"No session yet today. 20 minutes is enough.",
  ofBw:"{p}% of body weight",dayShort:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],months:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
  pullFrom:"Pick a goal",
@@ -687,12 +696,12 @@ function ccpgPts(k,v,band){const a=CCPG[band][k];if(v==null||isNaN(v))return nul
    État et migration
    ========================================================= */
 const KEY="ruck365";
-const DEF={v:2,me:{name:"",sex:"H",age:25,bw:75,goal:"osce",id:""},sessions:[],tests:[],friends:{},advent:{done:{},kg:10},theme:"auto",lang:"auto",haptic:true,weekGoal:3,rem:{on:false,h:18,m:30},icon:"classic",wallet:{mv:[],goals:[],perks:null,cur:"$"},notif:{prog:{on:true,days:[1,3,5],t:"18:00"},week:{on:true,day:6,t:"17:00"}},routine:{on:true,n:25,am:"07:30",pm:"21:00",rem:true,coros:true},coros:{on:false,region:"",first:30,last:"",at:0,walkRuck:true,kg:10,auto:true,skip:[],h:null}};
+const DEF={v:2,me:{name:"",sex:"H",age:25,bw:75,goal:"osce",id:""},sessions:[],tests:[],friends:{},advent:{done:{},kg:10},theme:"auto",lang:"auto",haptic:true,weekGoal:3,rem:{on:false,h:18,m:30},icon:"classic",wallet:{mv:[],goals:[],perks:null,cur:"$"},backup:{auto:true,at:0,path:""},notif:{prog:{on:true,days:[1,3,5],t:"18:00"},week:{on:true,day:6,t:"17:00"}},routine:{on:true,n:25,am:"07:30",pm:"21:00",rem:true,coros:true},coros:{on:false,region:"",first:30,last:"",at:0,walkRuck:true,kg:10,auto:true,skip:[],h:null}};
 let st=JSON.parse(JSON.stringify(DEF));
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&(s.v===1||s.v===2)){st=Object.assign(st,s);st.me=Object.assign({},DEF.me,s.me||{});st.advent=Object.assign({},DEF.advent,s.advent||{});st.rem=Object.assign({},DEF.rem,s.rem||{});st.wallet=Object.assign({},DEF.wallet,s.wallet||{});st.coros=Object.assign({},DEF.coros,s.coros||{});st.routine=Object.assign({},DEF.routine,s.routine||{});st.notif=Object.assign({},DEF.notif,s.notif||{});st.v=2}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(t("saveFail"))}notifState();syncNotifs()};
+try{let raw0=null;try{raw0=localStorage.getItem(KEY)}catch(e){}if(!raw0&&window.Ruck&&window.Ruck.restore){raw0=window.Ruck.restore()||null;if(raw0)window.__restored=1}if(!raw0)window.__fresh=1;const s=JSON.parse(raw0||"null");if(s&&(s.v===1||s.v===2)){st=Object.assign(st,s);st.me=Object.assign({},DEF.me,s.me||{});st.advent=Object.assign({},DEF.advent,s.advent||{});st.rem=Object.assign({},DEF.rem,s.rem||{});st.wallet=Object.assign({},DEF.wallet,s.wallet||{});st.coros=Object.assign({},DEF.coros,s.coros||{});st.routine=Object.assign({},DEF.routine,s.routine||{});st.notif=Object.assign({},DEF.notif,s.notif||{});st.backup=Object.assign({},DEF.backup,s.backup||{});st.v=2}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(t("saveFail"))}notifState();syncNotifs();clearTimeout(save.t);save.t=setTimeout(afterSave,800)};
 const applyLang=()=>{L=st.lang==="auto"?((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"):st.lang;document.documentElement.lang=L};
-let view="home",rankPer="week",logYear=new Date().getFullYear(),logFilter="all";
+let view="home",rankPer="week",logYear=new Date().getFullYear(),logFilter="all",logQ="";
 
 /* =========================================================
    Score
@@ -796,12 +805,12 @@ const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function renderTabs(){const tabs=[["home","today"],["log","journal"],["progress","progress"],["rank","ranking"],["ready","ready"]];
  $("tabs").innerHTML=tabs.map(([v,k])=>`<button class="tab" data-v="${v}" ${view===v||(view==="advent"&&v==="progress")?'aria-current="page"':""}>${ICONS[v]}${esc(t(k))}</button>`).join("");
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.v))}
-function render(){document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet,prog:vProg})[view]()}
+function render(){document.body.classList.toggle("rmode",view==="wallet");renderTabs();({home:vHome,log:vLog,progress:vProgress,rank:vRank,ready:vReady,advent:vAdvent,wallet:vWallet,prog:vProg,report:vReport})[view]()}
 const navBar=(right="",left="")=>`<div class="nav"><div class="side">${left}</div><div class="side">${right}</div></div>`;
 const plusBtn=`<button class="ib" id="add" aria-label="${esc(t("newSession"))}">${PLUS}</button>`;
 
 function ring(n,g){const r=40,c=2*Math.PI*r,p=Math.min(1,n/Math.max(1,g));
- return `<svg class="ring" viewBox="0 0 92 92" aria-label="${esc(tn("sessionsOf",n,{g}))}"><circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--fill)" stroke-width="9"/><circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--green-f)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="22" fill="var(--label)">${n}/${g}</text></svg>`}
+ return `<svg class="ring" role="img" viewBox="0 0 92 92" aria-label="${esc(tn("sessionsOf",n,{g}))}"><circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--fill)" stroke-width="9"/><circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--green-f)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="22" fill="var(--label)">${n}/${g}</text></svg>`}
 
 function vHome(){
  const T0=totals(),sk=streak(),now=new Date(),ys=sums(s=>s.date.startsWith(T0.y+"-"));
@@ -811,7 +820,7 @@ function vHome(){
  const recent=[...st.sessions].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,4);
  const dec=now.getMonth()===11;const nAd=Object.keys(st.advent.done).filter(k=>k.startsWith(now.getFullYear()+"-")).length;
  const pr=r.pr;
- $("view").innerHTML=navBar(`<button class="ib" id="set" aria-label="${esc(t("settings"))}">${GEAR}</button>${plusBtn}`)+
+ $("view").innerHTML=navBar(`<button class="ib" id="tmGoH" aria-label="${esc(L==="fr"?"Minuteur":"Timer")}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5M18.5 7l1.3-1.3"/></svg></button><button class="ib" id="set" aria-label="${esc(t("settings"))}">${GEAR}</button>${plusBtn}`)+
  `<h1 class="title">${esc(t("today"))}</h1>
  <div class="card hero"><div><div class="sub">${esc(t("score",{y:T0.y}))}${st.me.name?` · ${esc(st.me.name)}`:""}</div><div class="big dot" style="${String(fmtN(T0.year)).length>9?"font-size:40px":String(fmtN(T0.year)).length>7?"font-size:52px":""}">${fmtN(T0.year)}</div>
    <div class="sub" style="margin-top:6px">${esc(t("thisWeek"))} · <b style="color:var(--label)">${fmtN(T0.week)} ${t("pts")}</b></div></div>
@@ -829,7 +838,7 @@ function vHome(){
  ${pr&&SUGG[pr.k]?`<div class="cell"><span class="grow"><span class="t">${esc(t("suggestion"))}</span><br><span class="s">${esc(tr(ADVICE[pr.k]))}</span></span><button class="btn sm" id="sugg">${esc(t("start"))}</button></div>`:""}</div>
  <div class="h">${esc(t("recent"))}</div>
  <div class="grp">${recent.length?recent.map(s=>sessCell(s,T0.per[s.id])).join("")+`<button class="cell" id="goLog"><span class="grow" style="color:var(--blue)">${esc(t("seeAll"))}</span>${CHEV}</button>`:emptyIl("walker",t("ilNoSess"),t("noSession"))}</div>`;
- $("set").onclick=settingsSheet;$("add").onclick=()=>sessionSheet();$("goWallet").onclick=()=>{rmV="home";go("wallet")};$("goReady").onclick=()=>go("ready");if($("goCx"))$("goCx").onclick=()=>corosSheet();rtBind();if($("goProg"))$("goProg").onclick=()=>go("prog");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
+ $("set").onclick=settingsSheet;$("add").onclick=()=>sessionSheet();$("tmGoH").onclick=()=>timerSheet();$("goWallet").onclick=()=>{rmV="home";go("wallet")};$("goReady").onclick=()=>go("ready");if($("goCx"))$("goCx").onclick=()=>corosSheet();rtBind();if($("goProg"))$("goProg").onclick=()=>go("prog");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
  if($("goLog"))$("goLog").onclick=()=>go("log");if($("goAdv"))$("goAdv").onclick=()=>go("advent");
  if($("sugg"))$("sugg").onclick=()=>sessionSheet(null,{title:tr(TESTS[pr.k].n),efforts:JSON.parse(JSON.stringify(SUGG[pr.k]))});
  bindSess();
@@ -846,7 +855,7 @@ function vLog(){
  const mp=Array(12).fill(0);for(const k in pts)mp[+k.slice(5,7)-1]+=pts[k];const mx=Math.max(1,...mp);const cm=new Date().getFullYear()===y?new Date().getMonth():-1;
  const inY=st.sessions.filter(s=>s.date.startsWith(y+"-"));
  const types=[...new Set(inY.flatMap(s=>s.efforts.map(e=>e.t)))];
- const list=inY.filter(s=>logFilter==="all"||s.efforts.some(e=>e.t===logFilter)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+ const lq=logQ.trim().toLowerCase();const list=inY.filter(s=>(logFilter==="all"||logFilter==="coros"&&s.ext||logFilter==="prog"&&s.prog||s.efforts.some(e=>e.t===logFilter))&&(!lq||[s.title,s.notes,...s.efforts.map(fxSum)].join(" ").toLowerCase().includes(lq))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
  $("view").innerHTML=navBar(plusBtn,`<button class="tbtn" id="yP" aria-label="${y-1}">‹ ${y-1}</button>`)+
  `<div class="row" style="justify-content:space-between;align-items:baseline"><h1 class="title">${esc(t("journal"))}</h1><button class="tbtn" id="yN" ${y>=new Date().getFullYear()?"disabled":""}>${y+1} ›</button></div>
  <div class="card"><div class="row" style="justify-content:space-between"><b>${esc(t("year",{y}))}</b><span class="sub">${esc(tn("sessionsN",inY.length))}</span></div>
@@ -854,11 +863,12 @@ function vLog(){
   <div class="months">${mp.map((v,i)=>`<div><span class="${i===cm?"cur":""}" style="height:${Math.round(v/mx*100)}%"></span><em>${esc(t("months")[i].slice(0,1).toUpperCase())}</em></div>`).join("")}</div>
   <div class="sub" style="margin-top:8px">${esc(t("heatHint"))}</div></div>
  <div class="h">${esc(t("sessions"))}</div>
- ${types.length>1?`<div class="chips" id="flt"><button class="chip" data-f="all" aria-pressed="${logFilter==="all"}">${esc(t("all"))}</button>${types.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${logFilter===k}">${esc(tr(FX[k].n))}</button>`).join("")}</div>`:""}
+ <div class="search"><input id="logQ" type="search" placeholder="${esc(L==="fr"?"Rechercher (titre, notes, exercice)":"Search (title, notes, exercise)")}" value="${esc(logQ)}" aria-label="${esc(L==="fr"?"Rechercher":"Search")}"></div>
+ ${types.length>1?`<div class="chips" id="flt"><button class="chip" data-f="all" aria-pressed="${logFilter==="all"}">${esc(t("all"))}</button>${inY.some(s=>s.ext)?`<button class="chip" data-f="coros" aria-pressed="${logFilter==="coros"}">COROS</button>`:""}${inY.some(s=>s.prog)?`<button class="chip" data-f="prog" aria-pressed="${logFilter==="prog"}">${esc(L==="fr"?"Programme":"Program")}</button>`:""}${types.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${logFilter===k}">${esc(tr(FX[k].n))}</button>`).join("")}</div>`:""}
  ${list.length?catLegend():""}<div class="grp">${list.length?list.map(s=>sessCell(s,T0.per[s.id])).join(""):emptyIl("walker","",t("nothingYear",{y}))}</div>
  <div class="h">${esc(t("howScore"))}</div>
  <div class="card sub" style="line-height:1.5">${Object.values(FX).map(f=>`${esc(tr(f.n))} : ${esc(tr(f.rule))}`).join(" · ")}.<br>${esc(t("capRule",{c:DAILY_CAP,w:WEEK_MIN}))}</div>`;
- $("add").onclick=()=>sessionSheet();$("yP").onclick=()=>{logYear--;logFilter="all";render()};$("yN").onclick=()=>{logYear++;logFilter="all";render()};
+ $("add").onclick=()=>sessionSheet();$("logQ").oninput=e=>{logQ=e.target.value;clearTimeout(vLog.t);vLog.t=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$("logQ");i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}},250)};$("yP").onclick=()=>{logYear--;logFilter="all";render()};$("yN").onclick=()=>{logYear++;logFilter="all";render()};
  document.querySelectorAll("#flt .chip").forEach(b=>b.onclick=()=>{logFilter=b.dataset.f;render()});
  bindSess();
 }
@@ -995,7 +1005,7 @@ function walletLedger(){
  for(const s of st.sessions){E.push({d:s.date,l:s.title||t("eSession"),a:Math.round(per[s.id]),k:"s",c:catOf(s)});if(s.advent)E.push({d:s.date,l:t("eAdvent",{n:s.advent.split("-")[1]}),a:100,k:"a"})}
  for(const w in weeks)if(weeks[w].bonus)E.push({d:weeks[w].first,l:t("eBonus",{w:+w.split("-W")[1]}),a:Math.round(weeks[w].bonus),k:"w"});
  const byK={};[...st.tests].sort((a,b)=>a.date<b.date?-1:1).forEach(r=>{const d=TESTS[r.k];if(!d)return;const b=byK[r.k];if(b!=null&&(d.up?r.v>b:r.v<b))E.push({d:r.date,l:t("eRecord",{n:tr(d.n)}),a:250,k:"r"});if(b==null||(d.up?r.v>b:r.v<b))byK[r.k]=r.v});
- rtFullDays().forEach(d=>E.push({d,l:t("eRoutine"),a:50,k:"t"}));
+ rtFullDays().forEach(d=>E.push({d,l:t("eRoutine"),a:50,k:"t"}));chalLedger(per).forEach(e=>E.push(e));
  badgeList().filter(b=>b[2]).forEach(b=>E.push({d:"",l:t("eBadge",{n:tr(b[1])}),a:500,k:"b"}));
  for(const m of st.wallet.mv)E.push({d:m.d,l:m.l,a:m.a||0,sv:m.sv||0,k:m.k,id:m.id,e:m.e});
  return E}
@@ -1046,6 +1056,56 @@ function vWallet(){const w=walletState();document.body.classList.add("rmode");
  if(st.wallet.lastDone>=0&&w.done>st.wallet.lastDone){const m=w.miles?.[w.done-1]||st.wallet.miles[w.done-1];setTimeout(()=>{const box=document.querySelector(".rmhero")||document.body;burst(box,36);toast(t("rmMilestone",{n:tr(m.n)}));haptic()},rmV==="home"?2000:300)}
  if(st.wallet.lastDone!==w.done){st.wallet.lastDone=w.done;save()}
 }
+/* =========================================================
+   Premier lancement : profil, objectif, COROS, notifications
+   ========================================================= */
+function onboarding(only){let step=only?(hasCoros()?3:2):0;const steps=hasCoros()?5:4;const TUTO=hasCoros()?3:2;
+ const draw=()=>{const dots=`<div class="obdots">${[...Array(steps)].map((_,i)=>`<i class="${i===step?"on":""}"></i>`).join("")}</div>`;let body="",next=L==="fr"?"Continuer":"Continue";
+  if(step===0)body=`${emptyIl("walker",L==="fr"?"Bienvenue dans Ruck 365":"Welcome to Ruck 365",L==="fr"?"Chaque séance compte : score, Ruck Me, classement entre potes et préparation aux sélections.":"Every session counts: score, Ruck Me, friends' ranking and selection prep.")}
+   <div class="grp"><div class="in-cell"><label for="obN">${esc(t("nickname"))}</label><input id="obN" maxlength="24" value="${esc(st.me.name)}" placeholder="—"></div>
+   <div class="in-cell"><label>${esc(t("sex"))}</label>${seg("obS",[["H",t("male")],["F",t("female")]],st.me.sex)}</div>
+   <div class="in-cell"><label for="obA">${esc(t("age"))}</label><input id="obA" type="number" inputmode="numeric" min="16" max="60" value="${st.me.age}"></div>
+   <div class="in-cell"><label for="obW">${esc(t("weight"))}</label><input id="obW" type="number" inputmode="decimal" min="35" max="160" value="${st.me.bw}"></div></div>`;
+  if(step===1)body=`${emptyIl("shield",L==="fr"?"Ton objectif":"Your goal",L==="fr"?"L'onglet Prêt ? compare tes tests aux barèmes de cette sélection.":"The Ready? tab compares your tests with this selection's standards.")}
+   <div class="chips" id="obG" style="flex-wrap:wrap">${PROFILES.map(x=>`<button class="chip" data-g="${x.id}" aria-pressed="${x.id===st.me.goal}">${esc(tr(x.n))}</button>`).join("")}</div>
+   <div class="grp" style="margin-top:14px"><div class="in-cell"><label for="obP">${esc(L==="fr"?"Suivre le programme 12 semaines":"Follow the 12-week program")}</label>${sw("obP",!(st.prog&&st.prog.on===false))}</div></div>`;
+  if(step===2&&hasCoros())body=`${emptyIl("watch","COROS",t("cxIntro"))}<div style="margin-top:8px"><button class="btn" id="obC">${esc(st.coros.on?t("cxStatusOn"):t("cxConnect"))}</button></div><p class="foot">${esc(t("cxPrivacy"))}</p>`,next=L==="fr"?(st.coros.on?"Continuer":"Plus tard"):(st.coros.on?"Continue":"Later");
+  if(step===TUTO){const it=[["+",L==="fr"?"Ajouter une séance (ou laisse ta COROS le faire)":"Log a session (or let your COROS do it)"],["⏱",L==="fr"?"Minuteur : intervalles, gainage, bande Luc Léger":"Timer: intervals, planks, beep test"],["✓",L==="fr"?"Routine pompes : matin et soir, sur l'accueil":"Push-up routine: morning and evening, on Today"],["🛡",L==="fr"?"Prêt ? : tes barèmes, le programme 12 semaines, le rapport PDF":"Ready?: your standards, the 12-week program, the PDF report"],["$",L==="fr"?"Ruck Me : tes points en dollars fictifs, défis de la semaine":"Ruck Me: your points as fake dollars, weekly challenges"],["⚙",L==="fr"?"Réglages : COROS, notifications, sauvegarde":"Settings: COROS, notifications, backup"]];
+   body=`<h2 style="margin:6px 0 4px">${esc(L==="fr"?"L'app en 30 secondes":"The app in 30 seconds")}</h2><p class="sub" style="margin:0 0 12px">${esc(L==="fr"?"Tout le reste se découvre en touchant.":"Everything else, just tap around.")}</p>
+   <div class="grp">${it.map(([i,l])=>`<div class="cell"><b class="mvn" style="width:30px;height:30px;font-size:16px">${i}</b><span class="grow">${esc(l)}</span></div>`).join("")}</div>`;
+   if(only)next=L==="fr"?"Compris":"Got it"}
+  if(step===steps-1)body=`${emptyIl("calendar",t("nTitle"),L==="fr"?"Rappel du jour, routine pompes matin et soir, séance du programme et objectif de la semaine. Chaque rappel saute si c'est déjà fait ; tout se règle dans Réglages › Notifications.":"Daily reminder, morning and evening push-ups, program session and weekly goal. Each one is skipped when done; adjust everything in Settings › Notifications.")}
+   ${A&&A.notifRequest?`<div style="margin-top:8px"><button class="btn" id="obNo">${esc(t("nAllow"))}</button></div>`:""}`,next=L==="fr"?"C'est parti":"Let's go";
+  $("sheet").innerHTML=`<div class="grabber"></div><div class="sbar">${step?`<button class="tbtn" id="obB">‹</button>`:"<span></span>"}<span class="c">${dots}</span><span class="r"><button class="tbtn" id="obSkip">${esc(L==="fr"?"Passer":"Skip")}</button></span></div>${body}<div style="margin-top:18px"><button class="btn ${step===steps-1?"":"gray"}" id="obGo">${esc(next)}</button></div>`;
+  const fin=()=>{st.onboarded=true;save();closeSheet();render()};if(only&&$("obB"))$("obB").remove();
+  $("obSkip").onclick=fin;if($("obB"))$("obB").onclick=()=>{step--;draw()};
+  if($("obS"))$("obS").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.me.sex=b.dataset.v;save();draw()});
+  if($("obG"))$("obG").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.me.goal=b.dataset.g;save();draw()});
+  if($("obC"))$("obC").onclick=()=>{if(!st.coros.on){A.corosConnect(st.coros.region||"");toast(t("cxOpening"))}};
+  if($("obNo"))$("obNo").onclick=()=>{st.notifAsked=true;save();A.notifRequest()};
+  $("obGo").onclick=()=>{if(step===0){st.me.name=($("obN").value||"").trim().slice(0,24);st.me.age=Math.max(16,Math.min(60,Math.round(+$("obA").value)||25));st.me.bw=Math.max(35,Math.min(160,+$("obW").value||75));save()}
+   if(step===1){const on=$("obP").checked;if(on&&!(st.prog&&st.prog.on))pStart(1);if(!on&&st.prog)st.prog.on=false;save()}
+   if(only||step>=steps-1)fin();else{step++;draw()}}};
+ lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw()}
+/* =========================================================
+   Défis de la semaine (Ruck Me) : 3 défis tirés d'après le numéro de semaine, +200 $ chacun
+   ========================================================= */
+const CHAL=[
+ {id:"pu",n:{fr:"{g} pompes",en:"{g} push-ups"},g:150,v:ss=>ss.reduce((a,x)=>a+x.efforts.filter(e=>e.t==="pompes").reduce((b,e)=>b+(+e.reps||0),0),0)},
+ {id:"se",n:{fr:"{g} séances",en:"{g} sessions"},g:4,v:ss=>ss.length},
+ {id:"km",n:{fr:"{g} km de ruck, course ou marche",en:"{g} km rucking, running or walking"},g:15,v:ss=>Math.round(ss.reduce((a,x)=>a+x.efforts.filter(e=>["ruck","course","trail","marche","rando"].includes(e.t)).reduce((b,e)=>b+(+e.km||0),0),0)*10)/10},
+ {id:"rt",n:{fr:"Routine pompes complète {g} jours",en:"Full push-up routine {g} days"},g:4,v:(ss,ds)=>ds.filter(d=>{const r=rtDone(d);return r.am&&r.pm}).length},
+ {id:"pg",n:{fr:"{g} séances du programme",en:"{g} program sessions"},g:2,v:ss=>ss.filter(x=>x.prog).length},
+ {id:"pl",n:{fr:"{g} min de gainage",en:"{g} min of planks"},g:10,v:ss=>Math.round(ss.reduce((a,x)=>a+x.efforts.filter(e=>e.t==="gainage").reduce((b,e)=>b+(+e.s||0),0),0)/60)},
+ {id:"pt",n:{fr:"{g} points",en:"{g} points"},g:600,v:(ss,ds,per)=>Math.round(ss.reduce((a,x)=>a+(per[x.id]||0),0))}];
+function chalWeek(wk,per){const n=+wk.split("-W")[1]+(+wk.slice(0,4))*53;const pick=[];for(let k=0;pick.length<3;k++){const c=CHAL[(n*7+k*3)%CHAL.length];if(!pick.includes(c))pick.push(c)}
+ const ss=st.sessions.filter(x=>isoWeek(parseD(x.date))===wk);const ds=[...new Set(ss.map(x=>x.date))];
+ return pick.map(c=>{const v=c.v(ss,ds,per),done=v>=c.g;const last=done?ss.map(x=>x.date).sort().pop():"";return{c,v,done,d:last}})}
+function chalLedger(per){const wks=[...new Set(st.sessions.map(x=>isoWeek(parseD(x.date))))];const E=[];
+ for(const wk of wks)for(const r of chalWeek(wk,per))if(r.done)E.push({d:r.d,l:(L==="fr"?"Défi : ":"Challenge: ")+tr(r.c.n).replace("{g}",fmtN(r.c.g)),a:200,k:"c"});return E}
+function chalCard(){const T0=totals(),wk=isoWeek(new Date()),R=chalWeek(wk,T0.per);
+ return`<div class="rmglass" style="padding:16px 18px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${esc(L==="fr"?"Défis de la semaine":"This week's challenges")}</b><span class="tag">+200 $ ${esc(L==="fr"?"chacun":"each")}</span></div>
+  ${R.map(r=>`<div class="chal ${r.done?"ok":""}"><span>${r.done?"✓ ":""}${esc(tr(r.c.n).replace("{g}",fmtN(r.c.g)))}</span><small>${fmtN(Math.min(r.v,r.c.g))}/${fmtN(r.c.g)}</small><i style="width:${Math.min(100,r.v/r.c.g*100)}%"></i></div>`).join("")}</div>`}
 function rmHome(w){const ms=st.wallet.miles;
  return rmHdr()+`<div class="rmwrap">
  ${rmCard(w,`<div class="rmamt" data-count="${w.bal}">${esc(money(w.bal))}</div><button class="rmrow" data-rm="checking"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>${esc(t("rmChecking"))}</button>`)}
@@ -1054,6 +1114,7 @@ function rmHome(w){const ms=st.wallet.miles;
   <div class="rmprog"><i style="width:${w.pct}%"></i></div>
   <p class="rmnote">${w.next?esc(t("rmToNext",{a:money(w.left)})):esc(t("rmAllDone"))}</p>
   <button class="rmrow light" data-rm="savings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 7V5a4 4 0 0 1 8 0v2"/><rect x="4" y="7" width="16" height="14" rx="5"/><path d="M9 15h6"/></svg>${esc(t("rmSav"))}</button></div>
+ ${chalCard()}
  <button class="rmglass rmline" data-rm="perks"><span class="pk">🎁</span><b>${esc(t("rmPerks"))}</b><span class="tag">${st.wallet.perks.length}</span>${CHEV}</button>
  <button class="rmglass rmline" data-rm="txs"><span class="pk">🧾</span><b>${esc(t("rmTx"))}</b><span class="tag">${w.E.filter(e=>e.d).length}</span>${CHEV}</button>
  <p class="rmfake">${esc(t("fake"))}.</p></div>`}
@@ -1080,7 +1141,7 @@ function rmPerks(w){const P=st.wallet.perks;
   $("addPerk").onclick=()=>formSheet(t("newPerk"),[["n",t("goalName"),"text",t("perkPh")],["e",t("rmEmoji"),"text","🎁"],["p",t("price"),"number","1500"],["tier",t("rmTierReq")+" (0-4)","number","0"]],v=>{const pr=Math.round(+v.p),ti=Math.max(0,Math.min(4,Math.round(+v.tier)||0));
    if(!v.n.trim()||!(pr>0)){toast(t("badAmount"));return false}st.wallet.perks.push({id:uid(),n:v.n.trim().slice(0,30),e:[...(v.e.trim()||"🎁")].slice(0,2).join(""),p:pr,tier:ti});save();return true})})}
 function rmTxs(w){const H=w.E.filter(e=>e.d).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,80);
- const ic=e=>e.k==="p"?(e.e||"🎁"):e.k==="g"?"🎒":e.k==="r"?"📈":e.k==="w"?"⚡":e.k==="a"?"🎄":e.k==="b"?"🏅":e.k==="t"?"💪":`<i class="cd" style="background:var(--c-${e.c||"other"});width:14px;height:14px"></i>`;
+ const ic=e=>e.k==="p"?(e.e||"🎁"):e.k==="g"?"🎒":e.k==="r"?"📈":e.k==="w"?"⚡":e.k==="a"?"🎄":e.k==="b"?"🏅":e.k==="t"?"💪":e.k==="c"?"🎯":`<i class="cd" style="background:var(--c-${e.c||"other"});width:14px;height:14px"></i>`;
  return rmHdr(t("rmTx"))+`<div class="rmwrap"><div class="rmglass">${H.length?H.map(e=>{const amt=e.k==="g"?-(e.sv||0):e.a;return `<div class="rmtx"><span class="ic">${ic(e)}</span><div class="m"><b>${esc(e.l)}</b><small>${esc(dShort(e.d))} ${e.d.slice(0,4)}</small></div><b class="${amt>=0?"plus":"minus"}">${amt>=0?"+":""}${esc(money(amt))}</b></div>`}).join(""):emptyIl("coins","",t("ilNoTx"))}</div><p class="rmfake">${esc(t("fake"))}.</p></div>`}
 function rmBind(fn){setTimeout(fn,0);return ""}
 function rmMove(toSav){const w=walletState();formSheet(toSav?t("rmSetAside"):t("rmTakeOut"),[["amt",t("amount"),"number",""]],v=>{const a=Math.round(+v.amt);const max=toSav?w.bal:w.sav;if(!(a>0)||a>max){toast(a>max?t("tooPoor"):t("badAmount"));return false}
@@ -1160,13 +1221,14 @@ function vReady(){
  <div class="card verdict"><span class="pc dot" style="color:${lvColor(r.crit&&r.crit.length&&r.crit.every(c=>c.v!=null)?r.lvl:null)}">${r.pc}%</span><span class="sub">${esc(tr(p.arm))} · ${esc(st.me.sex==="H"?t("male"):t("female"))}, ${st.me.age}</span><b style="font-size:20px;line-height:1.2">${esc(r.title)}</b>${p.ccpg&&r.tot!=null?`<span class="sub">${esc(t("ccpgTotal",{t:r.tot,n:r.niv}))}</span>`:`<span class="sub">${esc(t("readyPc"))}</span>`}</div>
  ${r.crit&&r.crit.length&&r.crit.every(c=>c.v==null)?`<div class="card" style="margin-top:14px">${emptyIl("shield","",t("ilReady"))}</div>`:""}
  ${pCell()}
+ <div class="grp" style="margin-top:10px"><button class="cell" id="goRep"><span class="grow"><span class="t">${esc(L==="fr"?"Rapport de progression (PDF)":"Progress report (PDF)")}</span></span>${CHEV}</button></div>
  <div class="legend" style="margin-top:14px"><span><i class="lvdot" style="background:var(--red-f)"></i>${esc(t("underMin"))}</span><span><i class="lvdot" style="background:var(--orange-f)"></i>${esc(t("Lv0"))}</span><span><i class="lvdot" style="background:var(--green-f)"></i>${esc(t("Lv1"))} / ${esc(t("Lv2"))}</span></div>
  <div class="grp">${rows}</div>
  ${r.pr&&ADVICE[r.pr.k]?`<div class="h">${esc(t("priority"))} · ${esc(tr(TESTS[r.pr.k].n))}</div><div class="grp"><div class="cell"><span class="grow s" style="color:var(--label)">${esc(tr(ADVICE[r.pr.k]))}</span><button class="btn sm" id="sugg">${esc(t("start"))}</button></div></div>`:""}
  <div class="h">${esc(t("sources"))}</div>
  <div class="card sub" style="line-height:1.5"><p style="margin:0 0 8px">${esc(tr(p.note))}</p><p style="margin:0 0 8px">${esc(t("legend"))} ${esc(t("fillRule"))}</p>
  <p style="margin:0 0 8px">${(p.ccpg?CCPG_SRC:p.src).map(([a,u])=>`<a href="${esc(u)}" style="color:var(--blue)">${esc(a)}</a>`).join("<br>")}</p><p style="margin:0">${esc(t("lastYear"))}</p></div>`;
- if($("goProg"))$("goProg").onclick=()=>go("prog");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
+ if($("goProg"))$("goProg").onclick=()=>go("prog");if($("goRep"))$("goRep").onclick=()=>go("report");if($("pNext"))$("pNext").onclick=e=>{e.stopPropagation();const n=pNext();if(n)pStartSession(n.w,n.i)};
  document.querySelectorAll("#goals .chip").forEach(b=>b.onclick=()=>{st.me.goal=b.dataset.g;save();render()});
  const sel=document.querySelector('#goals [aria-pressed="true"]');if(sel)sel.scrollIntoView({inline:"center",block:"nearest"});
  $("addT").onclick=()=>testSheet(null,r.pr?r.pr.k:null);
@@ -1293,9 +1355,10 @@ function settingsSheet(){
   <div class="h">${esc(t("rtSet"))}</div><div class="grp"><button class="cell" id="rtGo"><span class="grow"><span class="t">${esc(t("rtTitle",{n:st.routine.n}))}</span><br><span class="s">${esc(st.routine.on?`${st.routine.am} · ${st.routine.pm}`:t("rtOff"))}</span></span>${CHEV}</button></div>
   <div class="h">${esc(t("cxWatch"))}</div><div class="grp"><button class="cell" id="cxGo"><span class="grow"><span class="t">COROS</span><br><span class="s">${esc(st.coros.on?t("cxStatusOn")+" · "+cxLastTxt():t("cxSub"))}</span></span>${CHEV}</button></div>
   <div class="h">${esc(t("nTitle"))}</div><div class="grp"><button class="cell" id="nGo"><span class="grow"><span class="t">${esc(t("nTitle"))}</span><br><span class="s">${esc(A&&A.setNotifs?(A.notifAllowed&&!A.notifAllowed()?t("nOff"):t("nSub")):t("nApp"))}</span></span>${CHEV}</button></div>
-  <div class="h">${esc(t("backup"))}</div><div class="grp"><button class="cell" id="bk"><span class="grow" style="color:var(--blue)">${esc(t("export"))}</span></button><button class="cell" id="rs"><span class="grow" style="color:var(--blue)">${esc(t("import"))}</span></button></div>
+  <div class="h">${esc(t("backup"))}</div><div class="grp">${A&&A.backupFile?`<div class="in-cell"><label for="abk">${esc(t("bkAuto"))}</label>${sw("abk",st.backup.auto)}</div><button class="cell" id="bkNow"><span class="grow"><span class="t" style="color:var(--blue)">${esc(t("bkNow"))}</span><br><span class="s">${esc(st.backup.at?t("bkLast",{d:dShort(iso(new Date(st.backup.at))),p:st.backup.path||""}):t("bkNever"))}</span></span></button>`:""}<button class="cell" id="bk"><span class="grow" style="color:var(--blue)">${esc(t("export"))}</span></button><button class="cell" id="rs"><span class="grow" style="color:var(--blue)">${esc(t("import"))}</span></button></div>
   <div id="rsBox" hidden style="margin-top:10px"><textarea class="code" id="rsTxt" placeholder="${esc(t("importPh"))}"></textarea><div style="margin-top:10px"><button class="btn" id="rsGo">${esc(t("replaceAll"))}</button></div></div>
-  <p class="foot">${esc(t("dataLocal"))}</p>`;
+  <p class="foot">${esc(t("dataLocal"))}</p>
+  <div class="grp" style="margin-top:12px"><button class="cell" id="tuto"><span class="grow" style="color:var(--blue)">${esc(L==="fr"?"Revoir la présentation de l'app":"See the app tour again")}</span>${CHEV}</button></div>`;
   const segBind=(id,fn)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{fn(b.dataset.v);save();draw()});
   $("cl").onclick=()=>{closeSheet();render()};$("cxGo").onclick=()=>corosSheet(settingsSheet);$("rtGo").onclick=()=>routineSheet(settingsSheet);
   $("nm").onchange=e=>{st.me.name=e.target.value.trim().slice(0,24);save()};
@@ -1305,11 +1368,12 @@ function settingsSheet(){
   segBind("sx",v=>st.me.sex=v);segBind("lg",v=>{st.lang=v;applyLang();syncReminder();syncRoutine()});segBind("th",v=>{st.theme=v;applyTheme()});
   segBind("ic",v=>{st.icon=v;if(A&&A.setIcon){A.setIcon(v);toast(t("iconChanged"))}});
   $("hp").onchange=e=>{st.haptic=e.target.checked;save()};
-  $("nGo").onclick=()=>notifSheet(settingsSheet);
+  $("nGo").onclick=()=>notifSheet(settingsSheet);$("tuto").onclick=()=>onboarding(true);
+  if($("abk"))$("abk").onchange=e=>{st.backup.auto=e.target.checked;save()};if($("bkNow"))$("bkNow").onclick=()=>{backupNow(true);draw()};
   $("bk").onclick=()=>{const txt=JSON.stringify(st);if(A&&A.share)A.share(txt);else copy(txt)};
   $("rs").onclick=()=>{$("rsBox").hidden=false;$("rsTxt").focus()};
   let armed=false;$("rsGo").onclick=()=>{if(!armed){armed=true;$("rsGo").textContent=t("confirm");return}
-   try{const o=JSON.parse($("rsTxt").value);if(!(o.v===1||o.v===2)||!Array.isArray(o.sessions))throw 0;st=Object.assign(JSON.parse(JSON.stringify(DEF)),o);st.me=Object.assign({},DEF.me,o.me||{});st.advent=Object.assign({},DEF.advent,o.advent||{});st.rem=Object.assign({},DEF.rem,o.rem||{});st.coros=Object.assign({},DEF.coros,o.coros||{});st.routine=Object.assign({},DEF.routine,o.routine||{});st.notif=Object.assign({},DEF.notif,o.notif||{});st.v=2;save();applyLang();applyTheme();closeSheet();render();toast(t("imported"))}catch(e){toast(t("badBackup"))}};
+   try{const o=JSON.parse($("rsTxt").value);if(!(o.v===1||o.v===2)||!Array.isArray(o.sessions))throw 0;st=Object.assign(JSON.parse(JSON.stringify(DEF)),o);st.me=Object.assign({},DEF.me,o.me||{});st.advent=Object.assign({},DEF.advent,o.advent||{});st.rem=Object.assign({},DEF.rem,o.rem||{});st.coros=Object.assign({},DEF.coros,o.coros||{});st.routine=Object.assign({},DEF.routine,o.routine||{});st.notif=Object.assign({},DEF.notif,o.notif||{});st.backup=Object.assign({},DEF.backup,o.backup||{});st.v=2;save();applyLang();applyTheme();closeSheet();render();toast(t("imported"))}catch(e){toast(t("badBackup"))}};
  };
  lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw();
 }
@@ -1343,14 +1407,101 @@ const MV={
 const PX_MV={foot:"run",sq:"squat",fe:"lunge",ki:"wallsit",kim:"wallsit",gv:"plank",gl:"sideplank",row:"row",tra:"pullup",trs:"pullup",trx:"pullup",trt:"pullup",pou:"pulldown",poux:"pulldown",pot:"pulldown",
  pi:"incline",po:"pushup",fr:"sprint",nav:"shuttle",ll:"shuttle",llf:"shuttle",llx:"shuttle",sim:"shuttle",st:"stepup",mc:"climber",ab:"crunch",bu:"burpee",rec:"walk",mob:"mobility"};
 const mvSvg=(k,cls)=>EXA[k]?`<svg class="mv ${cls||""}" viewBox="0 0 240 160" aria-hidden="true">${EXA[k]}</svg>`:"";
-function moveSheet(k){const M=MV[k];if(!M)return;
+function moveSheet(k,tm){const M=MV[k];if(!M)return;
  openSheet(`<div class="sbar"><span></span><span class="c">${esc(tr(M.n))}</span><span class="r"><button class="tbtn b" id="mvOk">${esc(t("done"))}</button></span></div>
   <div class="card" style="padding:8px">${mvSvg(k,"big")}</div>
   <div class="h">${esc(L==="fr"?"Points clés":"Key points")}</div>
   <div class="grp">${M.c.map((c,i)=>`<div class="cell"><b class="mvn">${i+1}</b><span class="grow">${esc(tr(c))}</span></div>`).join("")}</div>
+  ${tm?`<div style="margin-top:12px"><button class="btn" id="mvTm">${esc(tm.mode==="ll"?(L==="fr"?"Lancer la bande Luc Léger":"Start the beep test"):(L==="fr"?"Lancer le minuteur":"Start the timer"))}</button></div>`:""}
   <div class="grp" style="margin-top:12px"><a class="cell" href="https://www.youtube.com/results?search_query=${encodeURIComponent(M.q)}" target="_blank" rel="noopener" style="text-decoration:none"><span class="grow" style="color:var(--blue)">${esc(L==="fr"?"Voir des vidéos de démonstration":"Watch demo videos")}</span>${CHEV}</a></div>
   <p class="foot">${esc(L==="fr"?"Recherche YouTube : choisis une vidéo d'un coach ou d'une source militaire et regarde surtout la posture.":"YouTube search: pick a video from a coach or military source and focus on form.")}</p>`);
- $("mvOk").onclick=closeSheet}
+ $("mvOk").onclick=closeSheet;if($("mvTm"))$("mvTm").onclick=()=>timerSheet(tm)}
+
+/* =========================================================
+   Minuteur de séance : intervalles, tenue (gainage / Killy), repos, Luc Léger
+   Bips Web Audio, écran gardé allumé (pont Android), pas de fichier son.
+   Luc Léger : palier 1 à 8,5 km/h, +0,5 km/h par palier d'environ 1 min, navettes de 20 m.
+   ========================================================= */
+const TM={ctx:null,run:null};
+function tmAudio(){if(!TM.ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)TM.ctx=new C()}if(TM.ctx&&TM.ctx.state==="suspended")TM.ctx.resume();return TM.ctx}
+function beep(f=880,d=.12,at=0,vol=.35){const c=tmAudio();if(!c)return;const o=c.createOscillator(),g=c.createGain();const t0=c.currentTime+Math.max(0,at);
+ o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.005);g.gain.setValueAtTime(vol,t0+d-.02);g.gain.linearRampToValueAtTime(0,t0+d);
+ o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d+.02)}
+const tmFmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);return`${m}:${String(s%60).padStart(2,"0")}`};
+/* plan d'un minuteur à phases */
+function tmPlan(o){const P=[{k:"prep",l:L==="fr"?"Prêt":"Get ready",d:5}];
+ if(o.mode==="int")for(let i=0;i<o.n;i++){P.push({k:"work",l:o.lw||(L==="fr"?"Rapide":"Fast"),d:o.on,i:i+1,of:o.n});if(o.off)P.push({k:"rest",l:o.lr||(L==="fr"?"Marche":"Walk"),d:o.off,i:i+1,of:o.n})}
+ if(o.mode==="hold")for(let i=0;i<o.n;i++){P.push({k:"work",l:o.lw||(L==="fr"?"Tiens":"Hold"),d:o.on,i:i+1,of:o.n});if(i<o.n-1)P.push({k:"rest",l:L==="fr"?"Repos":"Rest",d:o.off||45,i:i+1,of:o.n})}
+ if(o.mode==="rest")return[{k:"rest",l:L==="fr"?"Repos":"Rest",d:o.on||60,i:1,of:1}];
+ if(P[P.length-1].k==="rest"&&o.mode==="int"&&o.trimLast)P.pop();return P}
+/* Luc Léger : instants des bips */
+function llPlan(warm){const B=[];let t=0;const st0=warm?0:1;
+ for(let s=st0;s<=21;s++){const v=8+.5*s,T=72/v,n=Math.max(1,Math.round(60/T));for(let k=1;k<=n;k++){t+=T;B.push({t,s,k,n,first:k===1})}}
+ return B}
+function timerSheet(o){o=Object.assign({mode:"int",n:6,on:30,off:30},o||{});
+ const stop=()=>{if(TM.run){clearInterval(TM.run.iv);TM.run=null}if(A&&A.keepAwake)A.keepAwake(false)};
+ const draw=()=>{const R=TM.run;
+  const modes=[["int",L==="fr"?"Intervalles":"Intervals"],["hold",L==="fr"?"Tenue":"Hold"],["rest",L==="fr"?"Repos":"Rest"],["ll","Luc Léger"]];
+  let body;
+  if(!R){const num=(id,l,v,min,max)=>`<div class="in-cell"><label for="${id}">${esc(l)}</label><input id="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${v}"></div>`;
+   body=`<div class="seg" id="tmM" style="margin:0 0 14px">${modes.map(([v,l])=>`<button data-v="${v}" aria-pressed="${o.mode===v}">${esc(l)}</button>`).join("")}</div>
+   ${o.mode==="ll"?`<div class="card sub" style="line-height:1.5">${esc(L==="fr"?"Navettes de 20 m au rythme des bips. Palier 1 à 8,5 km/h, puis +0,5 km/h par palier d'environ 1 minute ; 3 bips annoncent chaque nouveau palier. Pose le téléphone à portée d'oreille, volume à fond.":"20 m shuttles to the beeps. Stage 1 at 8.5 km/h, then +0.5 km/h per ~1 minute stage; 3 beeps announce each new stage. Put the phone within earshot, volume up.")}</div>
+     <div class="grp" style="margin-top:12px"><div class="in-cell"><label for="tmW">${esc(L==="fr"?"Palier 0 d'échauffement (8 km/h)":"Warm-up stage 0 (8 km/h)")}</label>${sw("tmW",!!o.warm)}</div></div>`
+   :o.mode==="rest"?`<div class="grp">${num("tmOn",L==="fr"?"Durée (s)":"Duration (s)",o.on||60,5,600)}</div>`
+   :`<div class="grp">${num("tmN",o.mode==="hold"?(L==="fr"?"Séries":"Sets"):(L==="fr"?"Répétitions":"Reps"),o.n,1,40)}${num("tmOn",o.mode==="hold"?(L==="fr"?"Tenue (s)":"Hold (s)"):(L==="fr"?"Effort (s)":"Work (s)"),o.on,5,600)}${num("tmOff",L==="fr"?"Repos (s)":"Rest (s)",o.off,0,600)}</div>`}
+   <div style="margin-top:16px"><button class="btn" id="tmGo">${esc(L==="fr"?"Démarrer":"Start")}</button></div>
+   <p class="foot">${esc(L==="fr"?"L'écran reste allumé pendant le minuteur. Bips : 2 aigus = effort, 1 grave = repos, 3 courts = dernières secondes.":"The screen stays on while the timer runs. Beeps: 2 high = work, 1 low = rest, 3 short = last seconds.")}</p>`}
+  else body=`<div class="tm ${R.cls||""}"><div class="tm-l" id="tmL"></div><div class="tm-big dot" id="tmT">–</div><div class="tm-s" id="tmS"></div>
+   <div class="track" style="margin:18px 0 0"><i id="tmP" style="width:0%;background:var(--blue)"></i></div></div>
+   <div class="row" style="margin-top:18px;gap:10px"><button class="btn gray" id="tmPause">${esc(R.paused?(L==="fr"?"Reprendre":"Resume"):(L==="fr"?"Pause":"Pause"))}</button><button class="btn" id="tmStop" style="background:var(--red-f)">${esc(R.ll?(L==="fr"?"J'arrête":"I'm out"):(L==="fr"?"Arrêter":"Stop"))}</button></div>
+   <div id="tmRes"></div>`;
+  $("sheet").innerHTML=`<div class="grabber"></div><div class="sbar"><span></span><span class="c">${esc(L==="fr"?"Minuteur":"Timer")}</span><span class="r"><button class="tbtn b" id="tmX">${esc(t("done"))}</button></span></div>`+body;
+  $("tmX").onclick=()=>{stop();closeSheet()};
+  if(!R){$("tmM").querySelectorAll("button").forEach(b=>b.onclick=()=>{o.mode=b.dataset.v;if(o.mode==="hold"&&o.on===30&&o.off===30){o.n=3;o.on=30;o.off=45}draw()});
+   const rd=()=>{if($("tmN"))o.n=Math.max(1,+$("tmN").value||1);if($("tmOn"))o.on=Math.max(5,+$("tmOn").value||30);if($("tmOff"))o.off=Math.max(0,+$("tmOff").value||0);if($("tmW"))o.warm=$("tmW").checked};
+   $("tmGo").onclick=()=>{rd();tmAudio();beep(660,.08,0,.2);start()};return}
+  $("tmPause").onclick=()=>{R.paused=!R.paused;if(R.paused){R.pauseAt=performance.now()}else{R.t0+=performance.now()-R.pauseAt;if(R.ll)R.sched=-1}draw()};
+  $("tmStop").onclick=()=>{const was=R;stop();if(was.ll)llResult(was);else draw()}};
+ const start=()=>{if(A&&A.keepAwake)A.keepAwake(true);
+  if(o.mode==="ll"){const B=llPlan(o.warm);TM.run={ll:1,B,t0:performance.now()+5000,sched:-1,paused:false};for(let i=0;i<3;i++)beep(520,.1,1.6+i*1.1);beep(880,.4,5)}
+  else{const P=tmPlan(o);TM.run={P,t0:performance.now(),idx:-1,paused:false}}
+  draw();TM.run.iv=setInterval(tick,100);tick()};
+ const tick=()=>{const R=TM.run;if(!R||R.paused||!$("tmT"))return;const now=(performance.now()-R.t0)/1000;
+  if(R.ll){if(now<0){$("tmL").textContent=L==="fr"?"Départ dans":"Starting in";$("tmT").textContent=tmFmt(-now);$("tmS").textContent="";return}
+   const B=R.B;let j=B.findIndex(b=>b.t>now);if(j<0){llResult(R);stop();return}
+   /* bips programmés 1 s à l'avance pour la précision */
+   for(let q=Math.max(R.sched+1,j);q<B.length&&B[q].t-now<1.2;q++){const b=B[q],dt=b.t-now;const nx=B[q+1];
+    if(nx&&nx.first){beep(880,.12,dt);beep(880,.12,dt+.25);beep(880,.12,dt+.5)}else beep(880,.22,dt);R.sched=q}
+   const b=B[j],prev=j?B[j-1].t:0,stStart=B.find(x=>x.s===b.s).t-(72/(8+.5*b.s));
+   R.s=b.s;R.sec=Math.max(0,now-stStart);
+   $("tmL").textContent=(L==="fr"?"Palier ":"Stage ")+b.s+` · ${(8+.5*b.s).toFixed(1).replace(".",L==="fr"?",":".")} km/h`;
+   $("tmT").textContent=tmFmt(now);$("tmS").textContent=(L==="fr"?"Navette ":"Shuttle ")+b.k+"/"+b.n;
+   $("tmP").style.width=Math.min(100,(now-prev)/(b.t-prev)*100)+"%";return}
+  let acc=0,i=0;for(;i<R.P.length;i++){if(now<acc+R.P[i].d)break;acc+=R.P[i].d}
+  if(i>=R.P.length){beep(660,.15);beep(880,.15,.2);beep(1100,.3,.4);stop();$("tmL").textContent=L==="fr"?"Terminé":"Done";$("tmT").textContent="0:00";$("tmS").textContent="";$("tmP").style.width="100%";return}
+  const ph=R.P[i],left=acc+ph.d-now;
+  if(i!==R.idx){R.idx=i;R.beeped=-1;if(ph.k==="work"){beep(1000,.12);beep(1000,.12,.18)}else if(ph.k==="rest")beep(500,.3);haptic()}
+  const sec=Math.ceil(left);if(sec<=3&&sec>=1&&R.beeped!==sec&&ph.d>4){R.beeped=sec;beep(760,.07)}
+  $("tmL").textContent=ph.l;$("tmT").textContent=tmFmt(left);$("tmS").textContent=ph.of>1||ph.i?`${ph.i||""}${ph.of?" / "+ph.of:""}`:"";
+  $("tmP").style.width=((ph.d-left)/ph.d*100)+"%";
+  $("tmT").parentElement.className="tm "+ph.k};
+ const llResult=R=>{const s=R.s||1,sec=Math.round(R.sec||0),v=Math.round((s+Math.min(59,sec)/60)*2)/2;
+  $("sheet").innerHTML=`<div class="grabber"></div><div class="sbar"><span></span><span class="c">Luc Léger</span><span class="r"><button class="tbtn b" id="tmX">${esc(t("done"))}</button></span></div><div id="tmRes"></div>`;
+  $("tmX").onclick=()=>{stop();closeSheet()};
+  $("tmRes").innerHTML=`<div class="card" style="margin-top:14px;text-align:center"><div class="sub">${esc(L==="fr"?"Ton résultat":"Your result")}</div>
+   <div class="dot" style="font-size:40px;margin:6px 0">${esc((L==="fr"?"Palier ":"Stage ")+s+" + "+sec+" s")}</div>
+   <button class="btn" id="llSave">${esc(L==="fr"?`Enregistrer ${fmtDec(v)} dans mes tests`:`Save ${fmtDec(v)} to my tests`)}</button></div>`;
+  $("llSave").onclick=()=>{st.tests.push({id:uid(),date:today(),k:"lucleger",v});save();haptic();toast(t("saved",{p:fmtDec(v)}));stop();closeSheet();render()}};
+ lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");
+ if(TM.run)stop();draw();
+ if(o.autostart){tmAudio();start()}}
+/* préréglages depuis un exercice du programme */
+function tmFromItem(kk,a){const lw=tr(PX[kk].n);
+ if(kk==="fr")return{mode:"int",n:a[0],on:a[1],off:a[2]};
+ if(kk==="nav")return{mode:"int",n:a[0],on:a[1],off:a[2],lw:L==="fr"?"Navettes":"Shuttles",lr:L==="fr"?"Repos":"Rest"};
+ if(kk==="ki"||kk==="gv"||kk==="gl")return{mode:"hold",n:kk==="gl"?a[0]*2:a[0],on:a[1],off:45,lw:kk==="gl"?(L==="fr"?"Côté":"Side"):lw};
+ if(kk==="ll"||kk==="llf"||kk==="llx"||kk==="sim")return{mode:"ll"};
+ return null}
 
 /* =========================================================
    Programme débutant sélection armée : 12 semaines, 3 séances par semaine
@@ -1361,7 +1512,7 @@ const PX={
  foot:{n:{fr:"Footing facile",en:"Easy run"},d:x=>`${x} min`,e:x=>({t:"course",km:Math.round(x/6.5*10)/10,min:x})},
  sq:{n:{fr:"Squats au poids du corps",en:"Bodyweight squats"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"squats",reps:a*b})},
  fe:{n:{fr:"Fentes avant",en:"Forward lunges"},d:(a,b)=>`${a} × ${b} ${L==="fr"?"par jambe":"per leg"}`,e:(a,b)=>({t:"squats",reps:a*b*2})},
- ki:{n:{fr:"Killy (chaise)",en:"Wall sit (Killy)"},d:(a,b)=>`${a} × ${b<60?b+" s":b/60+" min"}`,e:(a,b)=>({t:"gainage",s:a*b})},
+ ki:{n:{fr:"Killy (chaise)",en:"Wall sit (Killy)"},d:(a,b)=>`${a} × ${b<60?b+" s":Math.floor(b/60)+" min"+(b%60?" "+b%60+" s":"")}`,e:(a,b)=>({t:"gainage",s:a*b})},
  gv:{n:{fr:"Gainage ventral",en:"Front plank"},d:(a,b)=>`${a} × ${b} s`,e:(a,b)=>({t:"gainage",s:a*b})},
  gl:{n:{fr:"Gainage latéral",en:"Side plank"},d:(a,b)=>`${a} × ${b} s ${L==="fr"?"de chaque côté":"each side"}`,e:(a,b)=>({t:"gainage",s:a*b*2})},
  row:{n:{fr:"Rowing élastique ou machine",en:"Band or machine row"},d:(a,b)=>`${a} × ${b}`,e:(a,b)=>({t:"muscu",min:Math.round(a*1.5)})},
@@ -1389,7 +1540,7 @@ const PX={
  pot:{n:{fr:"Test tirage poulie haute",en:"Lat pulldown test"},d:()=>"1 × max",e:()=>({t:"muscu",min:5}),sex:"F",test:"poulie"}
 };
 /* séances : A = jambes et cardio, B = haut du corps, C = fractionné ou navettes */
-const PROG=[
+const PROG1=[
  {b:"start",s:[[["foot",20],["sq",3,12],["fe",3,8],["ki",3,20],["gv",3,20]],[["row",3,12],["tra",4,3],["pou",4,10],["pi",3,8],["gl",2,20]],[["fr",6,30,30],["st",3,10],["ki",3,20],["mc",3,20]]],rest:"45–60 s",rest3:"45 s"},
  {s:[[["foot",22],["sq",3,15],["fe",3,10],["ki",3,25],["gv",3,25]],[["row",3,12],["tra",4,4],["pou",4,10],["pi",3,10],["gl",2,25]],[["fr",7,30,30],["st",3,12],["ki",3,25],["ab",3,15]]]},
  {s:[[["foot",25],["sq",3,15],["fe",3,10],["ki",4,25],["gv",3,30]],[["row",4,10],["tra",5,3],["pou",4,12],["pi",3,10],["gl",3,20]],[["fr",8,30,30],["st",3,12],["ki",4,20],["bu",3,6]]]},
@@ -1419,23 +1570,40 @@ const PWU=[{fr:"5 à 8 min de marche rapide ou footing léger",en:"5–8 min bri
  {fr:"Mobilité : 10 rotations de chevilles, 10 cercles de bras, 10 flexions de jambes, 10 fentes alternées",en:"Mobility: 10 ankle rotations, 10 arm circles, 10 leg bends, 10 alternating lunges"}];
 const PWU_RUN={fr:"Séances avec course ou fractionné : 2 accélérations progressives de 20 m",en:"Running or interval sessions: 2 progressive 20 m strides"};
 const PCD=[{fr:"3 à 5 min de marche",en:"3–5 min walking"},{fr:"Étirements légers des cuisses, mollets, dos, épaules",en:"Light stretches: thighs, calves, back, shoulders"}];
-const pKey=(w,i)=>`w${w+1}s${i+1}`;
+/* niveau 2 : intermédiaire, même structure (3 séances, bilans semaines 1, 6, 12), charges qui montent */
+const PROG2=(()=>{const W=[],li=(a,b,x)=>Math.round(a+(b-a)*x/10),l5=(a,b,x)=>Math.round((a+(b-a)*x/10)/5)*5;
+ for(let w=0;w<12;w++){const x=Math.min(w,10);let A,B,C;
+  A=[["foot",l5(35,50,x)],["sq",4,li(20,28,x)],["fe",4,li(12,16,x)],["ki",4,l5(60,95,x)],["gv",3,l5(50,80,x)]];
+  B=[["row",4,12],["trs",li(5,6,x),li(4,7,x)],["pou",4,li(10,12,x),"+"],["po",li(4,5,x),li(15,22,x)],["gl",3,l5(35,50,x)]];
+  C=[["nav",li(10,12,x),l5(45,60,x),l5(25,20,x)],["st",4,li(14,18,x)],["ki",3,l5(70,100,x)],["bu",3,li(8,12,x)]];
+  if(w===7){A=[["foot",35],["sq",3,20],["fe",3,12],["ki",3,70],["gv",3,50]];B=[["row",3,10],["trx"],["poux"],["po",3,15],["gl",2,40]];C=[["llf"],["ki",2,80],["rec",5]]}
+  if(w===11){A=[["foot",25],["sq",2,20],["fe",2,12],["ki",2,60],["gv",2,40]];B=[["row",2,10],["tra",3,3],["pou",3,8],["po",2,12],["mob"]];C=[["llx"],["trt"],["pot"],["kim"]]}
+  W.push({s:[A,B,C],b:w===0?"start":w===5?"mid":w===11?"final":undefined,light:w===11,rest:w===0?"60–75 s":undefined})}
+ return W})();
+const PNOTE2={1:{fr:"Niveau intermédiaire : même rythme de 3 séances, footing plus long, tractions strictes, navettes plus rapides.",en:"Intermediate: same 3 sessions a week, longer runs, strict pull-ups, faster shuttles."},
+ 8:{fr:"Semaine d'allègement et test Luc Léger.",en:"Lighter week and beep test."},12:{fr:"Semaine 12 : allègement, puis bilan final.",en:"Week 12: taper, then final check."}};
+const pLevel=()=>st.prog&&st.prog.level===2?2:1;
+let PROG=PROG1;const pSync=()=>{PROG=pLevel()===2?PROG2:PROG1};
+const pKey=(w,i)=>`${pLevel()===2?"l2":""}w${w+1}s${i+1}`;
 const pItems=(w,i)=>PROG[w].s[i].filter(([k])=>!PX[k].sex||PX[k].sex===(st.me.sex==="F"?"F":"H"));
-function pDone(){const m={};for(const x of st.sessions)if(x.prog&&!m[x.prog])m[x.prog]=x;return m}
+function pDone(){pSync();const m={};for(const x of st.sessions)if(x.prog&&!m[x.prog])m[x.prog]=x;return m}
 function pProgress(){const d=pDone();let n=0,tot=0;PROG.forEach((w,wi)=>w.s.forEach((_,i)=>{tot++;if(d[pKey(wi,i)])n++}));return{n,tot,pc:Math.round(n/tot*100)}}
 function pWeekNow(){const d=pDone();for(let w=0;w<PROG.length;w++)if(PROG[w].s.some((_,i)=>!d[pKey(w,i)]))return w;return PROG.length-1}
 function pNext(){const d=pDone(),w=pWeekNow();const i=PROG[w].s.findIndex((_,i)=>!d[pKey(w,i)]);return i<0?null:{w,i}}
 const pBilanKeys=()=>["lucleger",st.me.sex==="F"?"poulie":"tractions","killy"];
 /* valeur d'un test : la première à partir d'une date (départ) ou la dernière */
 function pTestAt(k,from,last){const rs=st.tests.filter(r=>r.k===k&&r.date>=from).sort((a,b)=>a.date<b.date?-1:1);return rs.length?(last?rs[rs.length-1]:rs[0]):null}
-function pStart(){st.prog={on:true,start:today(),run:(st.prog?.run||0)+1};save()}
+function pStart(level){st.prog={on:true,start:today(),run:(st.prog?.run||0)+1,level:level||pLevel()};pSync();save()}
 function pSessTitle(w,i){return`${L==="fr"?"Programme":"Program"} S${w+1} · ${tr(PSN[i])}`}
-function pStartSession(w,i){const ef=pItems(w,i).map(([k,...a])=>PX[k].e(...a));
+/* forme du jour : récupération COROS basse (moins de 50 %) mesurée dans les 18 dernières heures */
+function pTired(){const h=st.coros&&st.coros.h;return!!(st.coros.on&&h&&h.rec!=null&&h.rec<50&&Date.now()-(h.at||0)<18*36e5)}
+const pLight=a=>a.map((v,j)=>typeof v!=="number"?v:j===0&&a.length>1?Math.max(1,Math.round(v*2/3)):Math.round(v*.8));
+function pStartSession(w,i,light){const ef=pItems(w,i).map(([k,...a])=>PX[k].e(...(light?pLight(a):a)));
  /* même type d'effort dans une séance : on additionne */
  const m=[];for(const e of ef){const x=m.find(y=>y.t===e.t);if(!x){m.push({...e});continue}for(const f in e)if(f!=="t")x[f]=(+x[f]||0)+(+e[f]||0)}
  m.forEach(e=>{for(const f in e)if(typeof e[f]==="number")e[f]=Math.round(e[f]*10)/10});
- sessionSheet(null,{title:pSessTitle(w,i),efforts:m,prog:`${pKey(w,i)}`})}
-function vProg(){const P=st.prog||{};const d=pDone(),pr=pProgress(),wNow=pWeekNow();
+ sessionSheet(null,{title:pSessTitle(w,i)+(light?(L==="fr"?" (allégée)":" (light)"):""),efforts:m,prog:`${pKey(w,i)}`})}
+function vProg(){pSync();const P=st.prog||{};const d=pDone(),pr=pProgress(),wNow=pWeekNow(),nx=pNext(),tired=pTired();
  if(pOpen==null)pOpen=wNow;
  const bilan=(w)=>{const B=PROG[w].b;if(!B)return"";const from=P.start||"0000",ks=pBilanKeys();
   const ttl={start:{fr:"Bilan de départ",en:"Starting check"},mid:{fr:"Bilan mi-parcours",en:"Halfway check"},final:{fr:"Bilan final",en:"Final check"}}[B];
@@ -1448,36 +1616,71 @@ function vProg(){const P=st.prog||{};const d=pDone(),pr=pProgress(),wNow=pWeekNo
   return`<div class="card ps ${x?"done":""}" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px">
    <b>${esc(L==="fr"?"Séance":"Session")} ${i+1} · ${esc(tr(PSN[i]))}</b>${x?`<span class="pill p-2">✓ ${esc(dShort(x.date))}</span>`:""}</div>
    <details class="pd"><summary>${esc(L==="fr"?"Échauffement avant la séance":"Warm-up")}</summary><ul>${[...PWU,...(i!==1?[PWU_RUN]:[])].map(x=>`<li>${esc(tr(x))}</li>`).join("")}</ul></details>
-   <ul class="pl">${its.map(([kk,...a])=>`<li data-mv="${PX_MV[kk]||""}" role="button" tabindex="0">${mvSvg(PX_MV[kk],"th")}<span class="grow">${esc(tr(PX[kk].n))}${PX[kk].test?` <i class="ptag">${esc(L==="fr"?"test":"test")}</i>`:""}</span><b>${esc(PX[kk].d(...a))}</b></li>`).join("")}</ul>
+   <ul class="pl">${its.map(([kk,...a])=>`<li data-mv="${PX_MV[kk]||""}" data-kk="${kk}" data-a="${a.join(",")}" role="button" tabindex="0">${mvSvg(PX_MV[kk],"th")}<span class="grow">${esc(tr(PX[kk].n))}${PX[kk].test?` <i class="ptag">${esc(L==="fr"?"test":"test")}</i>`:""}</span><b>${esc(PX[kk].d(...a))}</b></li>`).join("")}</ul>
    ${(i===0&&PROG[w].rest)||(i===2&&PROG[w].rest3)?`<p class="sub" style="margin:4px 0 0">${esc(L==="fr"?"Repos entre séries":"Rest between sets")} : ${i===0?PROG[w].rest:PROG[w].rest3}</p>`:""}
    <details class="pd" style="margin-bottom:10px"><summary>${esc(L==="fr"?"Retour au calme":"Cool-down")}</summary><ul>${PCD.map(x=>`<li>${esc(tr(x))}</li>`).join("")}</ul></details>
+   ${!x&&nx&&nx.w===w&&nx.i===i&&tired?`<div class="card" style="background:color-mix(in srgb,var(--orange-f) 14%,var(--card));margin:0 0 10px;padding:12px 14px"><b>${esc(L==="fr"?`Récupération COROS : ${st.coros.h.rec} %`:`COROS recovery: ${st.coros.h.rec}%`)}</b><p class="sub" style="margin:4px 0 10px">${esc(L==="fr"?"Tu es encore fatigué : fais la version allégée (un tiers de séries en moins, durées −20 %). Elle compte pour le programme.":"You're still tired: do the light version (a third fewer sets, durations −20%). It still counts for the program.")}</p><button class="btn sm" data-plight="${w},${i}">${esc(L==="fr"?"Version allégée":"Light version")}</button></div>`:""}
    ${x?`<button class="btn gray" data-popen="${x.id}">${esc(L==="fr"?"Voir la séance":"View session")}</button>`:`<button class="btn" data-pgo="${w},${i}">${esc(L==="fr"?"Faire cette séance":"Do this session")}</button>`}</div>`};
  const weeks=PROG.map((W,w)=>{const n=W.s.filter((_,i)=>d[pKey(w,i)]).length,pc=Math.round(n/3*100);
-  return`${PNOTE[w+1]?`<p class="sub pnote">${esc(tr(PNOTE[w+1]))}</p>`:""}<div class="grp pw" style="margin-bottom:10px"><button class="cell" data-pw="${w}"><span class="grow"><span class="t">${esc(L==="fr"?"Semaine":"Week")} ${w+1}${w===wNow?` · <span style="color:var(--blue)">${esc(L==="fr"?"en cours":"current")}</span>`:""}</span><br><span class="s">${n}/3 · ${pc} %</span></span>
+  const NT=pLevel()===2?PNOTE2:PNOTE;return`${NT[w+1]?`<p class="sub pnote">${esc(tr(NT[w+1]))}</p>`:""}<div class="grp pw" style="margin-bottom:10px"><button class="cell" data-pw="${w}"><span class="grow"><span class="t">${esc(L==="fr"?"Semaine":"Week")} ${w+1}${w===wNow?` · <span style="color:var(--blue)">${esc(L==="fr"?"en cours":"current")}</span>`:""}</span><br><span class="s">${n}/3 · ${pc} %</span></span>
    <span class="ring-s" style="--p:${pc}"></span></button></div>${pOpen===w?`<div class="pwb">${bilan(w)}${W.s.map((_,i)=>sess(w,i)).join("")}</div>`:""}`}).join("");
  const fin=pr.n===pr.tot;
  $("view").innerHTML=navBar("",`<button class="tbtn" id="back">‹ ${esc(t("ready"))}</button>`)+
  `<h1 class="title">${esc(L==="fr"?"Programme sélection":"Selection program")}</h1>
- <p class="sub" style="margin:-6px 0 12px">${esc(L==="fr"?"Débutant · 12 semaines · 3 séances par semaine · Luc Léger, tractions ou tirage, Killy":"Beginner · 12 weeks · 3 sessions a week · beep test, pull-ups or pulldown, wall sit")}</p>
- ${P.on?`<div class="card"><div class="row" style="justify-content:space-between"><b>${pr.pc} %</b><span class="sub">${pr.n}/${pr.tot} ${esc(L==="fr"?"séances":"sessions")}</span></div><div class="track" style="margin-top:10px"><i style="width:${pr.pc}%;background:var(--blue)"></i></div></div>
- ${fin?`<div class="card" style="margin-top:12px">${emptyIl("podium",L==="fr"?"Bravo, 12 semaines bouclées":"Well done, 12 weeks complete",L==="fr"?"Compare tes 3 épreuves dans le bilan final (semaine 12), puis recommence pour viser plus haut.":"Compare your 3 tests in the final check (week 12), then go again to aim higher.")}<button class="btn gray" id="pAgain">${esc(L==="fr"?"Recommencer le programme":"Restart the program")}</button></div>`:""}
+ <p class="sub" style="margin:-6px 0 12px">${esc(L==="fr"?"12 semaines · 3 séances par semaine · Luc Léger, tractions ou tirage, Killy":"12 weeks · 3 sessions a week · beep test, pull-ups or pulldown, wall sit")}</p>
+ ${P.on?`<div class="seg" id="pLvl" style="margin:0 0 12px">${[[1,L==="fr"?"Débutant":"Beginner"],[2,L==="fr"?"Intermédiaire":"Intermediate"]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${pLevel()===v}">${esc(l)}</button>`).join("")}</div>
+ <div class="grp" style="margin-bottom:12px"><button class="cell" id="pDays"><span class="grow"><span class="t">${esc(L==="fr"?"Mes jours d'entraînement":"My training days")}</span><br><span class="s">${esc(st.notif.prog.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>t("dayShort")[d]).join(" · ")||"–")}${st.notif.prog.on?` · ${L==="fr"?"rappel":"reminder"} ${st.notif.prog.t}`:""}</span></span>${CHEV}</button><button class="cell" id="pRep"><span class="grow"><span class="t">${esc(L==="fr"?"Rapport de progression (PDF)":"Progress report (PDF)")}</span><br><span class="s">${esc(L==="fr"?"Tests, programme, volume : à montrer à ton CIRFA ou à un instructeur":"Tests, program, volume: to show your recruiter or a coach")}</span></span>${CHEV}</button></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><b>${pr.pc} %</b><span class="sub">${pr.n}/${pr.tot} ${esc(L==="fr"?"séances":"sessions")}</span></div><div class="track" style="margin-top:10px"><i style="width:${pr.pc}%;background:var(--blue)"></i></div></div>
+ ${fin?`<div class="card" style="margin-top:12px">${emptyIl("podium",L==="fr"?"Bravo, 12 semaines bouclées":"Well done, 12 weeks complete",L==="fr"?"Compare tes 3 épreuves dans le bilan final (semaine 12), puis recommence pour viser plus haut.":"Compare your 3 tests in the final check (week 12), then go again to aim higher.")}<div class="row" style="gap:10px">${pLevel()===1?`<button class="btn" id="pNext2">${esc(L==="fr"?"Passer au niveau intermédiaire":"Move up to intermediate")}</button>`:""}<button class="btn gray" id="pAgain">${esc(L==="fr"?"Recommencer ce niveau":"Restart this level")}</button></div></div>`:""}
  <div class="h">${esc(L==="fr"?"Semaines":"Weeks")}</div>${weeks}
  <div class="h">${esc(L==="fr"?"Bien exécuter":"Good form")}</div><div class="card sub" style="line-height:1.5">${PTIPS.map(x=>`<p style="margin:0 0 8px">${esc(tr(x))}</p>`).join("")}</div>
  <p class="foot">${esc(L==="fr"?"Programme général de préparation : vérifie les épreuves exactes de ta sélection auprès de ton CIRFA.":"General prep program: check the exact tests for your selection with your recruiter.")}</p>`
  :`<div class="card">${emptyIl("shield",L==="fr"?"Prépare tes épreuves en 12 semaines":"Prepare your tests in 12 weeks",L==="fr"?"3 séances par semaine, des bilans en semaines 1, 6 et 12. Chaque séance validée compte pour ton score et Ruck Me.":"3 sessions a week, checks in weeks 1, 6 and 12. Each session counts for your score and Ruck Me.")}<button class="btn" id="pGo">${esc(L==="fr"?"Commencer le programme":"Start the program")}</button></div>`}`;
  $("back").onclick=()=>go("ready");
  if($("pGo"))$("pGo").onclick=()=>{pStart();pOpen=0;render()};
- if($("pAgain"))$("pAgain").onclick=()=>{for(const x of st.sessions)if(x.prog)x.prog="r"+(st.prog.run||1)+"-"+x.prog;pStart();pOpen=0;render()};
+ if($("pAgain"))$("pAgain").onclick=()=>{const lv2=pLevel()===2;for(const x of st.sessions)if(x.prog&&/^(l2)?w/.test(x.prog)&&x.prog.startsWith("l2")===lv2)x.prog="r"+(st.prog.run||1)+"-"+x.prog;pStart();pOpen=0;render()};
  document.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{const w=+b.dataset.pw;pOpen=pOpen===w?-1:w;render()});
  document.querySelectorAll("[data-pgo]").forEach(b=>b.onclick=()=>{const[w,i]=b.dataset.pgo.split(",").map(Number);pStartSession(w,i)});
+ document.querySelectorAll("[data-plight]").forEach(b=>b.onclick=()=>{const[w,i]=b.dataset.plight.split(",").map(Number);pStartSession(w,i,true)});
+ if($("pLvl"))$("pLvl").querySelectorAll("button").forEach(b=>b.onclick=()=>{const lv=+b.dataset.v;if(lv===pLevel())return;st.prog.level=lv;if(!st.prog.start)st.prog.start=today();pSync();pOpen=null;save();render()});
+ if($("pNext2"))$("pNext2").onclick=()=>{pStart(2);pOpen=0;render()};
+ if($("pDays"))$("pDays").onclick=()=>notifSheet();if($("pRep"))$("pRep").onclick=()=>go("report");
  document.querySelectorAll("[data-popen]").forEach(b=>b.onclick=()=>sessionSheet(st.sessions.find(s=>s.id===b.dataset.popen)));
  document.querySelectorAll("[data-ptest]").forEach(b=>b.onclick=()=>testSheet(null,b.dataset.ptest));
- document.querySelectorAll("[data-mv]").forEach(b=>{if(!b.dataset.mv)return;b.onclick=()=>moveSheet(b.dataset.mv);b.onkeydown=e=>{if(e.key==="Enter")moveSheet(b.dataset.mv)}})}
+ document.querySelectorAll("[data-mv]").forEach(b=>{if(!b.dataset.mv)return;const go=()=>moveSheet(b.dataset.mv,tmFromItem(b.dataset.kk,(b.dataset.a||"").split(",").filter(Boolean).map(Number)));b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}})}
 let pOpen=null;
 function pCell(inner){const P=st.prog||{},pr=pProgress(),n=pNext();
  const c=`<button class="cell" id="goProg"><span class="grow"><span class="t">${esc(L==="fr"?"Programme sélection 12 semaines":"12-week selection program")}</span><br><span class="s">${P.on?(n?`${pr.pc} % · ${L==="fr"?"semaine":"week"} ${n.w+1}, ${L==="fr"?"séance":"session"} ${n.i+1} : ${tr(PSN[n.i])}`:`${pr.pc} %`):(L==="fr"?"Débutant · 3 séances par semaine · bilans semaines 1, 6, 12":"Beginner · 3 sessions a week · checks in weeks 1, 6, 12")}</span></span>${P.on&&n?`<span class="btn sm" id="pNext" role="button">${esc(t("start"))}</span>`:CHEV}</button>`;
  return inner?c:`<div class="grp" style="margin-top:14px">${c}</div>`}
 
+/* =========================================================
+   v2 · socle Android : copie de secours, sauvegarde hebdo, widget, synchro en arrière-plan
+   ========================================================= */
+let lastKnown="",lastWidget="";
+function afterSave(){if(!A)return;
+ try{if(A.persist)A.persist(JSON.stringify(st))}catch(e){}
+ if(A.setCorosKnown){const k=st.sessions.filter(x=>x.ext&&x.ext.startsWith("coros:")).map(x=>x.ext.slice(6)).concat(st.coros.skip.map(x=>x.replace(/^coros:/,""))).join(",");if(k!==lastKnown){lastKnown=k;A.setCorosKnown(k)}}
+ widgetPush()}
+function widgetPush(){if(!(A&&A.setWidget))return;const d=today(),r=rtDone(d),T0=totals(),wk=T0.weeks[T0.wk]?.n||0,n=st.prog&&st.prog.on?pNext():null;
+ const w={date:d,am:!!r.am,pm:!!r.pm,n:st.routine.n,week:`${wk}/${st.weekGoal} · ${fmtN(T0.week)} ${t("pts")}`,
+  next:n?`${L==="fr"?"Prochaine":"Next"} : S${n.w+1} · ${tr(PSN[n.i])}`:""};if(!st.routine.on){w.am=w.pm=true}
+ const j=JSON.stringify(w);if(j!==lastWidget){lastWidget=j;A.setWidget(j)}}
+function backupNow(manual){if(!(A&&A.backupFile))return;const name=`ruck365-${today()}.json`;const p=A.backupFile(name,JSON.stringify(st));
+ if(p){st.backup.at=Date.now();st.backup.path=p;save();if(manual)toast(t("bkDone",{p}))}else if(manual)toast(t("bkFail"))}
+/* validations faites depuis le widget */
+function widgetActions(){if(!(A&&A.takeWidgetActions))return 0;const a=A.takeWidgetActions()||"";let n=0;
+ for(const it of a.split(";")){const[sl,d]=it.split("@");if(!d||!/^(am|pm)$/.test(sl))continue;if(rtDone(d)[sl])continue;
+  st.sessions.push({id:uid(),date:d,title:t(sl==="am"?"rtAmT":"rtPmT"),efforts:[{t:"pompes",reps:st.routine.n}],rpe:null,notes:"",routine:sl});n++}
+ if(n)save();return n}
+/* ajoute des activités COROS (liste d'objets) : commun à la synchro et à l'arrière-plan */
+async function cxImport(acts){let added=0;const c=st.coros;
+ for(const o of acts){const s=cxToSession(o);if(!s||c.skip.includes(s.ext)||st.sessions.some(x=>x.ext===s.ext))continue;
+  if(await rtFromCoros(s,o)==="merged"){added++;continue}st.sessions.push(s);added++}
+ return added}
+async function corosPending(){if(!(A&&A.takeCorosPending))return 0;let arr=[];try{arr=JSON.parse(A.takeCorosPending()||"[]")}catch(e){}let n=0;
+ for(const raw of arr){try{n+=await cxImport(cxActs(cxData(JSON.parse(raw))))}catch(e){}}
+ if(n){save();toast(tn("cxAdded",n));if(!sheetOpen())render()}return n}
+window.ruckResume=async()=>{const a=widgetActions();const b=await corosPending();cxCheck();if((a||b)&&!sheetOpen())render()};
 /* =========================================================
    Notifications : un seul plan pour Android (Reminders.java)
    ========================================================= */
@@ -1529,6 +1732,30 @@ function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
   if($("nTest"))$("nTest").onclick=()=>{A.notifTest("rappels",t("nTestT"),t("nTestB"));if(A.notifAllowed&&!A.notifAllowed())toast(t("nOff"))};
   if($("nAnd"))$("nAnd").onclick=()=>A.notifSettings()};
  lastFocus=document.activeElement;$("sheet").scrollTop=0;$("scrim").classList.add("on");$("sheet").classList.add("on");draw()}
+/* =========================================================
+   Rapport de progression imprimable (PDF via l'impression Android)
+   ========================================================= */
+function vReport(){const p=PROFILES.find(x=>x.id===st.me.goal)||PROFILES[0],r=readiness(p),pr=st.prog&&st.prog.on?pProgress():null;
+ const keys=Object.keys(TESTS).filter(k=>st.tests.some(x=>x.k===k));
+ const rows=keys.map(k=>{const rs=st.tests.filter(x=>x.k===k).sort((a,b)=>a.date<b.date?-1:1),f=rs[0],l=rs[rs.length-1],b=best(k);
+  const d=TESTS[k],dl=rs.length>1?(l.v-f.v)*(d.up?1:-1):null;
+  return`<tr><td>${esc(tr(d.n))}</td><td>${esc(fmtV(k,f.v))}<br><small>${esc(dShort(f.date))}</small></td><td>${esc(fmtV(k,l.v))}<br><small>${esc(dShort(l.date))}</small></td><td>${b?esc(fmtV(k,b.v)):"–"}</td><td class="${dl==null?"":dl>0?"up":dl<0?"dn":""}">${dl==null?"–":(dl>0?"▲ ":dl<0?"▼ ":"= ")+esc(fmtV(k,Math.abs(l.v-f.v)))}</td></tr>`}).join("");
+ const now=new Date(),from=new Date(now);from.setDate(now.getDate()-83);const f0=iso(from);
+ const T0=totals(),ss=st.sessions.filter(x=>x.date>=f0);let km=0,run=0,pu=0,pull=0,min=0,pts=0;
+ for(const x of ss){pts+=T0.per[x.id]||0;for(const e of x.efforts){if(e.t==="ruck")km+=+e.km||0;if(["course","trail"].includes(e.t))run+=+e.km||0;if(e.t==="pompes")pu+=+e.reps||0;if(e.t==="tractions"||e.t==="elastique")pull+=+e.reps||0;min+=cardioMin(e)}}
+ const cell=(v,l)=>`<div class="rp-k"><b class="dot">${v}</b><span>${esc(l)}</span></div>`;
+ $("view").innerHTML=navBar(`<button class="tbtn b noprint" id="rpPrint">${esc(L==="fr"?"PDF / imprimer":"PDF / print")}</button>`,`<button class="tbtn noprint" id="back">‹ ${esc(t("ready"))}</button>`)+
+ `<div class="report"><h1 class="title" style="margin-bottom:4px">${esc(L==="fr"?"Rapport de progression":"Progress report")}</h1>
+ <p class="sub" style="margin:0 0 14px">${esc([st.me.name||"Ruck 365",st.me.sex==="F"?t("female"):t("male"),st.me.age+(L==="fr"?" ans":" y/o"),st.me.bw+" kg"].join(" · "))} · ${esc(dShort(today()))} ${now.getFullYear()}</p>
+ <div class="card"><div class="sub">${esc(L==="fr"?"Objectif":"Goal")} : ${esc(tr(p.n))} (${esc(tr(p.arm))})</div><div style="display:flex;align-items:baseline;gap:12px;margin-top:6px"><b class="dot" style="font-size:40px">${r.pc} %</b><b>${esc(r.title)}</b></div></div>
+ <div class="h">${esc(L==="fr"?"Tests":"Tests")}</div>
+ ${rows?`<div class="card" style="padding:6px 10px"><table class="rp"><thead><tr><th>${esc(L==="fr"?"Épreuve":"Test")}</th><th>${esc(L==="fr"?"Premier":"First")}</th><th>${esc(L==="fr"?"Dernier":"Latest")}</th><th>${esc(L==="fr"?"Meilleur 12 mois":"Best 12 mo")}</th><th>${esc(L==="fr"?"Évolution":"Change")}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sub">${esc(t("ilReady"))}</p>`}
+ <div class="h">${esc(L==="fr"?"12 dernières semaines":"Last 12 weeks")}</div>
+ <div class="rp-g">${cell(ss.length,L==="fr"?"séances":"sessions")}${cell(fmtN(pts),t("pts"))}${cell(fmtN(Math.round(min/60)),L==="fr"?"h de cardio":"h of cardio")}${cell(fmtDec(km),L==="fr"?"km de ruck":"km rucked")}${cell(fmtDec(run),L==="fr"?"km de course":"km run")}${cell(fmtN(pu),t("pushups"))}${cell(fmtN(pull),t("pullups"))}${cell(streak(),tn("streak",streak()))}</div>
+ ${pr?`<div class="h">${esc(L==="fr"?"Programme sélection":"Selection program")}</div><div class="card"><b>${esc(pLevel()===2?(L==="fr"?"Intermédiaire":"Intermediate"):(L==="fr"?"Débutant":"Beginner"))} · ${pr.pc} %</b><span class="sub"> · ${pr.n}/${pr.tot} ${esc(L==="fr"?"séances depuis le":"sessions since")} ${esc(dShort(st.prog.start||today()))}</span><div class="track" style="margin-top:10px"><i style="width:${pr.pc}%;background:var(--blue)"></i></div></div>`:""}
+ <p class="foot">${esc(L==="fr"?"Généré par Ruck 365 à partir des données saisies ou importées de la montre. Les barèmes officiels de ta sélection font foi.":"Generated by Ruck 365 from logged or watch-imported data. Your selection's official standards prevail.")}</p></div>`;
+ $("back").onclick=()=>go("ready");
+ $("rpPrint").onclick=()=>{if(A&&A.printPage)A.printPage(L==="fr"?"Ruck 365 - rapport":"Ruck 365 - report");else window.print()}}
 /* =========================================================
    Routine pompes : matin et soir, validée par la COROS ou à la main
    ========================================================= */
@@ -1592,7 +1819,7 @@ function cxLastTxt(){const a=st.coros.at;if(!a)return t("cxNever");const m=Math.
 window.corosEvent=ev=>{
  if(ev.type==="result"){const p=CX.pending[ev.id];if(p){delete CX.pending[ev.id];ev.error!=null?p.rej(Object.assign(new Error(ev.error),{auth:!!ev.auth})):p.res(ev.result)}return}
  if(ev.type==="opened")toast(t("cxOpening"));
- if(ev.type==="connected"){st.coros.on=true;st.coros.err="";save();toast(t("cxConnected"));haptic();corosSync()}
+ if(ev.type==="connected"){st.coros.on=true;st.coros.err="";save();toast(t("cxConnected"));haptic();if(A.setCorosBackground)A.setCorosBackground(st.coros.bg!==false);corosSync()}
  if(ev.type==="error"){CX.busy=false;st.coros.err=String(ev.message||"");save();toast(t("cxErr"))}
  if(ev.type==="disconnected"){st.coros.on=false;st.coros.h=null;save();if(!sheetOpen())render()}
  if(CX.redraw&&sheetOpen())CX.redraw();
@@ -1696,8 +1923,7 @@ async function corosSync(){if(!hasCoros()||CX.busy)return;CX.busy=true;if(CX.red
   for(const a=new Date(start);a<=end;a.setDate(a.getDate()+14)){const b=new Date(a);b.setDate(b.getDate()+13);if(b>end)b.setTime(end.getTime());
    const r=await cxCall("querySportRecords",{startDate:ymd(a),endDate:ymd(b),sportTypeCodes:[65535],minDistanceKm:0,maxDistanceKm:0,minDurationMinutes:0,maxDurationMinutes:0,maxAveragePace:"",locationKeyword:"",limit:50});
    const v=cxData(r);raw.push(typeof v==="string"?v:JSON.stringify(v));const acts=cxActs(v);found+=acts.length;
-   for(const o of acts){const s=cxToSession(o);if(!s||c.skip.includes(s.ext)||st.sessions.some(x=>x.ext===s.ext))continue;
-    if(await rtFromCoros(s,o)==="merged"){added++;continue}st.sessions.push(s);added++}}
+   added+=await cxImport(acts)}
   c.last=today();c.at=Date.now();c.err="";c.res={found,added,chars:raw.join("").length};
   await corosHealth();
   toast(added?tn("cxAdded",added):t("cxNone"));if(added)haptic();
@@ -1721,7 +1947,8 @@ function corosSheet(back){
     ${c.h?`<div class="cell">${cxChips()}</div>`:""}</div>
    ${c.err?`<p class="foot" style="color:var(--red)">${esc(c.err)}</p>`:c.res?`<p class="foot">${esc(t("cxRes",{f:c.res.found,a:c.res.added}))}${c.res.found===0&&c.res.chars>40?" "+esc(t("cxResBad")):""}</p>`:""}
    <div class="h">${esc(t("cxMapping"))}</div><div class="grp">
-    <div class="in-cell"><label for="cxA">${esc(t("cxAuto"))}</label>${sw("cxA",c.auto)}</div></div>
+    <div class="in-cell"><label for="cxA">${esc(t("cxAuto"))}</label>${sw("cxA",c.auto)}</div>
+    ${A&&A.setCorosBackground?`<div class="in-cell"><label for="cxB">${esc(t("cxBg"))}</label>${sw("cxB",c.bg!==false)}</div>`:""}</div>
    <p class="foot">${esc(t("cxMapHint"))}</p>
    <div class="grp"><button class="cell" id="cxL"><span class="grow" style="color:var(--blue)">${esc(t("cxLog"))}</span></button><button class="cell" id="cxD"><span class="grow" style="color:var(--red)">${esc(t("cxDisconnect"))}</span></button></div>
    <div id="cxLogBox" hidden style="margin-top:10px"><textarea class="code" id="cxLogT" readonly></textarea><p class="foot">${esc(t("cxLogHint"))}</p><button class="btn gray" id="cxLc">${esc(t("copy"))}</button></div>`;
@@ -1732,6 +1959,7 @@ function corosSheet(back){
   if($("cxCon"))$("cxCon").onclick=()=>{c.err="";c.last="";save();A.corosConnect(c.region||"");toast(t("cxOpening"))};
   if($("cxSy"))$("cxSy").onclick=()=>corosSync();
   if($("cxA"))$("cxA").onchange=e=>{c.auto=e.target.checked;save()};
+  if($("cxB"))$("cxB").onchange=e=>{c.bg=e.target.checked;save();A.setCorosBackground(c.bg)};
   if($("cxL"))$("cxL").onclick=()=>{const box=$("cxLogBox");box.hidden=!box.hidden;
    $("cxLogT").value=`Ruck 365 · ${new Date().toISOString()}\n${A.corosLog?A.corosLog():""}\n--- ${L==="fr"?"dernière réponse":"last response"}\n${CX.raw||"—"}`};
   if($("cxLc"))$("cxLc").onclick=()=>copy($("cxLogT").value);
@@ -1752,12 +1980,15 @@ function syncReminder(){save()}
 function go(v){view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}window.scrollTo(0,0);render()}
 $("scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSheet()});
-window.ruckBack=()=>{if(sheetOpen()){closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="prog"){go("ready");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
-window.__ruck={cxTextActs,notifPlan,rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
-const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet","prog"].includes(h0))view=h0;
-cxRepair();cxMigrate();applyLang();applyTheme();render();notifState();syncNotifs();
-window.ruckGo=v=>{if(sheetOpen())closeSheet();if(["home","log","progress","rank","ready","advent","wallet","prog"].includes(v))go(v)};
-if(A&&A.notifAllowed&&!A.notifAllowed()&&!st.notifAsked&&(st.rem.on||(st.routine.on&&st.routine.rem)||st.notif.week.on)){st.notifAsked=true;save();setTimeout(()=>A.notifRequest(),1200)}
+window.ruckBack=()=>{if(sheetOpen()){if(TM.run){clearInterval(TM.run.iv);TM.run=null;if(A&&A.keepAwake)A.keepAwake(false)}closeSheet();return true}if(view==="advent"){go("progress");return true}if(view==="prog"||view==="report"){go("ready");return true}if(view==="wallet"){if(rmV!=="home"){rmV="home";render()}else go("home");return true}if(view!=="home"){go("home");return true}return false};
+window.__ruck={pLevel,pProgress,pKey,PROG2,llPlan,cxTextActs,notifPlan,rtDone,rtStreak,rtFullDays,walletLedger,cxToSession,cxActs,cxData,cxPick,corosSync,mascotSVG,walletState,muscleLoad,cardioStats,readiness,evalCrit,ccpgPts,parseTime,scoreAll,totals,PROFILES,badgeList,get st(){return st},setLang:l=>{st.lang=l;applyLang();render()}};
+const h0=location.hash.slice(1);if(["home","log","progress","rank","ready","advent","wallet","prog","report"].includes(h0))view=h0;
+if(window.__restored)setTimeout(()=>toast(t("restored")),900);cxRepair();cxMigrate();applyLang();applyTheme();render();notifState();syncNotifs();
+widgetActions();setTimeout(()=>{corosPending();afterSave();if(st.backup.auto&&Date.now()-(st.backup.at||0)>7*864e5&&st.sessions.length)backupNow(false)},1500);
+window.ruckGo=v=>{if(sheetOpen())closeSheet();if(["home","log","progress","rank","ready","advent","wallet","prog","report"].includes(v))go(v)};
+if(!window.__fresh&&!st.onboarded){st.onboarded=true;save()}
+const obNeeded=!st.onboarded&&!!window.__fresh;if(obNeeded)setTimeout(onboarding,500);
+if(!obNeeded&&A&&A.notifAllowed&&!A.notifAllowed()&&!st.notifAsked&&(st.rem.on||(st.routine.on&&st.routine.rem)||st.notif.week.on)){st.notifAsked=true;save();setTimeout(()=>A.notifRequest(),1200)}
 function cxCheck(){if(!hasCoros())return;const cs=corosSt();
  if(st.coros.on&&!cs.connected){st.coros.on=false;save();render();return}
  if(!st.coros.on&&cs.connected){st.coros.on=true;st.coros.err="";save();toast(t("cxConnected"));setTimeout(corosSync,500);return}

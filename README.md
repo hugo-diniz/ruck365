@@ -45,6 +45,20 @@ bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleu
   manque des séances). Chacune est sautée si c'est déjà fait, ouvre la bonne page au toucher et a son
   propre canal Android. Autorisation, notification d'essai et accès aux réglages Android depuis l'app.
 
+## Nouveautés v2
+- **Minuteur** (icône chrono sur l'accueil, ou depuis un exercice) : intervalles avec bips, tenue (gainage, Killy),
+  repos, et bande-son Luc Léger générée par l'app (palier 1 à 8,5 km/h, +0,5 km/h par palier d'environ 1 min),
+  résultat enregistré dans les tests. Écran gardé allumé.
+- **COROS en arrière-plan** : synchro toutes les 4 h environ, notification « nouvelles activités », import à l'ouverture.
+  Jeton chiffré par le coffre Android, connexion dans un onglet intégré.
+- **Programme** : niveau intermédiaire, version allégée proposée quand la récupération COROS est basse,
+  jours d'entraînement, rapport de progression imprimable en PDF.
+- **Widget** d'écran d'accueil : routine pompes (touche Matin ou Soir pour valider), semaine, prochaine séance.
+- **Données** : copie de secours dans l'app (sauvegarde Android) et fichier hebdomadaire dans Téléchargements/Ruck365.
+- **Confort** : présentation au premier lancement (revoir dans Réglages), recherche dans le journal,
+  filtres COROS et Programme, défis de la semaine dans Ruck Me (+200 $ chacun).
+- **Android 13-15** : geste retour prédictif, taille de police du téléphone respectée (jusqu'à 130 %).
+
 ## Obtenir l'APK
 1. **Android Studio** : File › Open sur ce dossier, puis Build › Build App Bundle(s) / APK(s) › Build APK(s).
    L'APK est dans `app/build/outputs/apk/debug/`.
@@ -52,6 +66,10 @@ bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleu
    compile seul. Onglet Actions › dernier run › artefact `ruck365-apk`.
 
 Identifiant `fr.ruck365.app` : elle s'installe à côté de Ruck 24 sans la remplacer.
+
+Signature : depuis la v2, toutes les versions sont signées avec la même clé (`app/ruck365-stable.jks`, publique),
+donc chaque nouvelle version s'installe par-dessus la précédente. Pour une clé privée, ajoute les secrets GitHub
+`RUCK_KEYSTORE_B64`, `RUCK_KEYSTORE_PASS`, `RUCK_KEY_ALIAS`, `RUCK_KEY_PASS` (indispensable avant une publication sur un store).
 
 ## COROS
 COROS ouvre son serveur MCP aux apps sans demande d'accès (« Build on COROS MCP » : OAuth 2.0, un

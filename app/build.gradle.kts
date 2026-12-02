@@ -10,16 +10,31 @@ android {
         applicationId = "fr.ruck365.app"
         minSdk = 26          // icônes adaptatives
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.6.1"
+        versionCode = 9
+        versionName = "2.0"
+    }
+
+    signingConfigs {
+        // Clé stable : toutes les versions se mettent à jour par-dessus la précédente.
+        // Par défaut, la clé publique du dépôt (app/ruck365-stable.jks). Pour une clé privée,
+        // renseigne les secrets GitHub RUCK_KEYSTORE_B64, RUCK_KEYSTORE_PASS, RUCK_KEY_ALIAS, RUCK_KEY_PASS.
+        create("stable") {
+            val env = System.getenv()
+            val custom = env["RUCK_KEYSTORE_FILE"]
+            storeFile = file(if (!custom.isNullOrBlank()) custom else "ruck365-stable.jks")
+            storePassword = env["RUCK_KEYSTORE_PASS"]?.takeIf { it.isNotBlank() } ?: "ruck365-public"
+            keyAlias = env["RUCK_KEY_ALIAS"]?.takeIf { it.isNotBlank() } ?: "ruck365"
+            keyPassword = env["RUCK_KEY_PASS"]?.takeIf { it.isNotBlank() } ?: "ruck365-public"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // APK perso à installer à la main : signée avec la clé de debug.
-            // Remplace par ta propre clé si tu la publies un jour.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("stable")
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("stable")
         }
     }
 
@@ -31,4 +46,5 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.browser:browser:1.8.0")
 }

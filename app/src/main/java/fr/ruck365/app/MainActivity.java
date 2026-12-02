@@ -71,7 +71,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setTextZoom(100);
+        // taille de police du téléphone respectée, plafonnée pour garder la mise en page
+        float fs = getResources().getConfiguration().fontScale;
+        s.setTextZoom(Math.round(Math.max(0.85f, Math.min(1.3f, fs)) * 100));
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -99,6 +101,25 @@ public class MainActivity extends Activity {
         String go = getIntent() != null ? getIntent().getStringExtra("go") : null;
         web.loadUrl(START_URL + (go != null && go.matches("[a-z]+") ? "#" + go : ""));
         Reminders.channels(this);
+        CorosJob.schedule(this);
+        if (Build.VERSION.SDK_INT >= 33) {
+            // geste retour prédictif (Android 13+)
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+    }
+
+    private void handleBack() {
+        if (web == null) { finish(); return; }
+        web.evaluateJavascript("window.ruckBack?window.ruckBack():false", value -> {
+            if (!"true".equals(value)) finish();
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.ruckResume&&window.ruckResume()", null);
     }
 
     /** Notification touchée alors que l'app est ouverte : on va à la bonne vue. */
@@ -241,6 +262,115 @@ public class MainActivity extends Activity {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Ruck 365", text));
             });
+        }
+
+        /* ---- Données : copie de secours et sauvegardes ---- */
+
+        /** Copie de l'état dans les fichiers de l'app (incluse dans la sauvegarde Android). */
+        @JavascriptInterface
+        public void persist(String json) {
+            try {
+                java.io.File tmp = new java.io.File(getFilesDir(), "state.tmp");
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(tmp)) {
+                    o.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                //noinspection ResultOfMethodCallIgnored
+                tmp.renameTo(new java.io.File(getFilesDir(), "state.json"));
+            } catch (Exception ignored) { }
+        }
+
+        /** État de secours si la WebView a été vidée (ou après une restauration Android). */
+        @JavascriptInterface
+        public String restore() {
+            try {
+                java.io.File f = new java.io.File(getFilesDir(), "state.json");
+                if (!f.exists()) return "";
+                return new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** Sauvegarde dans Téléchargements/Ruck365 (Android 10+) ou le dossier de l'app. Renvoie l'emplacement. */
+        @JavascriptInterface
+        public String backupFile(String name, String json) {
+            byte[] b = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Ruck365");
+                    Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) throw new java.io.IOException("insert");
+                    try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) {
+                        if (o == null) throw new java.io.IOException("open");
+                        o.write(b);
+                    }
+                    return "Download/Ruck365/" + name;
+                }
+                java.io.File dir = new java.io.File(getExternalFilesDir(null), "sauvegardes");
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+                java.io.File f = new java.io.File(dir, name);
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(b); }
+                return f.getAbsolutePath();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        /** Écran allumé pendant un minuteur. */
+        @JavascriptInterface
+        public void keepAwake(boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        /** Impression / enregistrement PDF de la page affichée (rapport). */
+        @JavascriptInterface
+        public void printPage(String title) {
+            runOnUiThread(() -> {
+                if (web == null) return;
+                android.print.PrintManager pm = (android.print.PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (pm == null) return;
+                pm.print(title, web.createPrintDocumentAdapter(title), new android.print.PrintAttributes.Builder().build());
+            });
+        }
+
+        /** Données du widget (JSON préparé par l'app). */
+        @JavascriptInterface
+        public void setWidget(String json) {
+            prefs.edit().putString("widget", json).apply();
+            RuckWidget.updateAll(MainActivity.this);
+        }
+
+        /** Actions faites depuis le widget, à appliquer par l'app (puis effacées). */
+        @JavascriptInterface
+        public String takeWidgetActions() {
+            String a = prefs.getString("widget_actions", "");
+            prefs.edit().remove("widget_actions").apply();
+            return a;
+        }
+
+        /** Séances trouvées par la synchro en arrière-plan (réponses brutes), puis effacées. */
+        @JavascriptInterface
+        public String takeCorosPending() {
+            return CorosJob.take(MainActivity.this);
+        }
+
+        /** Identifiants COROS déjà connus de l'app, pour ne notifier que les nouveautés. */
+        @JavascriptInterface
+        public void setCorosKnown(String csv) {
+            prefs.edit().putString("coros_known", csv == null ? "" : csv).apply();
+        }
+
+        @JavascriptInterface
+        public void setCorosBackground(boolean on) {
+            prefs.edit().putBoolean("coros_bg", on).apply();
+            CorosJob.schedule(MainActivity.this);
         }
 
         @JavascriptInterface

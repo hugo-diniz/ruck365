@@ -56,13 +56,7 @@ public final class Coros {
         try {
             ver = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
         } catch (Exception ignored) { }
-        core = new CorosCore(new CorosCore.Store() {
-            public String get(String k) { return p.getString(k, null); }
-            public void put(String k, String v) {
-                if (v == null) p.edit().remove(k).apply(); else p.edit().putString(k, v).apply();
-            }
-            public void clear() { p.edit().clear().apply(); }
-        }, ver);
+        core = new CorosCore(new SecureStore(p), ver);
     }
 
     /** Événements arrivés sans interface (retour OAuth pendant que l'app était fermée). */
@@ -125,14 +119,31 @@ public final class Coros {
                 }
             }
             try {
-                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                app.startActivity(i);
+                openAuth(url);
                 emit("opened", null, null);
             } catch (Exception e) {
                 emit("error", "message", "aucun navigateur : " + e.getMessage());
             }
         });
+    }
+
+    /** Onglet de navigateur intégré (Custom Tab) si possible, sinon le navigateur. */
+    private void openAuth(String url) {
+        Uri u = Uri.parse(url);
+        try {
+            androidx.browser.customtabs.CustomTabsIntent ct = new androidx.browser.customtabs.CustomTabsIntent.Builder()
+                    .setShowTitle(true).build();
+            ct.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ct.launchUrl(app, u);
+        } catch (Exception e) {
+            Intent i = new Intent(Intent.ACTION_VIEW, u);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            app.startActivity(i);
+        }
+    }
+
+    CorosCore core() {
+        return core;
     }
 
     /** Appelé par CorosCallback (schéma privé). */
