@@ -1,0 +1,142 @@
+/// État de l'app : un seul fichier JSON, le même que la v2 (files/state.json).
+/// La v3 relit donc directement les données de la v2 au premier lancement, et
+/// garde les champs qu'elle n'utilise pas encore (COROS, Ruck Me, programme…).
+library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+const native = MethodChannel('ruck365/native');
+
+Map<String, dynamic> defaults() => {
+      'v': 2,
+      'me': {'name': '', 'sex': 'H', 'age': 25, 'bw': 75, 'goal': 'osce', 'id': ''},
+      'sessions': <dynamic>[],
+      'tests': <dynamic>[],
+      'friends': <String, dynamic>{},
+      'advent': {'done': <String, dynamic>{}, 'kg': 10},
+      'theme': 'auto',
+      'lang': 'auto',
+      'haptic': true,
+      'weekGoal': 3,
+      'icon': 'classic',
+      'feat': {'wallet': true, 'rank': true},
+      'accent': 'red',
+      'season': true,
+    };
+
+/// Fusion comme la v2 : les sous-objets connus sont complétés par les valeurs par défaut.
+Map<String, dynamic> mergeState(Map<String, dynamic>? s) {
+  final d = defaults();
+  if (s == null || !(s['v'] == 1 || s['v'] == 2)) return d;
+  final out = <String, dynamic>{...d, ...s};
+  for (final k in ['me', 'advent', 'feat']) {
+    out[k] = <String, dynamic>{...(d[k] as Map), ...((s[k] as Map?) ?? {})};
+  }
+  out['sessions'] = List<dynamic>.from((s['sessions'] as List?) ?? []);
+  out['tests'] = List<dynamic>.from((s['tests'] as List?) ?? []);
+  out['v'] = 2;
+  final me = out['me'] as Map<String, dynamic>;
+  if (me['goal'] == 'mar3') me['goal'] = 'inf';
+  return out;
+}
+
+class Store extends ChangeNotifier {
+  Map<String, dynamic> st = defaults();
+  File? _file;
+  Timer? _t;
+  bool loaded = false;
+  bool fromV2 = false;
+
+  Map<String, dynamic> get me => st['me'] as Map<String, dynamic>;
+  List<Map<String, dynamic>> get sessions => [for (final s in st['sessions'] as List) (s as Map).cast<String, dynamic>()];
+  List<Map<String, dynamic>> get tests => [for (final s in st['tests'] as List) (s as Map).cast<String, dynamic>()];
+  Map<String, dynamic> get feat => st['feat'] as Map<String, dynamic>;
+
+  String get lang {
+    final l = st['lang'] as String? ?? 'auto';
+    if (l != 'auto') return l;
+    return PlatformDispatcher.instance.locale.languageCode == 'fr' ? 'fr' : 'en';
+  }
+
+  Future<void> load() async {
+    try {
+      final dir = await native.invokeMethod<String>('filesDir');
+      if (dir != null) {
+        _file = File('$dir/state.json');
+        if (await _file!.exists()) {
+          final raw = await _file!.readAsString();
+          final j = jsonDecode(raw);
+          if (j is Map<String, dynamic>) {
+            st = mergeState(j);
+            fromV2 = !(j['v3'] == true);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('load: $e');
+    }
+    loaded = true;
+    notifyListeners();
+  }
+
+  /// À appeler après chaque modification : rafraîchit l'écran et écrit le fichier peu après.
+  void save() {
+    st['v3'] = true;
+    notifyListeners();
+    _t?.cancel();
+    _t = Timer(const Duration(milliseconds: 400), flush);
+  }
+
+  Future<void> flush() async {
+    final f = _file;
+    if (f == null) return;
+    try {
+      final tmp = File('${f.path}.tmp');
+      await tmp.writeAsString(jsonEncode(st), flush: true);
+      await tmp.rename(f.path);
+    } catch (e) {
+      debugPrint('save: $e');
+    }
+  }
+
+  void upsert(String list, Map<String, dynamic> item) {
+    final l = st[list] as List;
+    final i = l.indexWhere((x) => (x as Map)['id'] == item['id']);
+    if (i >= 0) {
+      l[i] = item;
+    } else {
+      l.add(item);
+    }
+    save();
+  }
+
+  Map<String, dynamic>? remove(String list, String id) {
+    final l = st[list] as List;
+    final i = l.indexWhere((x) => (x as Map)['id'] == id);
+    if (i < 0) return null;
+    final old = (l.removeAt(i) as Map).cast<String, dynamic>();
+    save();
+    return old;
+  }
+
+  /// Remplace tout par une sauvegarde (export de la v2 ou de la v3).
+  bool importJson(String raw) {
+    try {
+      final j = jsonDecode(raw);
+      if (j is! Map<String, dynamic> || !(j['v'] == 1 || j['v'] == 2) || j['sessions'] is! List) return false;
+      st = mergeState(j);
+      save();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  String exportJson() => jsonEncode(st);
+}

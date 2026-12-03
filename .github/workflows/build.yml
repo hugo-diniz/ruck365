@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+
+      # Vérifications : le code doit être propre et calculer exactement comme la v2
+      - name: Analyse
+        run: flutter analyze --no-fatal-infos
+      - name: Tests
+        run: flutter test
+
+      # APK à installer à la main : toujours la clé stable du dépôt (mises à jour par-dessus)
+      - name: Compiler l'APK
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk Ruck365.apk
+
+      # Google Play : fichier AAB signé avec la clé d'envoi privée (secrets du dépôt)
+      - name: Clé d'envoi Google Play
+        id: upload
+        env:
+          KS: ${{ secrets.RUCK_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "RUCK_UPLOAD_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pas de secret RUCK_UPLOAD_KEYSTORE_B64 : pas d'AAB pour Google Play."
+          fi
+      - name: Compiler l'AAB (Google Play)
+        if: steps.upload.outputs.ok == '1'
+        env:
+          RUCK_USE_UPLOAD: "1"
+          RUCK_UPLOAD_STORE_PASS: ${{ secrets.RUCK_UPLOAD_STORE_PASS }}
+          RUCK_UPLOAD_KEY_ALIAS: ${{ secrets.RUCK_UPLOAD_KEY_ALIAS }}
+          RUCK_UPLOAD_KEY_PASS: ${{ secrets.RUCK_UPLOAD_KEY_PASS }}
+        run: |
+          flutter build appbundle --release
+          cp build/app/outputs/bundle/release/app-release.aab Ruck365.aab
+
+      # main : version publiée (lien releases/latest). Autres branches : préversion à tester.
+      - name: Publier la release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -oP '^version: \K[^+]+' pubspec.yaml)
+          TAG="v$V-${GITHUB_RUN_NUMBER}"
+          FILES="Ruck365.apk"; [ -f Ruck365.aab ] && FILES="$FILES Ruck365.aab"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            gh release create "$TAG" $FILES --target "$GITHUB_SHA" --title "Ruck 365 $V (build ${GITHUB_RUN_NUMBER})" \
+              --notes "APK à installer sur Android. AAB (si présent) : à envoyer dans la Play Console." --latest
+          else
+            gh release create "$TAG" $FILES --target "$GITHUB_SHA" --prerelease --title "Ruck 365 $V préversion (build ${GITHUB_RUN_NUMBER})" \
+              --notes "Préversion de test (branche ${GITHUB_REF_NAME}). APK à installer par-dessus la v2 : les données sont reprises."
+          fi

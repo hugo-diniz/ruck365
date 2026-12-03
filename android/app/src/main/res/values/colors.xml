@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Charte Ruck 24 -->
+    <color name="r24_red">#D71921</color>
+    <color name="r24_black">#000000</color>
+    <color name="r24_white">#FFFFFF</color>
+    <color name="r24_paper">#F2F2F0</color>
+    <color name="r24_ink">#0B0B0C</color>
+</resources>
