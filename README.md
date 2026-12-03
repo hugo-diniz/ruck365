@@ -1,6 +1,11 @@
 # Ruck 365
 
-**Suivi d'entraînement à l'année et préparation aux tests d'entrée militaires, connecté aux montres COROS.**
+**Pour les militaires et futurs militaires : savoir à quel niveau tu es, et ce qu'il te manque.**
+
+Tu entres tes résultats (Luc Léger, tractions, Killy, squats…) ou tu les récupères de ta montre COROS, et l'app les compare aux barèmes du poste visé : minimum, bon ou très bon, épreuve par épreuve. Elle te propose ensuite le programme et les séances pour combler l'écart, et suit ton entraînement toute l'année.
+
+- **Futurs militaires** : tests d'entrée de la Terre, de la Marine et de l'Air et de l'Espace, par poste.
+- **Militaires en poste** : suivi de l'entraînement et de la forme toute l'année ; les contrôles annuels en unité (CCPM) arrivent dans une prochaine version.
 
 App Android, hors ligne, en français ou en anglais. Toutes les données restent sur le téléphone : pas de compte, pas de serveur.
 
