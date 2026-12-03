@@ -12,7 +12,10 @@ import 'package:flutter/services.dart';
 
 const native = MethodChannel('ruck365/native');
 
-Map<String, dynamic> defaults() => {
+/// Valeurs par défaut (copie JSON : cartes et listes modifiables de type dynamic).
+Map<String, dynamic> defaults() => jsonDecode(jsonEncode(_defaults())) as Map<String, dynamic>;
+
+Map<String, dynamic> _defaults() => {
       'v': 2,
       'me': {'name': '', 'sex': 'H', 'age': 25, 'bw': 75, 'goal': 'osce', 'id': ''},
       'sessions': <dynamic>[],
@@ -23,10 +26,30 @@ Map<String, dynamic> defaults() => {
       'lang': 'auto',
       'haptic': true,
       'weekGoal': 3,
+      'rem': {'on': false, 'h': 18, 'm': 30},
       'icon': 'classic',
+      'wallet': {'mv': <dynamic>[], 'goals': <dynamic>[], 'perks': null, 'cur': r'$'},
+      'backup': {'auto': true, 'at': 0, 'path': ''},
       'feat': {'wallet': true, 'rank': true},
       'accent': 'red',
-      'season': true,
+      'notif': {
+        'advent': {'on': true, 't': '12:00'},
+        'prog': {'on': true, 'days': [1, 3, 5], 't': '18:00'},
+        'week': {'on': true, 'day': 6, 't': '17:00'},
+      },
+      'routine': {'on': true, 'n': 25, 'am': '07:30', 'pm': '21:00', 'rem': true, 'coros': true},
+      'coros': {
+        'on': false,
+        'region': '',
+        'first': 30,
+        'last': '',
+        'at': 0,
+        'walkRuck': true,
+        'kg': 10,
+        'auto': true,
+        'skip': <dynamic>[],
+        'h': null,
+      },
     };
 
 /// Fusion comme la v2 : les sous-objets connus sont complétés par les valeurs par défaut.
@@ -34,11 +57,14 @@ Map<String, dynamic> mergeState(Map<String, dynamic>? s) {
   final d = defaults();
   if (s == null || !(s['v'] == 1 || s['v'] == 2)) return d;
   final out = <String, dynamic>{...d, ...s};
-  for (final k in ['me', 'advent', 'feat']) {
+  for (final k in ['me', 'advent', 'rem', 'wallet', 'coros', 'routine', 'notif', 'backup', 'feat']) {
     out[k] = <String, dynamic>{...(d[k] as Map), ...((s[k] as Map?) ?? {})};
   }
   out['sessions'] = List<dynamic>.from((s['sessions'] as List?) ?? []);
   out['tests'] = List<dynamic>.from((s['tests'] as List?) ?? []);
+  final notif = out['notif'] as Map<String, dynamic>;
+  notif['advent'] ??= {'on': true, 't': '12:00'};
+  out['friends'] = Map<String, dynamic>.from((s['friends'] as Map?) ?? {});
   out['v'] = 2;
   final me = out['me'] as Map<String, dynamic>;
   if (me['goal'] == 'mar3') me['goal'] = 'inf';
@@ -56,6 +82,13 @@ class Store extends ChangeNotifier {
   List<Map<String, dynamic>> get sessions => [for (final s in st['sessions'] as List) (s as Map).cast<String, dynamic>()];
   List<Map<String, dynamic>> get tests => [for (final s in st['tests'] as List) (s as Map).cast<String, dynamic>()];
   Map<String, dynamic> get feat => st['feat'] as Map<String, dynamic>;
+  Map<String, dynamic> m(String k) => (st[k] ??= <String, dynamic>{}) as Map<String, dynamic>;
+  Map<String, dynamic> get coros => m('coros');
+  Map<String, dynamic> get routine => m('routine');
+  Map<String, dynamic> get notif => m('notif');
+  Map<String, dynamic> get wallet => m('wallet');
+  Map<String, dynamic> get advent => m('advent');
+  Map<String, dynamic>? get prog => st['prog'] as Map<String, dynamic>?;
 
   String get lang {
     final l = st['lang'] as String? ?? 'auto';
@@ -83,6 +116,8 @@ class Store extends ChangeNotifier {
     loaded = true;
     notifyListeners();
   }
+
+  void refresh() => notifyListeners();
 
   /// À appeler après chaque modification : rafraîchit l'écran et écrit le fichier peu après.
   void save() {
