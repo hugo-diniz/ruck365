@@ -29,6 +29,15 @@ jobs:
       - name: Tests
         run: flutter test
 
+      # Aperçu web (données de démo) pour vérifier l'interface en captures : préversions seulement
+      - name: Aperçu web
+        if: github.ref != 'refs/heads/main'
+        run: |
+          flutter create --platforms web --project-name ruck365 --org fr.ruck365 . > /dev/null
+          rm -f test/widget_test.dart
+          flutter build web --release --no-web-resources-cdn -t lib/main_preview.dart
+          (cd build/web && zip -qr ../../web-preview.zip .)
+
       # APK à installer à la main : toujours la clé stable du dépôt (mises à jour par-dessus)
       - name: Compiler l'APK
         run: |
@@ -67,7 +76,7 @@ jobs:
         run: |
           V=$(grep -oP '^version: \K[^+]+' pubspec.yaml)
           TAG="v$V-${GITHUB_RUN_NUMBER}"
-          FILES="Ruck365.apk"; [ -f Ruck365.aab ] && FILES="$FILES Ruck365.aab"
+          FILES="Ruck365.apk"; [ -f Ruck365.aab ] && FILES="$FILES Ruck365.aab"; [ -f web-preview.zip ] && FILES="$FILES web-preview.zip"
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             gh release create "$TAG" $FILES --target "$GITHUB_SHA" --title "Ruck 365 $V (build ${GITHUB_RUN_NUMBER})" \
               --notes "APK à installer sur Android. AAB (si présent) : à envoyer dans la Play Console." --latest
