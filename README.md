@@ -1,106 +1,73 @@
-# Ruck 365 — suivi d'entraînement à l'année, score, classement et préparation militaire
+# Ruck 365
 
-App Android (Java + WebView), hors ligne. Toutes les données restent sur le téléphone.
+**Suivi d'entraînement à l'année et préparation aux tests d'entrée militaires, connecté aux montres COROS.**
 
-## Ce que fait l'app
-Interface façon iOS aérée (listes groupées, barre d'onglets, feuilles modales), couleurs logiques :
-bleu = action, vert = bien, orange = minimum, rouge = à travailler ; une couleur par type d'effort, en français ou en anglais
-(auto selon le téléphone, ou au choix dans Réglages). Thème clair, sombre ou auto.
+App Android, hors ligne, en français ou en anglais. Toutes les données restent sur le téléphone : pas de compte, pas de serveur.
 
-- **Aujourd'hui** : score de l'année, anneau de l'objectif hebdo, semaine en cours, séance conseillée
-  selon ton point faible pour l'objectif choisi, défi de l'Avent en décembre.
-- **Journal** : chaque séance et ses efforts (ruck km + charge avec % du poids, course, pompes,
-  tractions strictes ou élastique, abdos, squats, gainage, natation, vélo, autre), ressenti 1-10, notes.
-  Vue de l'année jour par jour, barres par mois, filtre par type, « refaire aujourd'hui », annulation
-  après suppression.
-- **Progrès › Corps** : muscles sollicités (14 groupes, du jaune au rouge selon la charge sur 72 h,
-  7 jours ou 30 jours). Cardio : cœur et électro animés au rythme de ta charge, jauge du rapport
-  charge 7 jours / 4 semaines, minutes de cardio des 8 dernières semaines.
-- **Progrès › Records / Badges** : records des 12 derniers mois avec courbe, 16 badges, tests, Avent.
-- **Ruck Me** : banque fictive de tes entraînements (monnaie sans valeur réelle), sur le modèle d'une appli
-  bancaire de jeu. Compte courant alimenté par tes séances (1 pt = 1 $), +10 % les semaines régulières,
-  +500 $ par badge, +250 $ par record, +100 $ par porte de l'Avent. Coffre Ruck à paliers (1 000, 5 000,
-  15 000, 40 000 $) : la carte change de couleur (Standard, Premium, Or, Platine, Noire) et la mascotte
-  — un sac à dos — change d'humeur et s'anime. Perks à débloquer selon la carte, historique des
-  transactions, $ ou €, écran d'ouverture animé, confettis aux paliers.
-- **Classement** : code à partager (WhatsApp, SMS…), semaine / mois / année, sans serveur.
-- **Prêt ?** : 8 objectifs militaires présentés tous pareil — ta valeur, minimum / bon / très bon,
-  barre de progression, niveau, ce qu'il te manque. Chaque seuil est marqué : officiel, repère (R) ou
-  estimé par l'app (≈), avec la règle et les sources.
-- **Montre COROS** (Réglages › Montre) : connexion au serveur MCP officiel de COROS, import des
-  activités en séances, chaque mode natif gardant son type (course, trail, marche, rando, vélo,
-  natation, muscu, cardio, aviron, corde, boxe, sports co et raquette, ski, ski de fond, kayak,
-  yoga…), qui comptent pour le score, Ruck Me, les muscles et le cardio. Récupération, VO2max et FC de repos sur l'accueil. Synchro à l'ouverture
-  (toutes les 6 h au plus) ou à la demande. Lecture seule. Voir « COROS » plus bas.
-- **Programme sélection** (Prêt ? › Programme) : programme débutant de 12 semaines, 3 séances par semaine
-  (jambes et cardio, haut du corps, fractionné et navettes), version homme (tractions) ou femme (tirage
-  poulie haute), échauffement et retour au calme, bilans des 3 épreuves en semaines 1, 6 et 12 avec
-  progression depuis le départ. Chaque séance faite s'enregistre avec ses efforts (score, Ruck Me, muscles).
-- **Routine pompes** (accueil) : 25 pompes le matin et 25 le soir (nombre et heures réglables). Une activité
-  Force de moins de 20 minutes sur la COROS valide le créneau à la synchro (avant midi = matin, après 16 h =
-  soir, répétitions reprises si la montre les a comptées) ; sinon bouton « J'ai fait ». Rappels matin et
-  soir, sautés si le créneau est fait. Série de jours complets, +50 $ sur Ruck Me par journée complète.
-- **Notifications** (Réglages › Notifications), toutes au même endroit : rappel du jour, routine pompes
-  matin et soir, séance du programme (jours et heure au choix), objectif de la semaine (seulement s'il
-  manque des séances). Chacune est sautée si c'est déjà fait, ouvre la bonne page au toucher et a son
-  propre canal Android. Autorisation, notification d'essai et accès aux réglages Android depuis l'app.
+**[Télécharger la dernière version (APK)](https://github.com/hugo-diniz/ruck365/releases/latest/download/Ruck365.apk)** · [Toutes les versions](https://github.com/hugo-diniz/ruck365/releases) · [Confidentialité](docs/privacy.html)
 
-## Nouveautés v2
-- **Minuteur** (icône chrono sur l'accueil, ou depuis un exercice) : intervalles avec bips, tenue (gainage, Killy),
-  repos, et bande-son Luc Léger générée par l'app (palier 1 à 8,5 km/h, +0,5 km/h par palier d'environ 1 min),
-  résultat enregistré dans les tests. Écran gardé allumé.
-- **COROS en arrière-plan** : synchro toutes les 4 h environ, notification « nouvelles activités », import à l'ouverture.
-  Jeton chiffré par le coffre Android, connexion dans un onglet intégré.
-- **Programme** : niveau intermédiaire, version allégée proposée quand la récupération COROS est basse,
-  jours d'entraînement, rapport de progression imprimable en PDF.
-- **Widget** d'écran d'accueil : routine pompes (touche Matin ou Soir pour valider), semaine, prochaine séance.
-- **Données** : copie de secours dans l'app (sauvegarde Android) et fichier hebdomadaire dans Téléchargements/Ruck365.
-- **Confort** : présentation au premier lancement (revoir dans Réglages), recherche dans le journal,
-  filtres COROS et Programme, défis de la semaine dans Ruck Me (+200 $ chacun).
-- **Android 13-15** : geste retour prédictif, taille de police du téléphone respectée (jusqu'à 130 %).
+---
 
-## Nouveautés v2.1
-- **Programmes par sélection** : en plus des 3 séances, une 4e séance « spécifique » selon l'objectif choisi
-  (marche chargée jusqu'à 15 km à 15 kg, 8 km, course chronométrée 3 000 / 2 400 m, natation et apnée), en rotation,
-  avec semaine d'allègement et test en semaine 12. Les bilans ajoutent les épreuves de la sélection.
-- **Séance de course envoyée sur la montre (essai)** : footing, fractionné, navettes, tempo et intervalles partent
-  dans le calendrier COROS via `createScheduledWorkout`. Le format de séance n'étant pas publié, l'app lit son schéma
-  sur le serveur et le remplit ; si la montre refuse, le journal technique contient le schéma et la réponse.
-- **Ruck 24 intégré** : chaque porte de l'Avent reprend les étapes et conseils de Ruck 24, les tests des jours 1 et 24
-  (pompes, tractions strictes, élastique) avec comparaison, et une notification quotidienne du 1er au 24 décembre.
-  L'app Ruck 24 séparée n'est plus nécessaire.
+## En bref
 
-## Obtenir l'APK
-1. **Android Studio** : File › Open sur ce dossier, puis Build › Build App Bundle(s) / APK(s) › Build APK(s).
-   L'APK est dans `app/build/outputs/apk/debug/`.
-2. **GitHub** : pousse ce dossier sur un dépôt ; le workflow `.github/workflows/build-apk.yml`
-   compile seul. Onglet Actions › dernier run › artefact `ruck365-apk`.
+| | |
+|---|---|
+| **Aujourd'hui** | Points de la semaine en grand, score de l'année, objectif hebdo, routine pompes, séance conseillée, défi de l'Avent en décembre |
+| **Journal** | Chaque séance et ses efforts (ruck km + charge, course, pompes, tractions, natation, vélo, muscu…), ressenti, notes, vue de l'année, recherche |
+| **Progrès** | Muscles sollicités, charge cardio, records sur 12 mois, médailles à débloquer |
+| **Prêt ?** | Tests d'entrée par armée : ta valeur face au minimum / bon / très bon, et ce qu'il te manque |
+| **Programme** | 12 semaines pour préparer la sélection, 3 à 4 séances par semaine, bilans en semaines 1, 6 et 12 |
+| **COROS** | Import automatique des activités de la montre, envoi des séances de course sur la montre (essai) |
+| **Ruck Me** | Banque fictive de tes entraînements, avec paliers et cartes (optionnelle) |
+| **Classement** | Code à partager entre amis, sans serveur (optionnel) |
 
-Identifiant `fr.ruck365.app` : elle s'installe à côté de Ruck 24 sans la remplacer.
+## Prêt ? : les postes suivis
 
-Signature : depuis la v2, toutes les versions sont signées avec la même clé (`app/ruck365-stable.jks`, publique),
-donc chaque nouvelle version s'installe par-dessus la précédente. Pour Google Play, le fichier AAB est signé avec ta clé d'envoi
-privée, fournie par les secrets GitHub `RUCK_UPLOAD_KEYSTORE_B64`, `RUCK_UPLOAD_STORE_PASS`, `RUCK_UPLOAD_KEY_ALIAS`,
-`RUCK_UPLOAD_KEY_PASS` (voir le tuto de publication).
+Seulement les **tests d'entrée** (sélection), pas les contrôles annuels en unité.
 
-## COROS
-COROS ouvre son serveur MCP aux apps sans demande d'accès (« Build on COROS MCP » : OAuth 2.0, un
-seul utilisateur, ses propres données). L'app fait tout côté Java (`Coros.java`, `CorosCore.java`) :
-découverte OAuth, enregistrement automatique du client, connexion PKCE dans le navigateur, retour sur
-`fr.ruck365.app://oauth/coros` (repli sur `http://127.0.0.1:47365/coros` si COROS refuse ce schéma),
-rafraîchissement du jeton, appels MCP (`querySportRecords`, `queryRecoveryStatus`,
-`queryFitnessAssessmentOverview`, `queryRestingHeartRate`). Le jeton est rangé dans les préférences
-privées de l'app et n'est jamais passé à la WebView.
+| Armée | Postes |
+|---|---|
+| **Terre** | Soldat (EVAT, toutes spécialités) · Légion étrangère · OSC Encadrement · Officier cyber (OSC) |
+| **Marine** | Matelot (toutes spécialités) · Fusilier marin · Moniteur de sport (EPMS) · Officier cyber (OSC) |
+| **Air et Espace** | Aviateur (toutes spécialités) · Fusilier de l'air / maître-chien · Commando parachutiste de l'air · Officier cyber (OSC) |
 
-Non testé sur un vrai compte COROS : le flux complet a été vérifié contre un faux serveur qui suit
-les mêmes normes. Si la synchro coince, Réglages › Montre › COROS › Journal technique donne un
-rapport sans mot de passe ni jeton, à copier pour corriger la conversion.
+Chaque seuil est marqué **officiel**, **repère** ou **estimé par l'app (≈)**, avec sa source. Les armées ne publient pas toutes un barème complet : vérifie toujours auprès de ton CIRFA avant une sélection.
 
-## Barèmes : à lire
-Les seuils sont dans `app/src/main/assets/index.html` (`PROFILES` et `CCPG`), chacun avec sa source.
-L'armée de Terre ne publie pas de barème complet pour la sélection des soldats : l'app le dit et
-utilise des repères. Vérifie toujours auprès de ton CIRFA avant une sélection.
+## Fonctions détaillées
 
-Police : Space Grotesk, licence SIL OFL 1.1. Illustrations et mascotte (SVG) dans `design/illustrations/`.
+- **Montre COROS** (Réglages › Montre) : connexion au serveur MCP officiel de COROS (OAuth 2.0 + PKCE). Chaque mode de la montre garde son type (course, trail, marche, rando, vélo, natation, muscu, cardio, aviron, corde, boxe, sports co, ski, kayak, yoga…). Synchro à l'ouverture et toutes les 4 h en arrière-plan. Récupération, VO2max et FC de repos sur l'accueil.
+- **Routine pompes** : 25 pompes le matin et le soir (réglable). Une activité Force de moins de 20 min sur la COROS valide le créneau ; sinon bouton « J'ai fait ».
+- **Programme sélection** : niveaux débutant et intermédiaire, version homme (tractions) ou femme (tirage poulie), 4e séance spécifique selon le poste, version allégée si la récupération COROS est basse, rapport imprimable en PDF. Chaque mouvement a son animation.
+- **Minuteur** : intervalles avec bips, gainage, chaise de Killy, et bande-son Luc Léger générée par l'app.
+- **Défi de l'Avent** : une porte par jour du 1er au 24 décembre, tests aux jours 1 et 24.
+- **Notifications** : rappel du jour, routine pompes, séance du programme, objectif de la semaine. Chacune est sautée si c'est déjà fait.
+- **Widget** d'écran d'accueil : routine pompes, semaine, prochaine séance.
+- **Personnalisation** : thème clair / sombre / auto, 8 couleurs d'accent, Ruck Me et classement désactivables, décor de saison.
+- **Données** : sauvegarde Android, fichier hebdomadaire dans Téléchargements/Ruck365, export et import.
+- **Écran** : bord à bord, autour de l'encoche ou du poinçon de la caméra ; geste retour prédictif ; taille de police du téléphone respectée.
 
-Charte commune : violet de marque pour les actions, vert / orange / rouge pour les verdicts, Space Grotesk seule, illustrations plates uniquement dans les états vides.
+## Installer
+
+1. Télécharge [Ruck365.apk](https://github.com/hugo-diniz/ruck365/releases/latest/download/Ruck365.apk) sur le téléphone.
+2. Ouvre-le et autorise l'installation depuis cette source si Android le demande.
+
+Toutes les versions sont signées avec la même clé : chaque mise à jour s'installe par-dessus la précédente, sans perdre les données. Android 8 ou plus récent.
+
+## Compiler
+
+- **GitHub Actions** : chaque envoi sur `main` lance `.github/workflows/build-apk.yml`, qui publie une release avec l'APK et, si les secrets d'envoi sont présents, le fichier AAB pour Google Play.
+- **Android Studio** : File › Open sur ce dossier, puis Build › Build APK(s).
+
+Identifiant : `fr.ruck365.app`. Java + WebView (`app/src/main/assets/index.html`), minSdk 26, targetSdk 35.
+
+Signature : l'APK utilise la clé publique du dépôt (`app/ruck365-stable.jks`). L'AAB pour Google Play est signé avec la clé d'envoi privée, fournie par les secrets `RUCK_UPLOAD_KEYSTORE_B64`, `RUCK_UPLOAD_STORE_PASS`, `RUCK_UPLOAD_KEY_ALIAS` et `RUCK_UPLOAD_KEY_PASS`. Cette clé n'est jamais dans le dépôt.
+
+## COROS : côté technique
+
+L'app parle au serveur MCP de COROS en Java (`Coros.java`, `CorosCore.java`) : découverte OAuth, enregistrement automatique du client, connexion PKCE dans un onglet intégré, retour sur `fr.ruck365.app://oauth/coros`, rafraîchissement du jeton, appels MCP (`querySportRecords`, `getActivityDetail`, `queryRecoveryStatus`, `queryFitnessAssessmentOverview`, `queryRestingHeartRate`, `createScheduledWorkout`). Le jeton est chiffré par le coffre Android et n'est jamais passé à la page web.
+
+En cas de souci de synchro : Réglages › Montre › COROS › Journal technique donne un rapport sans mot de passe ni jeton.
+
+## Crédits
+
+Police Space Grotesk (licence SIL OFL 1.1). Illustrations et mascotte (SVG) dans `design/illustrations/`.
