@@ -370,7 +370,8 @@ class ChipBtn extends StatelessWidget {
 /// Anneau de l'objectif de la semaine.
 class Ring extends StatelessWidget {
   final int n, g;
-  const Ring(this.n, this.g, {super.key});
+  final String? unit;
+  const Ring(this.n, this.g, {super.key, this.unit});
   @override
   Widget build(BuildContext context) {
     final rc = context.rc;
@@ -380,7 +381,10 @@ class Ring extends StatelessWidget {
       child: CustomPaint(
         painter: _RingP(math.min(1, n / math.max(1, g)), rc.fill, rc.greenF),
         child: Center(
-          child: Text('$n/$g', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: rc.label)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('$n/$g', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: rc.label, height: 1.1)),
+            if (unit != null) Text(unit!, style: TextStyle(fontSize: 11, color: rc.label2)),
+          ]),
         ),
       ),
     );

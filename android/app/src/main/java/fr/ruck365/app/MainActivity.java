@@ -181,11 +181,12 @@ public class MainActivity extends FlutterActivity {
             for (int i = 0; i < n; i++) {
                 double env = Math.min(1, Math.min(i / (double) Math.max(1, ramp), (n - i) / (double) Math.max(1, ramp)));
                 double s = ((i % period) < period / 2 ? 1 : -1) * vol * env;
-                pcm[i] = (short) (s * 32767 * 0.8);
+                pcm[i] = (short) (s * 32767 * 0.95);
             }
             AudioTrack t = new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            // volume « alarme » : audible même téléphone en silencieux ou volume système bas
+                            .setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                     .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                             .setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())

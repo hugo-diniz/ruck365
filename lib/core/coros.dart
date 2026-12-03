@@ -336,13 +336,16 @@ class Coros {
     return (codeKind(code), '');
   }
 
-  static Map<String, dynamic>? toSession(Map o, String lang) {
+  /// Modes de la montre renommés par l'utilisateur (ex. « Sport(9807) » = ruck) : nom → type d'effort.
+  static Map<String, dynamic>? toSession(Map o, String lang, {Map? map, num kg = 10}) {
     final idk = key(o, _r(r'^label_?id$')).firstOrNull;
     if (idk == null) return null;
     final ext = 'coros:${'${o[idk]}'.trim()}';
     final date = dateOf(o);
     if (date.isEmpty) return null;
-    final (k, nm) = kind(o);
+    var (k, nm) = kind(o);
+    final mapped = map?[nm];
+    if (mapped is String && Catalog.I.fx.containsKey(mapped)) k = mapped;
     final km = jsRound(kmOf(o) * 100) / 100;
     var mn = minOf(o);
     if (km > 0 && mn > 0 && mn / km < (k == 'velo' ? 1 : 2) && mn * 10 / km < (k == 'velo' ? 10 : 25)) mn *= 10;
@@ -350,7 +353,9 @@ class Coros {
     const kmT = ['course', 'trail', 'marche', 'rando'];
     Map<String, dynamic> e;
     final fx = Catalog.I.fx[k];
-    if (kmT.contains(k) && km > 0) {
+    if (k == 'ruck') {
+      e = {'t': 'ruck', 'km': km, 'kg': kg, 'min': math.max(1, min)};
+    } else if (kmT.contains(k) && km > 0) {
       e = {'t': k, 'km': km, 'min': min};
     } else if (k == 'velo') {
       e = km > 0 ? {'t': 'velo', 'km': km, 'min': min} : {'t': 'velo', 'min': math.max(1, min)};
@@ -360,6 +365,8 @@ class Coros {
       e = {'t': k, 'min': math.max(1, min)};
     } else {
       e = {'t': kmT.contains(k) ? 'cardio' : 'autre', 'min': math.max(1, min)};
+      // distance gardée pour pouvoir reclasser le mode plus tard (ruck, course…)
+      if (km > 0) e['km'] = km;
     }
     return {
       'id': uid(),
@@ -417,6 +424,40 @@ class Coros {
     c['at'] = 0;
     s.save();
     return bad.length;
+  }
+
+  /// Noms des modes COROS importés (pour les associer à un type d'effort).
+  List<(String, String)> modes() {
+    final out = <String, String>{};
+    final map = (c['map'] as Map?) ?? {};
+    for (final x in store!.sessions) {
+      if (!'${x['ext'] ?? ''}'.startsWith('coros:')) continue;
+      final t = '${x['title'] ?? ''}';
+      if (!t.endsWith(' · COROS') || x['routine'] != null) continue;
+      final nm = t.substring(0, t.length - 8);
+      final ef = x['efforts'] as List;
+      final ty = ef.isEmpty ? 'autre' : '${(ef[0] as Map)['t']}';
+      if (map.containsKey(nm) || ty == 'autre' || ty == 'cardio') out[nm] = '${map[nm] ?? ty}';
+    }
+    final l = out.entries.map((e) => (e.key, e.value)).toList()..sort((a, b) => a.$1.compareTo(b.$1));
+    return l;
+  }
+
+  /// Associe un mode à un type et réimporte ses activités avec ce type.
+  Future<void> remap(String name, String type) async {
+    final s = store!;
+    final map = (c['map'] ??= <String, dynamic>{}) as Map;
+    map[name] = type;
+    final old = s.sessions.where((x) => '${x['ext'] ?? ''}'.startsWith('coros:') && x['title'] == '$name · COROS' && x['routine'] == null).toList();
+    if (old.isNotEmpty) {
+      final first = old.map((x) => x['date'] as String).reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+      final ids = {for (final x in old) x['id']};
+      (s.st['sessions'] as List).removeWhere((x) => ids.contains((x as Map)['id']));
+      if ('${c['last'] ?? ''}'.isEmpty || first.compareTo('${c['last']}') < 0) c['last'] = first;
+      c['at'] = 0;
+    }
+    s.save();
+    if (c['on'] == true) await sync();
   }
 
   int migrate() {
@@ -530,7 +571,7 @@ class Coros {
     var added = 0;
     final skip = (c['skip'] as List?) ?? [];
     for (final o in list) {
-      final x = toSession(o, s.lang);
+      final x = toSession(o, s.lang, map: c['map'] as Map?, kg: (c['kg'] as num?) ?? 10);
       if (x == null || skip.contains(x['ext']) || s.sessions.any((y) => y['ext'] == x['ext'])) continue;
       if (await routineFrom(x, o) == 'merged') {
         added++;

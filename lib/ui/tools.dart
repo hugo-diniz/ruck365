@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/catalog.dart';
 import '../core/content.dart';
@@ -14,7 +15,7 @@ import '../core/store.dart';
 import 'art.dart';
 import 'kit.dart';
 
-void beep(double f, [double d = .12, double at = 0, double vol = .35]) => Native.I.call('beep', [f, d, at, vol]);
+void beep(double f, [double d = .12, double at = 0, double vol = .8]) => Native.I.call('beep', [f, d, at, vol]);
 
 String tmFmt(num s) {
   final v = math.max(0, s.ceil());
@@ -201,9 +202,13 @@ class _TimerSheetState extends State<TimerSheet> {
       acc += p[i].d;
     }
     if (i >= p.length) {
-      beep(660, .15);
-      beep(880, .15, .2);
-      beep(1100, .3, .4);
+      // fin : trois notes montantes puis un long bip, et une vibration
+      beep(660, .18, 0, 1);
+      beep(880, .18, .25, 1);
+      beep(1100, .18, .5, 1);
+      beep(1100, .7, .8, 1);
+      HapticFeedback.vibrate();
+      Future.delayed(const Duration(milliseconds: 400), HapticFeedback.vibrate);
       _stop();
       setState(() {
         label = fr ? 'Terminé' : 'Done';
@@ -241,6 +246,8 @@ class _TimerSheetState extends State<TimerSheet> {
   }
 
   void _llEnd() {
+    beep(440, .7, 0, 1);
+    HapticFeedback.vibrate();
     _stop();
     setState(() => doneLL = true);
   }

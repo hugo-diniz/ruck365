@@ -332,6 +332,13 @@ class _CorosSheet extends StatefulWidget {
 class _CorosSheetState extends State<_CorosSheet> {
   bool armed = false, log = false;
   String logTxt = '';
+  TextEditingController? kgCtl;
+
+  @override
+  void dispose() {
+    kgCtl?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -391,6 +398,44 @@ class _CorosSheetState extends State<_CorosSheet> {
                     (res['found'] == 0 && ((res['chars'] as num?) ?? 0) > 40 ? ' ${i.t('cxResBad')}' : ''),
                 style: TextStyle(fontSize: 13, color: rc.label3)),
           ),
+        if (Coros.I.modes().isNotEmpty) ...[
+          Header(i.fe('Tes modes de la montre', 'Your watch modes')),
+          Group([
+            for (final (nm, ty) in Coros.I.modes())
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+                child: Row(children: [
+                  Expanded(child: Text(nm, style: TextStyle(fontSize: 17, color: rc.label))),
+                  DropdownButton<String>(
+                    value: ty,
+                    underline: const SizedBox(),
+                    items: [
+                      for (final k in const ['ruck', 'course', 'trail', 'marche', 'rando', 'velo', 'natation', 'muscu', 'cardio', 'rameur', 'corde', 'combat', 'sportco', 'skifond', 'ski', 'pagaie', 'yoga', 'autre'])
+                        if (Catalog.I.fx.containsKey(k)) DropdownMenuItem(value: k, child: Text(i.tr(Catalog.I.fx[k]!.name))),
+                    ],
+                    onChanged: (v) async {
+                      if (v == null || v == ty) return;
+                      toast(context, i.fe('$nm → ${i.tr(Catalog.I.fx[v]!.name)} : réimport en cours…', '$nm → ${i.tr(Catalog.I.fx[v]!.name)}: re-importing…'));
+                      await Coros.I.remap(nm, v);
+                    },
+                  ),
+                ]),
+              ),
+            InCell(
+                i.fe('Charge du ruck importé (kg)', 'Imported ruck load (kg)'),
+                Field(kgCtl ??= TextEditingController(text: '${c['kg'] ?? 10}'), kb: TextInputType.number, onChanged: (v) {
+                  c['kg'] = (int.tryParse(v) ?? 10).clamp(0, 60);
+                  s.save();
+                })),
+          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+                i.fe("Un mode personnalisé de ta montre (comme « Sport(9807) ») : choisis ce qu'il représente. Ses séances sont réimportées avec ce type, et les prochaines aussi.",
+                    'A custom mode on your watch (like “Sport(9807)”): pick what it is. Its sessions are re-imported with that type, and future ones too.'),
+                style: TextStyle(fontSize: 13, color: rc.label3)),
+          ),
+        ],
         Header(i.t('cxMapping')),
         Group([
           SwCell(i.t('cxAuto'), c['auto'] != false, (v) {

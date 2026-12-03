@@ -26,6 +26,7 @@ Map<String, dynamic> _defaults() => {
       'lang': 'auto',
       'haptic': true,
       'weekGoal': 3,
+      'dayGoal': 5,
       'rem': {'on': false, 'h': 18, 'm': 30},
       'icon': 'classic',
       'wallet': {'mv': <dynamic>[], 'goals': <dynamic>[], 'perks': null, 'cur': r'$'},

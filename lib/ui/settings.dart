@@ -11,7 +11,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.1.1';
+const appVersion = '3.1.2';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -41,7 +41,7 @@ class _SettingsState extends State<_Settings> {
     name = TextEditingController(text: '${s.me['name'] ?? ''}');
     age = TextEditingController(text: '${s.me['age'] ?? 25}');
     bw = TextEditingController(text: '${s.me['bw'] ?? 75}');
-    wg = TextEditingController(text: '${s.st['weekGoal'] ?? 3}');
+    wg = TextEditingController(text: '${s.st['dayGoal'] ?? 5}');
     imp = TextEditingController();
   }
 
@@ -106,9 +106,9 @@ class _SettingsState extends State<_Settings> {
               ]),
             ),
             InCell(
-                i.t('weeklyGoal'),
+                i.fe("Jours d'entraînement visés par semaine", 'Training days per week'),
                 Field(wg, kb: TextInputType.number, onChanged: (v) {
-                  s.st['weekGoal'] = _clampInt(v, 1, 14, 3);
+                  s.st['dayGoal'] = _clampInt(v, 1, 7, 5);
                   s.save();
                 })),
           ]),

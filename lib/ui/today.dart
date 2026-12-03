@@ -101,7 +101,8 @@ class TodayView extends StatelessWidget {
         }()
     ];
     final wkN = t0.weeks[t0.wk]?.n ?? 0;
-    final goal = (s.st['weekGoal'] as num?)?.toInt() ?? 3;
+    final goal = dayGoal(s);
+    final actDays = weekDays(s);
     final p = Catalog.I.profile(s.me['goal'] as String? ?? 'osce');
     final sex = s.me['sex'] as String? ?? 'H';
     final r = readiness(p, sex, s.tests, now);
@@ -153,7 +154,7 @@ class TodayView extends StatelessWidget {
                   ])),
                 ]),
               ),
-              Ring(wkN, goal),
+              Ring(actDays, goal, unit: i.fe('jours', 'days')),
             ]),
             const SizedBox(height: 16),
             Row(children: [

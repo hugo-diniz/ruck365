@@ -874,6 +874,14 @@ J readCode(String c, I18n i) {
 
 int dayMask(List? a) => (a ?? []).fold<int>(0, (m, d) => m | (1 << (d as num).toInt()));
 
+/// Jours avec au moins une séance dans la semaine (la routine pompes compte comme un jour, pas comme 2 séances).
+int weekDays(Store s, [DateTime? d]) {
+  final wk = isoWeek(d ?? DateTime.now());
+  return {for (final x in s.sessions) if (isoWeek(parseDate(x['date'] as String)) == wk) x['date']}.length;
+}
+
+int dayGoal(Store s) => ((s.st['dayGoal'] as num?) ?? 5).toInt().clamp(1, 7);
+
 int weekCount(Store s, [DateTime? d]) {
   final wk = isoWeek(d ?? DateTime.now());
   return s.sessions.where((x) => isoWeek(parseDate(x['date'] as String)) == wk).length;
@@ -950,7 +958,8 @@ List<J> notifPlan(Store s) {
       'days': 1 << ((nw['day'] as num?) ?? 6).toInt(),
       'ch': 'week',
       'title': i.t('nWeekT'),
-      'body': i.t('nWeekB', {'g': s.st['weekGoal']}),
+      'body': i.fe("Il te manque des jours d'entraînement pour atteindre tes ${dayGoal(s)} jours cette semaine.",
+          'You still need training days to hit your ${dayGoal(s)} days this week.'),
       'skip': 'week',
       'go': 'home'
     });
@@ -969,7 +978,7 @@ J notifState(Store s) {
     'pm': r.pm != null,
     'prog': s.sessions.any((x) => x['date'] == d && x['prog'] != null),
     'week': isoWeek(now),
-    'weekOk': weekCount(s) >= ((s.st['weekGoal'] as num?) ?? 3),
+    'weekOk': weekDays(s) >= dayGoal(s),
     'advent': (s.advent['done'] as Map).containsKey('${now.year}-${now.day}') || now.month != 12,
   };
 }
@@ -979,7 +988,6 @@ J widgetData(Store s) {
   final d = isoDate(now);
   final r = rtDone(s, d);
   final t0 = totals(s.sessions, now);
-  final wk = t0.weeks[t0.wk]?.n ?? 0;
   final pg = Prog(s);
   final nx = pg.on ? pg.next() : null;
   final acc = Catalog.I.accents.firstWhere((a) => a.id == s.st['accent'], orElse: () => Catalog.I.accents.first);
@@ -990,7 +998,7 @@ J widgetData(Store s) {
     'am': r.am != null,
     'pm': r.pm != null,
     'n': s.routine['n'],
-    'week': '$wk/${s.st['weekGoal']} · ${fmtN(t0.week, s.lang)} ${i.t('pts')}',
+    'week': '${weekDays(s)}/${dayGoal(s)} ${i.fe('j', 'd')} · ${fmtN(t0.week, s.lang)} ${i.t('pts')}',
     'next': nx != null ? '${i.fe('Prochaine', 'Next')} : S${nx.w + 1} · ${tr(Content.I.psn[nx.i], s.lang)}' : '',
   };
   if (s.routine['on'] != true) w['am'] = w['pm'] = true;
