@@ -128,7 +128,7 @@ button.cell:active{background:var(--fill)}
 
 .btn{min-height:50px;border-radius:12px;border:0;background:var(--blue);color:var(--on-blue);font-weight:700;padding:0 18px;cursor:pointer;width:100%}
 .btn.gray{background:var(--fill);color:var(--blue)}
-.btn.sm{min-height:36px;width:auto;border-radius:99px;font-size:15px;padding:0 14px;flex:none}
+.btn.sm{display:inline-flex;align-items:center;justify-content:center;line-height:1.1;min-height:36px;width:auto;border-radius:99px;font-size:15px;padding:0 14px;flex:none}
 .btn:focus-visible,.ib:focus-visible,.tbtn:focus-visible,.cell:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>.btn{flex:1 1 140px}
@@ -2007,7 +2007,7 @@ function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
 /* =========================================================
    Aide et à propos : les explications détaillées, hors des écrans
    ========================================================= */
-const APPV="2.4.2";let helpSec="";
+const APPV="2.4.3";let helpSec="";
 function openHelp(sec){helpSec=sec||"";if(sheetOpen())closeSheet();go("help")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-help]");if(b){e.preventDefault();openHelp(b.dataset.help)}});
 function helpSections(){const fr=L==="fr",P=(a,b)=>`<p>${esc(fr?a:b)}</p>`,U=(arr)=>`<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
