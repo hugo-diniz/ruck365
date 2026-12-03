@@ -8,6 +8,7 @@ import '../core/catalog.dart';
 import '../core/coros.dart';
 import '../core/features.dart';
 import '../core/native.dart';
+import '../core/store.dart';
 import 'art.dart';
 import 'kit.dart';
 import 'tools.dart';

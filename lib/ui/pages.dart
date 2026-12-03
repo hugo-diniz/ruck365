@@ -15,6 +15,7 @@ import '../core/fmt.dart';
 import '../core/i18n.dart';
 import '../core/logic.dart';
 import '../core/native.dart';
+import '../core/store.dart';
 import 'art.dart';
 import 'kit.dart';
 import 'more_sheets.dart';
