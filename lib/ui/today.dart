@@ -166,7 +166,8 @@ class TodayView extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 12),
-        Row(children: [
+        IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final (k, v, l) in [
             (0, i.n(ys.km), i.t('kmRuck')),
             (1, i.n(ys.pu), i.t('pushups')),
@@ -183,7 +184,7 @@ class TodayView extends StatelessWidget {
               ),
             ),
           ],
-        ]),
+        ])),
         Header('${i.t('goal')} · ${i.tr(p.name)}'),
         Group([
           Cell(

@@ -537,28 +537,33 @@ class SheetBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rc = context.rc;
-    return Row(children: [
-      SizedBox(
-          width: 110,
-          child: left == null
-              ? null
-              : TextButton(
-                  onPressed: onLeft,
-                  style: TextButton.styleFrom(alignment: Alignment.centerLeft, foregroundColor: rc.accent),
-                  child: Text(left!, style: const TextStyle(fontSize: 17)))),
-      Expanded(
+    return SizedBox(
+      height: 48,
+      child: Stack(alignment: Alignment.center, children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 96),
           child: Text(title,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: rc.label))),
-      SizedBox(
-          width: 110,
-          child: right == null
-              ? null
-              : TextButton(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: rc.label)),
+        ),
+        if (left != null)
+          Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                  onPressed: onLeft,
+                  style: TextButton.styleFrom(foregroundColor: rc.accent, padding: const EdgeInsets.symmetric(horizontal: 4)),
+                  child: Text(left!, style: const TextStyle(fontSize: 17)))),
+        if (right != null)
+          Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
                   onPressed: onRight,
-                  style: TextButton.styleFrom(alignment: Alignment.centerRight, foregroundColor: rc.accent),
+                  style: TextButton.styleFrom(foregroundColor: rc.accent, padding: const EdgeInsets.symmetric(horizontal: 4)),
                   child: Text(right!, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)))),
-    ]);
+      ]),
+    );
   }
 }
 
