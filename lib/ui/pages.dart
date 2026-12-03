@@ -304,7 +304,7 @@ class _XmasButtonState extends State<XmasButton> with SingleTickerProviderStateM
                 Positioned(
                   left: 20.0 + k * 40,
                   top: ((c.value + k * .13) % 1) * 56 - 6,
-                  child: const Text('❄', style: TextStyle(fontSize: 9, color: Colors.white70)),
+                  child: const Icon(Icons.ac_unit_rounded, size: 9, color: Colors.white70),
                 ),
               Center(child: Text(widget.text, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 17))),
             ]),

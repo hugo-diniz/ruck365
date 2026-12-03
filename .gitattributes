@@ -1,0 +1,6 @@
+# Statistiques de langages GitHub : seul le code de l'app compte
+docs/** linguist-documentation
+design/** linguist-documentation
+store/** linguist-vendored
+assets/data/*.json linguist-generated
+test/fixtures/** linguist-generated

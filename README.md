@@ -56,20 +56,30 @@ Chaque seuil est marqué **officiel**, **repère** ou **estimé par l'app (≈)*
 1. Télécharge [Ruck365.apk](https://github.com/hugo-diniz/ruck365/releases/latest/download/Ruck365.apk) sur le téléphone.
 2. Ouvre-le et autorise l'installation depuis cette source si Android le demande.
 
-Toutes les versions sont signées avec la même clé : chaque mise à jour s'installe par-dessus la précédente, sans perdre les données. Android 8 ou plus récent.
+Toutes les versions sont signées avec la même clé : chaque mise à jour s'installe par-dessus la précédente, sans perdre les données (la v3 reprend aussi celles de la v2). Android 8 ou plus récent.
 
 ## Compiler
 
-- **GitHub Actions** : chaque envoi sur `main` lance `.github/workflows/build-apk.yml`, qui publie une release avec l'APK et, si les secrets d'envoi sont présents, le fichier AAB pour Google Play.
-- **Android Studio** : File › Open sur ce dossier, puis Build › Build APK(s).
+L'app est écrite en **Flutter** (Dart) depuis la v3 ; la partie Android (COROS, notifications, widget, synchro en arrière-plan) est en Java dans `android/`.
 
-Identifiant : `fr.ruck365.app`. Java + WebView (`app/src/main/assets/index.html`), minSdk 26, targetSdk 35.
+| Dossier | Contenu |
+|---|---|
+| `lib/core/` | Données, calculs (score, Prêt ?, médailles), programme, Ruck Me, COROS, notifications |
+| `lib/ui/` | Écrans et feuilles |
+| `android/` | Projet Android : pont natif, COROS (OAuth + MCP), rappels, widget |
+| `assets/data/` | Barèmes, textes FR/EN, programme, animations des mouvements |
+| `test/` | Tests : les calculs doivent donner exactement les mêmes résultats que la v2 |
 
-Signature : l'APK utilise la clé publique du dépôt (`app/ruck365-stable.jks`). L'AAB pour Google Play est signé avec la clé d'envoi privée, fournie par les secrets `RUCK_UPLOAD_KEYSTORE_B64`, `RUCK_UPLOAD_STORE_PASS`, `RUCK_UPLOAD_KEY_ALIAS` et `RUCK_UPLOAD_KEY_PASS`. Cette clé n'est jamais dans le dépôt.
+- **GitHub Actions** : chaque envoi lance `.github/workflows/build.yml` : analyse, tests, puis APK et, si les secrets d'envoi sont présents, AAB pour Google Play. Sur `main`, une release est publiée.
+- **En local** : `flutter pub get`, `flutter test`, `flutter build apk`.
+
+Identifiant : `fr.ruck365.app`, minSdk 26. La v3 relit les données de la v2 (`files/state.json`) : elle s'installe par-dessus sans rien perdre. L'ancienne version (WebView) reste sur la branche `v2-webview`.
+
+Signature : l'APK utilise la clé publique du dépôt (`android/app/ruck365-stable.jks`). L'AAB pour Google Play est signé avec la clé d'envoi privée, fournie par les secrets `RUCK_UPLOAD_KEYSTORE_B64`, `RUCK_UPLOAD_STORE_PASS`, `RUCK_UPLOAD_KEY_ALIAS` et `RUCK_UPLOAD_KEY_PASS`. Cette clé n'est jamais dans le dépôt.
 
 ## COROS : côté technique
 
-L'app parle au serveur MCP de COROS en Java (`Coros.java`, `CorosCore.java`) : découverte OAuth, enregistrement automatique du client, connexion PKCE dans un onglet intégré, retour sur `fr.ruck365.app://oauth/coros`, rafraîchissement du jeton, appels MCP (`querySportRecords`, `getActivityDetail`, `queryRecoveryStatus`, `queryFitnessAssessmentOverview`, `queryRestingHeartRate`, `createScheduledWorkout`). Le jeton est chiffré par le coffre Android et n'est jamais passé à la page web.
+L'app parle au serveur MCP de COROS en Java (`android/app/src/main/java/fr/ruck365/app/Coros.java`, `CorosCore.java`) : découverte OAuth, enregistrement automatique du client, connexion PKCE dans un onglet intégré, retour sur `fr.ruck365.app://oauth/coros`, rafraîchissement du jeton, appels MCP (`querySportRecords`, `getActivityDetail`, `queryRecoveryStatus`, `queryFitnessAssessmentOverview`, `queryRestingHeartRate`, `createScheduledWorkout`). Le jeton est chiffré par le coffre Android et n'est jamais passé à la page web.
 
 En cas de souci de synchro : Réglages › Montre › COROS › Journal technique donne un rapport sans mot de passe ni jeton.
 

@@ -374,7 +374,7 @@ class _SeasonLayerState extends State<SeasonLayer> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final se = season();
     if (se == 'summer' || MediaQuery.of(context).disableAnimations) return const SizedBox.shrink();
-    final ch = {'winter': '❄', 'spring': '✿', 'autumn': '🍂'}[se]!;
+    final ch = {'winter': Icons.ac_unit_rounded, 'spring': Icons.local_florist_rounded, 'autumn': Icons.eco_rounded}[se]!;
     final col = context.rc.accent.withValues(alpha: .55);
     return IgnorePointer(
       child: LayoutBuilder(
@@ -387,7 +387,7 @@ class _SeasonLayerState extends State<SeasonLayer> with SingleTickerProviderStat
                 Positioned(
                   left: f[0] * bc.maxWidth,
                   top: (((t + f[2]) % f[1]) / f[1]) * 260 - 20,
-                  child: Opacity(opacity: f[4], child: Text(ch, style: TextStyle(fontSize: f[3], color: col))),
+                  child: Opacity(opacity: f[4], child: Icon(ch, size: f[3], color: col)),
                 ),
             ]);
           },
