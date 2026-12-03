@@ -46,6 +46,7 @@ android {
 
     buildTypes {
         release {
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             val useUpload = project.hasProperty("upload") || System.getenv("RUCK_USE_UPLOAD") == "1"
             signingConfig = if (useUpload && signingConfigs.findByName("upload") != null)
                 signingConfigs.getByName("upload") else signingConfigs.getByName("stable")

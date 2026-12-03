@@ -22,7 +22,6 @@ import android.webkit.WebViewClient;
 
 import androidx.annotation.NonNull;
 
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -92,23 +91,40 @@ public class MainActivity extends FlutterActivity {
         Coros.get(this).setListener(json -> send("corosEvent", json));
     }
 
-    /** Appelle la méthode du pont qui porte ce nom (mêmes noms qu'en v2). */
-    private Object dispatch(String name, List<?> args) throws Exception {
-        int n = args == null ? 0 : args.size();
-        for (Method mt : Bridge.class.getMethods()) {
-            if (!mt.getName().equals(name) || mt.getParameterTypes().length != n) continue;
-            Object[] a = new Object[n];
-            Class<?>[] ty = mt.getParameterTypes();
-            for (int i = 0; i < n; i++) {
-                Object v = args.get(i);
-                if (ty[i] == boolean.class) a[i] = v instanceof Boolean ? v : Boolean.parseBoolean(String.valueOf(v));
-                else if (ty[i] == double.class) a[i] = v instanceof Number ? ((Number) v).doubleValue() : Double.parseDouble(String.valueOf(v));
-                else if (ty[i] == int.class) a[i] = v instanceof Number ? ((Number) v).intValue() : Integer.parseInt(String.valueOf(v));
-                else a[i] = v == null ? null : String.valueOf(v);
-            }
-            return mt.invoke(bridge, a);
+    /** Appelle la fonction du pont qui porte ce nom (mêmes noms qu'en v2). Liste explicite :
+     *  la version publiée renomme les méthodes, une recherche par nom ne marcherait pas. */
+    private Object dispatch(String name, List<?> a) {
+        java.util.function.IntFunction<String> s = i -> a != null && i < a.size() && a.get(i) != null ? String.valueOf(a.get(i)) : null;
+        java.util.function.IntFunction<Double> d = i -> a != null && i < a.size() && a.get(i) instanceof Number ? ((Number) a.get(i)).doubleValue() : 0.0;
+        java.util.function.IntPredicate b = i -> a != null && i < a.size() && Boolean.TRUE.equals(a.get(i));
+        switch (name) {
+            case "getIcon": return bridge.getIcon();
+            case "setIcon": bridge.setIcon(s.apply(0)); return null;
+            case "share": bridge.share(s.apply(0)); return null;
+            case "copy": bridge.copy(s.apply(0)); return null;
+            case "backupFile": return bridge.backupFile(s.apply(0), s.apply(1));
+            case "keepAwake": bridge.keepAwake(b.test(0)); return null;
+            case "beep": bridge.beep(d.apply(0), d.apply(1), d.apply(2), d.apply(3)); return null;
+            case "printHtml": bridge.printHtml(s.apply(0), s.apply(1)); return null;
+            case "setWidget": bridge.setWidget(s.apply(0)); return null;
+            case "takeWidgetActions": return bridge.takeWidgetActions();
+            case "takeCorosPending": return bridge.takeCorosPending();
+            case "setCorosKnown": bridge.setCorosKnown(s.apply(0)); return null;
+            case "setCorosBackground": bridge.setCorosBackground(b.test(0)); return null;
+            case "lastCrash": return bridge.lastCrash();
+            case "setNotifs": bridge.setNotifs(s.apply(0)); return null;
+            case "markState": bridge.markState(s.apply(0)); return null;
+            case "notifAllowed": return bridge.notifAllowed();
+            case "notifRequest": bridge.notifRequest(); return null;
+            case "notifSettings": bridge.notifSettings(); return null;
+            case "notifTest": bridge.notifTest(s.apply(0), s.apply(1), s.apply(2)); return null;
+            case "corosState": return bridge.corosState();
+            case "corosConnect": bridge.corosConnect(s.apply(0) == null ? "" : s.apply(0)); return null;
+            case "corosDisconnect": bridge.corosDisconnect(); return null;
+            case "corosCall": bridge.corosCall(s.apply(0), s.apply(1), s.apply(2)); return null;
+            case "corosLog": return bridge.corosLog();
+            default: throw new IllegalArgumentException("pont : " + name);
         }
-        throw new NoSuchMethodException(name + "/" + n);
     }
 
     private void send(String method, Object arg) {
