@@ -6,6 +6,7 @@ import '../core/catalog.dart';
 import '../core/logic.dart';
 import 'kit.dart';
 import 'sheets.dart';
+import 'pages.dart';
 
 class ProgressView extends StatefulWidget {
   const ProgressView({super.key});
@@ -14,7 +15,7 @@ class ProgressView extends StatefulWidget {
 }
 
 class _ProgressViewState extends State<ProgressView> {
-  String sub = 'records';
+  String sub = 'body';
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,9 @@ class _ProgressViewState extends State<ProgressView> {
     final sex = s.me['sex'] as String? ?? 'H';
 
     List<Widget> body;
-    if (sub == 'records') {
+    if (sub == 'body') {
+      body = [const BodyView()];
+    } else if (sub == 'records') {
       body = [
         Header(i.t('records')),
         Group(keys.isEmpty
@@ -99,6 +102,15 @@ class _ProgressViewState extends State<ProgressView> {
               ),
           ],
         ),
+        Header(i.t('advent')),
+        Group([
+          Cell(
+            title: i.tn('adventSub', (s.advent['done'] as Map).keys.where((k) => '$k'.startsWith('${now.year}-')).length),
+            sub: now.month == 12 ? i.t('adventHint') : i.t('adventClosed'),
+            chevron: true,
+            onTap: () => openPage(context, const AdventView()),
+          ),
+        ]),
       ];
     }
 
@@ -106,7 +118,7 @@ class _ProgressViewState extends State<ProgressView> {
       title: i.t('progress'),
       actions: [IconBtn(Icons.add_rounded, i.t('addTest'), () => testSheet(context, null))],
       children: [
-        Seg<String>([('records', i.t('records2')), ('badges', i.t('badgesT'))], sub, (v) => setState(() => sub = v)),
+        Seg<String>([('body', i.t('body')), ('records', i.t('records2')), ('badges', i.t('badgesT'))], sub, (v) => setState(() => sub = v)),
         ...body,
       ],
     );

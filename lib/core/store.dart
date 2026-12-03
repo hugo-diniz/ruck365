@@ -77,6 +77,7 @@ class Store extends ChangeNotifier {
   Timer? _t;
   bool loaded = false;
   bool fromV2 = false;
+  bool fresh = true;
 
   Map<String, dynamic> get me => st['me'] as Map<String, dynamic>;
   List<Map<String, dynamic>> get sessions => [for (final s in st['sessions'] as List) (s as Map).cast<String, dynamic>()];
@@ -102,6 +103,7 @@ class Store extends ChangeNotifier {
       if (dir != null) {
         _file = File('$dir/state.json');
         if (await _file!.exists()) {
+          fresh = false;
           final raw = await _file!.readAsString();
           final j = jsonDecode(raw);
           if (j is Map<String, dynamic>) {

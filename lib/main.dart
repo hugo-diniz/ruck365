@@ -1,26 +1,92 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'core/catalog.dart';
+import 'core/content.dart';
+import 'core/coros.dart';
+import 'core/hooks.dart';
 import 'core/i18n.dart';
+import 'core/native.dart';
 import 'core/store.dart';
 import 'ui/journal.dart';
 import 'ui/kit.dart';
+import 'ui/more_sheets.dart';
+import 'ui/pages.dart';
 import 'ui/progress.dart';
 import 'ui/ready.dart';
 import 'ui/today.dart';
+import 'ui/wallet.dart';
+
+final navKey = GlobalKey<NavigatorState>();
+final shellKey = GlobalKey<ShellState>();
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await Catalog.load();
+  await Content.load();
   final store = Store();
   await store.load();
   runApp(App(store: store, child: const RuckApp()));
 }
 
-class RuckApp extends StatelessWidget {
+/// Démarrage commun (app Android et aperçu web).
+void startServices(Store store) {
+  Coros.I.store = store;
+  Coros.I.onToast = (m) => messengerKey.currentState == null ? null : toastM(messengerKey.currentState!, m);
+  Hooks.I.attach(store);
+  Coros.I.repair();
+  Coros.I.migrate();
+  Native.I.events.listen((e) async {
+    if (e.$1 == 'resume') {
+      await Hooks.I.onResume();
+    } else if (e.$1 == 'go') {
+      goView('${e.$2}');
+    }
+  });
+}
+
+/// Ouvre un écran par son nom (notifications, widget, liens internes).
+void goView(String v) {
+  final sh = shellKey.currentState;
+  final nav = navKey.currentState;
+  if (sh == null || nav == null) return;
+  nav.popUntil((r) => r.isFirst);
+  switch (v) {
+    case 'home':
+      sh.goName('home');
+    case 'log':
+      sh.goName('log');
+    case 'progress':
+      sh.goName('progress');
+    case 'rank':
+      sh.goName('rank');
+    case 'ready':
+      sh.goName('ready');
+    case 'advent':
+      nav.push(MaterialPageRoute(builder: (_) => const Scaffold(body: AdventView())));
+    case 'wallet':
+      nav.push(MaterialPageRoute(builder: (_) => const WalletPage()));
+    case 'prog':
+      nav.push(MaterialPageRoute(builder: (_) => const Scaffold(body: ProgView())));
+    case 'report':
+      nav.push(MaterialPageRoute(builder: (_) => const Scaffold(body: ReportView())));
+    case 'help':
+      nav.push(MaterialPageRoute(builder: (_) => const Scaffold(body: HelpView())));
+  }
+}
+
+class RuckApp extends StatefulWidget {
   const RuckApp({super.key});
+  @override
+  State<RuckApp> createState() => _RuckAppState();
+}
+
+class _RuckAppState extends State<RuckApp> {
+  bool started = false;
 
   ThemeData _theme(bool dark, Color accent) {
     final rc = RC.build(dark, accent);
@@ -63,16 +129,22 @@ class RuckApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.store;
+    if (!started) {
+      started = true;
+      startServices(App.read(context));
+    }
     final acc = Catalog.I.accents.firstWhere((a) => a.id == s.st['accent'], orElse: () => Catalog.I.accents.first);
     final th = s.st['theme'] as String? ?? 'auto';
     return MaterialApp(
       title: 'Ruck 365',
       debugShowCheckedModeBanner: false,
+      navigatorKey: navKey,
+      scaffoldMessengerKey: messengerKey,
       theme: _theme(false, Color(acc.light)),
       darkTheme: _theme(true, Color(acc.dark)),
       themeMode: th == 'light' ? ThemeMode.light : (th == 'dark' ? ThemeMode.dark : ThemeMode.system),
       locale: Locale(s.lang),
-      home: const Shell(),
+      home: Shell(key: shellKey),
     );
   }
 }
@@ -84,51 +156,102 @@ class Shell extends StatefulWidget {
 }
 
 class ShellState extends State<Shell> {
-  int tab = 0;
+  String view = 'home';
 
   static ShellState? of(BuildContext c) => c.findAncestorStateOfType<ShellState>();
-  void go(int i) => setState(() => tab = i);
+
+  List<String> tabs(Store s) => ['home', 'log', 'progress', if (s.feat['rank'] != false) 'rank', 'ready'];
+
+  /// Compatibilité : index d'onglet de la v3.0 (0 accueil, 1 journal, 2 progrès, 3 prêt).
+  void go(int i) => goName(const ['home', 'log', 'progress', 'ready'][i]);
+  void goName(String v) => setState(() => view = v);
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final s = App.read(context);
-      if (s.fromV2 && (s.st['sessions'] as List).isNotEmpty && mounted) {
-        final i = I18n(s.lang);
-        toast(context,
-            i.fe('Bienvenue dans la v3 : tes ${s.sessions.length} séances sont reprises.',
-                'Welcome to v3: your ${s.sessions.length} sessions are carried over.'));
-        s.save();
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  Future<void> _start() async {
+    final s = App.read(context);
+    final i = I18n(s.lang);
+    if (s.fromV2 && s.sessions.isNotEmpty && mounted) {
+      toast(context, i.fe('Bienvenue dans la v3 : tes ${s.sessions.length} séances sont reprises.',
+          'Welcome to v3: your ${s.sessions.length} sessions are carried over.'));
+      s.save();
+    }
+    await Hooks.I.widgetActions();
+    final go = await native.invokeMethod<String>('initialGo').catchError((_) => null);
+    if (go != null && go.isNotEmpty) goView(go);
+    // rapport de plantage de la dernière session
+    final crash = await Native.I.str('lastCrash');
+    if (crash.isNotEmpty && mounted) {
+      await crashSheet(context, 'Ruck 365 · ${DateTime.now().toIso8601String()}\n$crash');
+    }
+    if (!mounted) return;
+    if (s.fresh && s.st['onboarded'] != true) {
+      await onboarding(context);
+    } else if (s.st['onboarded'] != true) {
+      s.st['onboarded'] = true;
+      s.save();
+    }
+    Hooks.I.run();
+    await Coros.I.pending();
+    await Coros.I.check();
+    Timer(const Duration(milliseconds: 1500), () => Hooks.I.backup());
+    // autorisation des notifications, demandée une fois si des rappels sont actifs
+    if (Native.I.available && s.st['notifAsked'] != true && !(await Native.I.flag('notifAllowed'))) {
+      s.st['notifAsked'] = true;
+      s.save();
+      Native.I.call('notifRequest');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = context.store;
     final i = context.i;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final tb = tabs(s);
+    if (!tb.contains(view)) view = 'home';
+    final idx = tb.indexOf(view);
+    const icons = {
+      'home': Icons.schedule_rounded,
+      'log': Icons.format_list_bulleted_rounded,
+      'progress': Icons.trending_up_rounded,
+      'rank': Icons.leaderboard_outlined,
+      'ready': Icons.verified_user_outlined,
+    };
+    final labels = {'home': i.t('today'), 'log': i.t('journal'), 'progress': i.t('progress'), 'rank': i.t('ranking'), 'ready': i.t('ready')};
+    Widget page(String v) => switch (v) {
+          'home' => const TodayView(),
+          'log' => const JournalView(),
+          'progress' => const ProgressView(),
+          'rank' => const RankView(),
+          _ => const ReadyView(),
+        };
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarContrastEnforced: false,
       ),
-      child: Scaffold(
-        body: IndexedStack(index: tab, children: const [TodayView(), JournalView(), ProgressView(), ReadyView()]),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected: (v) {
-            haptic(context);
-            go(v);
-          },
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
-            NavigationDestination(icon: const Icon(Icons.schedule_rounded), label: i.t('today')),
-            NavigationDestination(icon: const Icon(Icons.format_list_bulleted_rounded), label: i.t('journal')),
-            NavigationDestination(icon: const Icon(Icons.trending_up_rounded), label: i.t('progress')),
-            NavigationDestination(icon: const Icon(Icons.verified_user_outlined), label: i.t('ready')),
-          ],
+      child: PopScope(
+        canPop: view == 'home',
+        onPopInvokedWithResult: (did, _) {
+          if (!did) goName('home');
+        },
+        child: Scaffold(
+          body: IndexedStack(index: idx, children: [for (final v in tb) page(v)]),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: idx,
+            onDestinationSelected: (k) {
+              haptic(context);
+              goName(tb[k]);
+            },
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: [for (final v in tb) NavigationDestination(icon: Icon(icons[v]), label: labels[v]!)],
+          ),
         ),
       ),
     );

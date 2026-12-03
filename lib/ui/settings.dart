@@ -3,9 +3,15 @@ import 'package:flutter/services.dart';
 
 import '../core/catalog.dart';
 import '../core/store.dart';
+import '../core/native.dart';
+import '../core/coros.dart';
+import '../core/fmt.dart';
+import '../core/hooks.dart';
+import 'more_sheets.dart';
+import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.0.0';
+const appVersion = '3.1.0';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -18,6 +24,15 @@ class _Settings extends StatefulWidget {
 class _SettingsState extends State<_Settings> {
   late final TextEditingController name, age, bw, wg, imp;
   bool showImport = false, armed = false;
+  String icon = 'classic';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    Native.I.str('getIcon').then((v) {
+      if (mounted && v.isNotEmpty) setState(() => icon = v);
+    });
+  }
 
   @override
   void initState() {
@@ -140,6 +155,27 @@ class _SettingsState extends State<_Settings> {
                 ]),
               ]),
             ),
+            if (Native.I.available)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Row(children: [
+                  Expanded(child: Text(i.t('icon'), style: TextStyle(fontSize: 17, color: rc.label))),
+                  SizedBox(
+                    width: 190,
+                    child: Seg<String>([('classic', i.t('classic')), ('nothing', 'Nothing')], icon, (v) {
+                      setState(() => icon = v);
+                      s.st['icon'] = v;
+                      s.save();
+                      Native.I.call('setIcon', [v]);
+                      toast(context, i.t('iconChanged'));
+                    }),
+                  ),
+                ]),
+              ),
+            SwCell(i.fe("Décor de saison sur l'accueil", 'Seasonal touch on Today'), s.st['season'] != false, (v) {
+              s.st['season'] = v;
+              s.save();
+            }),
             SwitchListTile(
               value: s.st['haptic'] != false,
               title: Text(i.t('haptics'), style: TextStyle(fontSize: 17, color: rc.label)),
@@ -150,8 +186,60 @@ class _SettingsState extends State<_Settings> {
               },
             ),
           ]),
+          Header(i.fe('Modules', 'Features')),
+          Group([
+            SwCell('Ruck Me', s.feat['wallet'] != false, (v) {
+              s.feat['wallet'] = v;
+              s.save();
+            }),
+            SwCell(i.t('ranking'), s.feat['rank'] != false, (v) {
+              s.feat['rank'] = v;
+              s.save();
+            }),
+          ]),
+          Header(i.t('rtSet')),
+          Group([
+            Cell(
+              title: i.t('rtTitle', {'n': s.routine['n']}),
+              sub: s.routine['on'] == true ? '${s.routine['am']} · ${s.routine['pm']}' : i.t('rtOff'),
+              chevron: true,
+              onTap: () => routineSheet(context),
+            ),
+          ]),
+          Header(i.t('cxWatch')),
+          Group([
+            Cell(
+              title: 'COROS',
+              sub: s.coros['on'] == true ? '${i.t('cxStatusOn')} · ${Coros.I.lastTxt()}' : i.t('cxSub'),
+              chevron: true,
+              onTap: () => corosSheet(context),
+            ),
+          ]),
+          Header(i.t('nTitle')),
+          Group([Cell(title: i.t('nTitle'), sub: Native.I.available ? i.t('nSub') : i.t('nApp'), chevron: true, onTap: () => notifSheet(context))]),
           Header(i.t('backup')),
           Group([
+            if (Native.I.available) ...[
+              SwCell(i.t('bkAuto'), s.m('backup')['auto'] != false, (v) {
+                s.m('backup')['auto'] = v;
+                s.save();
+              }),
+              Cell(
+                title: i.t('bkNow'),
+                titleColor: rc.accent,
+                sub: ((s.m('backup')['at'] as num?) ?? 0) > 0
+                    ? i.t('bkLast', {
+                        'd': i.dShort(isoDate(DateTime.fromMillisecondsSinceEpoch((s.m('backup')['at'] as num).toInt()))),
+                        'p': '${s.m('backup')['path'] ?? ''}'
+                      })
+                    : i.t('bkNever'),
+                onTap: () async {
+                  final m = ScaffoldMessenger.of(context);
+                  final p = await Hooks.I.backup(force: true);
+                  toastM(m, p.isNotEmpty ? i.t('bkDone', {'p': p}) : i.t('bkFail'));
+                },
+              ),
+            ],
             Cell(
               title: i.t('export'),
               titleColor: rc.accent,
@@ -196,6 +284,11 @@ class _SettingsState extends State<_Settings> {
             child: Text(i.fe('Tes données restent sur ce téléphone.', 'Your data stays on this phone.'),
                 style: TextStyle(fontSize: 13, color: rc.label3)),
           ),
+          Header(i.fe('Aide', 'Help')),
+          Group([
+            Cell(title: i.fe('Aide et à propos', 'Help and about'), chevron: true, onTap: () => openPage(context, const HelpView())),
+            Cell(title: i.fe("Revoir la présentation de l'app", 'See the app tour again'), titleColor: rc.accent, onTap: () => onboarding(context, only: true)),
+          ]),
           Header(i.fe('À propos', 'About')),
           CardBox(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -203,8 +296,8 @@ class _SettingsState extends State<_Settings> {
               const SizedBox(height: 6),
               Text(
                   i.fe(
-                      "Pour les militaires et futurs militaires : savoir à quel niveau tu es face aux tests de ton poste, et ce qu'il te manque.\n\nVersion 3, réécrite en Flutter. Les modules suivants reviennent dans les prochaines versions : montre COROS, programme 12 semaines, minuteur, routine pompes, notifications, widget, défi de l'Avent, Ruck Me et classement. Leurs données sont gardées en attendant.",
-                      "For soldiers and future soldiers: know where you stand against your post's tests, and what you're missing.\n\nVersion 3, rewritten in Flutter. These modules come back in the next versions: COROS watch, 12-week program, timer, push-up routine, notifications, widget, Advent challenge, Ruck Me and leaderboard. Their data is kept meanwhile."),
+                      "Pour les militaires et futurs militaires : savoir à quel niveau tu es face aux tests de ton poste, et ce qu'il te manque. Version 3, réécrite en Flutter.",
+                      "For soldiers and future soldiers: know where you stand against your post's tests, and what you're missing. Version 3, rewritten in Flutter."),
                   style: TextStyle(fontSize: 14, color: rc.label2, height: 1.45)),
             ]),
           ),

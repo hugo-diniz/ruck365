@@ -108,18 +108,28 @@ class RPage extends StatelessWidget {
   final List<Widget> actions;
   final Widget? leading;
   final List<Widget> children;
-  const RPage({super.key, required this.title, this.actions = const [], this.leading, required this.children});
+  final String? back;
+  final Widget? overlay;
+  const RPage(
+      {super.key, required this.title, this.actions = const [], this.leading, required this.children, this.back, this.overlay});
 
   @override
   Widget build(BuildContext context) {
     final rc = context.rc;
-    return ColoredBox(
-      color: rc.bg,
-      child: SafeArea(
+    final list = SafeArea(
         bottom: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
           children: [
+            if (back != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => Navigator.maybePop(context),
+                  style: TextButton.styleFrom(foregroundColor: rc.accent, padding: const EdgeInsets.symmetric(horizontal: 2)),
+                  child: Text('‹ $back', style: const TextStyle(fontSize: 17)),
+                ),
+              ),
             SizedBox(
               height: 56,
               child: Row(children: [
@@ -136,11 +146,17 @@ class RPage extends StatelessWidget {
             const SizedBox(height: 8),
             ...children,
           ],
-        ),
-      ),
+        ));
+    return ColoredBox(
+      color: rc.bg,
+      child: overlay == null ? list : Stack(children: [Positioned(top: 0, left: 0, right: 0, height: 300, child: overlay!), list]),
     );
   }
 }
+
+/// Ouvre une page plein écran (Avent, Ruck Me, programme, rapport, aide).
+Future<void> openPage(BuildContext context, Widget page) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => Scaffold(body: page)));
 
 class IconBtn extends StatelessWidget {
   final IconData icon;

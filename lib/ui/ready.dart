@@ -7,6 +7,7 @@ import '../core/store.dart';
 import 'kit.dart';
 import 'sheets.dart';
 import 'today.dart';
+import 'pages.dart';
 
 const _orig = {'o': '', 'r': 'R', 'e': '≈'};
 
@@ -142,6 +143,15 @@ class _ReadyViewState extends State<ReadyView> {
             Text(i.t('readyPc'), style: TextStyle(fontSize: 14, color: rc.label2)),
           ]),
         ),
+        const SizedBox(height: 14),
+        const ProgCell(),
+        const SizedBox(height: 10),
+        Group([
+          Cell(
+              title: i.fe('Rapport de progression (PDF)', 'Progress report (PDF)'),
+              chevron: true,
+              onTap: () => openPage(context, const ReportView())),
+        ]),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
           child: Wrap(spacing: 14, runSpacing: 4, children: [

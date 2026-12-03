@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'core/catalog.dart';
+import 'core/content.dart';
 import 'core/fmt.dart';
 import 'core/store.dart';
 import 'main.dart';
@@ -45,7 +46,10 @@ Map<String, dynamic> demoState() {
       {'id': 't5', 'date': d(12), 'k': 'tractions', 'v': 10},
       {'id': 't6', 'date': d(12), 'k': 'killy', 'v': 118},
     ],
-    'advent': {'done': {d(1): 'x', d(2): 'y'}, 'kg': 10},
+    'advent': {'done': {'${now.year}-1': 'x', '${now.year}-2': 'y'}, 'kg': 10},
+    'prog': {'on': true, 'start': d(20), 'run': 1, 'level': 1, 'track': 'inf'},
+    'onboarded': true,
+    'notifAsked': true,
   });
 }
 
@@ -53,12 +57,18 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await Catalog.load();
+  await Content.load();
   final store = Store()
     ..st = demoState()
-    ..loaded = true;
+    ..loaded = true
+    ..fresh = false;
   final q = Uri.base.queryParameters;
   if (q['lang'] != null) store.st['lang'] = q['lang'];
   if (q['theme'] != null) store.st['theme'] = q['theme'];
   if (q['accent'] != null) store.st['accent'] = q['accent'];
+  if (q['fresh'] != null) {
+    store.fresh = true;
+    store.st['onboarded'] = false;
+  }
   runApp(App(store: store, child: const RuckApp()));
 }

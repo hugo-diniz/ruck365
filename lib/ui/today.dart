@@ -8,6 +8,13 @@ import '../main.dart';
 import 'kit.dart';
 import 'sheets.dart';
 import 'settings.dart';
+import '../core/features.dart';
+import '../core/coros.dart';
+import 'art.dart';
+import 'more_sheets.dart';
+import 'pages.dart';
+import 'tools.dart';
+import 'wallet.dart';
 
 /// Ligne de séance réutilisée dans l'accueil et le journal.
 class SessCell extends StatelessWidget {
@@ -103,9 +110,16 @@ class TodayView extends StatelessWidget {
     final big = i.n(t0.week);
     final name = (s.me['name'] as String?) ?? '';
 
+    final pg = Prog(s);
+    final pp = pg.progress();
+    final dec = now.month == 12;
+    final nAd = (s.advent['done'] as Map).keys.where((k) => '$k'.startsWith('${now.year}-')).length;
+    final cxH = s.coros['on'] == true && s.coros['h'] != null && Coros.I.has;
     return RPage(
       title: i.t('today'),
+      overlay: s.st['season'] != false ? const SeasonLayer() : null,
       actions: [
+        IconBtn(Icons.timer_outlined, i.fe('Minuteur', 'Timer'), () => timerSheet(context)),
         IconBtn(Icons.settings_outlined, i.t('settings'), () => settingsSheet(context)),
         IconBtn(Icons.add_rounded, i.t('newSession'), () => sessionSheet(context, null)),
       ],
@@ -185,6 +199,31 @@ class TodayView extends StatelessWidget {
             ),
           ],
         ])),
+        if (s.routine['on'] == true) const RoutineCard(),
+        if (pg.on && pp.n < pp.tot) const Padding(padding: EdgeInsets.only(top: 12), child: ProgCell()),
+        if (cxH)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Group([Cell(title: 'COROS', sub: corosChips(context), chevron: true, onTap: () => corosSheet(context))]),
+          ),
+        if (s.feat['wallet'] != false) const WalletCardSmall(),
+        if (dec) ...[
+          Header(i.t('advent')),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border(top: BorderSide(color: const Color(0xFFE53935).withValues(alpha: .8), width: 4)),
+            ),
+            child: Group([
+              Cell(
+                title: i.tn('adventSub', nAd),
+                sub: i.t('adventHint'),
+                chevron: true,
+                onTap: () => openPage(context, const AdventView()),
+              ),
+            ]),
+          ),
+        ],
         Header('${i.t('goal')} · ${i.tr(p.name)}'),
         Group([
           Cell(
@@ -194,7 +233,7 @@ class TodayView extends StatelessWidget {
             title: readyTitle(r, i),
             sub: pr == null ? null : '${i.t('priority')}${i.lang == 'fr' ? ' : ' : ': '}${i.tr(Catalog.I.tests[pr.c.k]!.name)}',
             chevron: true,
-            onTap: () => ShellState.of(context)?.go(3),
+            onTap: () => ShellState.of(context)?.goName('ready'),
           ),
           if (pr != null && Catalog.I.sugg[pr.c.k] != null)
             Cell(
@@ -208,7 +247,7 @@ class TodayView extends StatelessWidget {
             ? [Empty(Icons.directions_walk_rounded, i.t('noSession'))]
             : [
                 for (final x in recent.take(4)) SessCell(x, t0.per[x['id']] ?? 0),
-                Cell(title: i.t('seeAll'), titleColor: rc.accent, chevron: true, onTap: () => ShellState.of(context)?.go(1)),
+                Cell(title: i.t('seeAll'), titleColor: rc.accent, chevron: true, onTap: () => ShellState.of(context)?.goName('log')),
               ]),
       ],
     );
@@ -225,4 +264,82 @@ void startSuggestion(BuildContext context, String k) {
   final i = context.i;
   final eff = [for (final e in Catalog.I.sugg[k] ?? const <Map<String, dynamic>>[]) Map<String, dynamic>.from(e)];
   sessionSheet(context, null, preset: {'title': i.tr(Catalog.I.tests[k]!.name), 'efforts': eff});
+}
+
+
+/// Routine pompes : matin et soir, validée par la COROS ou à la main.
+class RoutineCard extends StatelessWidget {
+  const RoutineCard({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final s = context.store;
+    final i = context.i;
+    final rc = context.rc;
+    final r = s.routine;
+    final td = isoDate(DateTime.now());
+    final d = rtDone(s, td);
+    final sk = rtStreak(s);
+    Widget tile(String sl) {
+      final x = sl == 'am' ? d.am : d.pm;
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: x != null ? rc.greenF.withValues(alpha: .16) : rc.fill, borderRadius: BorderRadius.circular(16)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Icon(sl == 'am' ? Icons.wb_sunny_rounded : Icons.nightlight_round, size: 20, color: sl == 'am' ? rc.orangeF : rc.accent),
+              const SizedBox(width: 6),
+              Expanded(child: Text(i.t(sl == 'am' ? 'rtAm' : 'rtPm'), style: TextStyle(fontWeight: FontWeight.w700, color: rc.label))),
+              Text('${r[sl]}', style: TextStyle(fontSize: 13, color: rc.label2)),
+            ]),
+            const SizedBox(height: 10),
+            if (x != null) ...[
+              Text('✓ ${i.t('rtDone')}', style: TextStyle(color: rc.green, fontWeight: FontWeight.w700)),
+              Text('${i.n(numOf(((x['efforts'] as List).firstOrNull as Map?)?['reps'] ?? r['n']))} ${i.t('pushups')}${x['ext'] != null ? ' · COROS' : ''}',
+                  style: TextStyle(fontSize: 13, color: rc.label2)),
+            ] else
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: rc.card, foregroundColor: rc.accent, minimumSize: const Size(0, 38)),
+                onPressed: () {
+                  final x = <String, dynamic>{
+                    'id': uid(),
+                    'date': td,
+                    'title': i.t(sl == 'am' ? 'rtAmT' : 'rtPmT'),
+                    'efforts': [
+                      <String, dynamic>{'t': 'pompes', 'reps': r['n']}
+                    ],
+                    'rpe': null,
+                    'notes': '',
+                    'routine': sl,
+                  };
+                  (s.st['sessions'] as List).add(x);
+                  s.save();
+                  haptic(context);
+                  toast(context, i.t('rtSaved'), action: i.t('undo'), onAction: () => s.remove('sessions', x['id'] as String));
+                },
+                child: Text(i.t('rtDoIt')),
+              ),
+          ]),
+        ),
+      );
+    }
+
+    return CardBox(
+      margin: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          onTap: () => routineSheet(context),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(children: [
+              Expanded(child: Text(i.t('rtTitle', {'n': r['n']}), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: rc.label))),
+              Text(sk > 0 ? i.tn('rtStreak', sk) : i.t('rtStreak0'), style: TextStyle(fontSize: 14, color: rc.label2)),
+              Icon(Icons.chevron_right, color: rc.label3),
+            ]),
+          ),
+        ),
+        Row(children: [tile('am'), const SizedBox(width: 10), tile('pm')]),
+      ]),
+    );
+  }
 }
