@@ -18,6 +18,7 @@ class Hooks {
   Store? s;
   Timer? _t;
   String _plan = '', _state = '', _widget = '', _known = '';
+  void Function(String msg)? onToast;
 
   void attach(Store store) {
     s = store;
@@ -29,7 +30,14 @@ class Hooks {
 
   void run() {
     final st = s;
-    if (st == null || !Native.I.available) return;
+    if (st == null) return;
+    final auto = adventAuto(st);
+    if (auto.isNotEmpty) {
+      st.save();
+      final fr = st.lang == 'fr';
+      onToast?.call(fr ? "Porte ${auto.join(', ')} de l'Avent validée avec ta séance du jour" : 'Advent door ${auto.join(', ')} done with your session of the day');
+    }
+    if (!Native.I.available) return;
     try {
       final p = jsonEncode(notifPlan(st));
       if (p != _plan) {

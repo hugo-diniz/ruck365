@@ -1004,3 +1004,84 @@ J widgetData(Store s) {
   if (s.routine['on'] != true) w['am'] = w['pm'] = true;
   return w;
 }
+
+
+/* =========================================================
+   Défi de l'Avent : la porte compte ce qui a déjà été fait ce jour-là
+   ========================================================= */
+
+/// Objectif d'une porte : km de ruck, pompes, tractions (élastique ou strictes), tractions strictes.
+Map<String, num> adventTarget(int n) {
+  final r = Content.I.r24[n - 1] as Map;
+  final ad = Content.I.ad[n - 1] as List;
+  final v = (r['v'] as Map?) ?? (ad.length > 3 ? ad[3] as Map : const {});
+  return {for (final e in v.entries) '${e.key}': e.value as num};
+}
+
+/// Ce qui a été fait le jour donné (hors séances créées par une porte).
+Map<String, num> adventDoneOn(Store s, String date) {
+  double km = 0, p = 0, t = 0, st = 0;
+  for (final x in s.sessions) {
+    if (x['date'] != date || (x['advent'] != null && x['adventLink'] != true)) continue;
+    for (final e in x['efforts'] as List) {
+      final m = e as Map;
+      if (m['t'] == 'ruck') km += numOf(m['km']);
+      if (m['t'] == 'pompes') p += numOf(m['reps']);
+      if (m['t'] == 'tractions') {
+        t += numOf(m['reps']);
+        st += numOf(m['reps']);
+      }
+      if (m['t'] == 'elastique') t += numOf(m['reps']);
+    }
+  }
+  return {'km': km, 'p': p, 't': t, 's': st};
+}
+
+/// Ce qu'il reste à faire pour la porte (0 partout = porte remplie par les séances du jour).
+Map<String, num> adventLeft(Store s, int n, String date) {
+  final tg = adventTarget(n), dn = adventDoneOn(s, date);
+  return {for (final e in tg.entries) e.key: math.max(0, e.value - (dn[e.key] ?? 0))};
+}
+
+/// Séance du jour la plus riche en points (celle à laquelle on rattache la porte).
+J? adventBestSession(Store s, String date) {
+  final (per, _) = scoreAll(s.sessions);
+  J? best;
+  for (final x in s.sessions) {
+    if (x['date'] != date || x['advent'] != null) continue;
+    if (best == null || (per[x['id']] ?? 0) > (per[best['id']] ?? 0)) best = x;
+  }
+  return best;
+}
+
+/// Rattache la porte à une séance existante (pas de nouvelle séance).
+void adventLink(Store s, int n, J x) {
+  final key = '${DateTime.now().year}-$n';
+  x['advent'] = key;
+  x['adventLink'] = true;
+  (s.advent['done'] as Map)[key] = x['id'];
+}
+
+/// Valide toute seule les portes de décembre déjà remplies par les séances du jour.
+List<int> adventAuto(Store s, [DateTime? now]) {
+  final d = now ?? DateTime.now();
+  if (d.month != 12) return [];
+  final done = s.advent['done'] as Map;
+  final out = <int>[];
+  for (var n = 1; n <= math.min(24, d.day); n++) {
+    final key = '${d.year}-$n';
+    final r = Content.I.r24[n - 1] as Map;
+    if (done.containsKey(key) || r['test'] == 1) continue;
+    final tg = adventTarget(n);
+    if (tg.isEmpty) continue;
+    final date = isoDate(DateTime(d.year, 12, n));
+    if (adventLeft(s, n, date).values.every((v) => v <= 0)) {
+      final x = adventBestSession(s, date);
+      if (x != null) {
+        adventLink(s, n, x);
+        out.add(n);
+      }
+    }
+  }
+  return out;
+}

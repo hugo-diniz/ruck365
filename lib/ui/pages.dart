@@ -143,6 +143,19 @@ class _AdventSheetState extends State<_AdventSheet> {
     final tests = (s.advent['tests'] as Map?) ?? {};
     final tv = (tests[key] as Map?) ?? {};
     final t1 = tests['$y-1'] as Map?;
+    final date = isoDate(DateTime(y, 12, n));
+    final tgt = adventTarget(n);
+    final dn = adventDoneOn(s, date);
+    final left = adventLeft(s, n, date);
+    final full = tgt.isNotEmpty && left.values.every((x) => x <= 0);
+    final partial = !isTest && tgt.isNotEmpty && !full && tgt.keys.any((k) => (dn[k] ?? 0) > 0);
+    final best = adventBestSession(s, date);
+    final lab = {
+      'km': fr ? 'Ruck (km)' : 'Ruck (km)',
+      'p': fr ? 'Pompes' : 'Push-ups',
+      't': fr ? 'Tractions (élastique ou strictes)' : 'Pull-ups (band or strict)',
+      's': fr ? 'Tractions strictes' : 'Strict pull-ups',
+    };
     TextEditingController fc(String k) => ctl.putIfAbsent(k, () => TextEditingController(text: tv[k] == null ? '' : '${tv[k]}'));
     Widget fld(String k, String l) => InCell(
         l,
@@ -205,12 +218,48 @@ class _AdventSheetState extends State<_AdventSheet> {
                   style: TextStyle(fontSize: 13, color: rc.label3)),
             ),
           ],
+          if (!isTest && sid == null && tgt.isNotEmpty) ...[
+            Header(fr ? 'Déjà fait ce jour-là' : 'Already done that day'),
+            Group([
+              for (final e in tgt.entries)
+                Cell(
+                  title: lab[e.key] ?? e.key,
+                  trail: Text(
+                      '${(dn[e.key] ?? 0) >= e.value ? '✓ ' : ''}${i.dec(dn[e.key] ?? 0)} / ${i.dec(e.value)}',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: (dn[e.key] ?? 0) >= e.value ? rc.green : rc.label2)),
+                ),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+              child: Text(
+                  fr
+                      ? "Tes séances du jour comptent pour la porte : seul ce qui manque est ajouté."
+                      : 'Your sessions of the day count toward the door: only what is missing gets added.',
+                  style: TextStyle(fontSize: 13, color: rc.label3)),
+            ),
+          ],
           const SizedBox(height: 16),
-          if (sid != null)
+          if (sid == null && !isTest && full && best != null)
+            XmasButton('🎄 ${fr ? 'Valider avec ma séance du jour' : 'Validate with my session'}', () {
+              adventLink(s, n, best);
+              haptic(context);
+              s.save();
+              setState(() => burst = true);
+              Future.delayed(const Duration(milliseconds: 650), () {
+                if (mounted) Navigator.pop(context);
+              });
+            })
+          else if (sid != null)
             OutlinedButton(
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52), foregroundColor: rc.label),
               onPressed: () {
-                (s.st['sessions'] as List).removeWhere((x) => (x as Map)['id'] == sid);
+                final lk = s.sessions.where((x) => x['id'] == sid && x['adventLink'] == true).firstOrNull;
+                if (lk != null) {
+                  lk.remove('advent');
+                  lk.remove('adventLink');
+                } else {
+                  (s.st['sessions'] as List).removeWhere((x) => (x as Map)['id'] == sid);
+                }
                 done.remove(key);
                 s.save();
                 Navigator.pop(context);
@@ -218,13 +267,16 @@ class _AdventSheetState extends State<_AdventSheet> {
               child: Text(i.t('undoDoor')),
             )
           else
-            XmasButton('🎄 ${i.t('doneDoor')}', () {
-              final v = (r['v'] as Map?) ?? (d.length > 3 ? d[3] as Map : {});
+            XmasButton('🎄 ${partial ? (fr ? 'Compléter la porte' : 'Complete the door') : i.t('doneDoor')}', () {
+              // seulement ce qui manque, les séances du jour comptent déjà
+              final v = isTest ? ((r['v'] as Map?) ?? (d.length > 3 ? d[3] as Map : {})) : left;
+              num g(String k) => (v[k] as num?) ?? 0;
               final ef = <Map<String, dynamic>>[];
-              if (v['km'] != null) ef.add({'t': 'ruck', 'km': v['km'], 'kg': s.advent['kg'] ?? 10});
-              if (v['p'] != null) ef.add({'t': 'pompes', 'reps': v['p']});
-              if (v['t'] != null) ef.add({'t': 'elastique', 'reps': v['t']});
-              if (v['s'] != null) ef.add({'t': 'tractions', 'reps': v['s']});
+              if (g('km') > 0) ef.add({'t': 'ruck', 'km': g('km'), 'kg': s.advent['kg'] ?? 10});
+              if (g('p') > 0) ef.add({'t': 'pompes', 'reps': g('p')});
+              final st0 = g('s'), t0 = math.max(0, g('t') - st0);
+              if (t0 > 0) ef.add({'t': 'elastique', 'reps': t0});
+              if (st0 > 0) ef.add({'t': 'tractions', 'reps': st0});
               final tt = tests[key] as Map?;
               if (isTest && tt != null) {
                 if (tt['pu'] != null) ef.add({'t': 'pompes', 'reps': tt['pu']});

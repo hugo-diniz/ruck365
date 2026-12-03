@@ -38,6 +38,7 @@ void startServices(Store store) {
   Coros.I.store = store;
   Coros.I.onToast = (m) => messengerKey.currentState == null ? null : toastM(messengerKey.currentState!, m);
   Hooks.I.attach(store);
+  Hooks.I.onToast = Coros.I.onToast;
   Coros.I.repair();
   Coros.I.migrate();
   Native.I.events.listen((e) async {
