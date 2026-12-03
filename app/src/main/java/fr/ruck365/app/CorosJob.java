@@ -38,11 +38,15 @@ public class CorosJob extends JobService {
             return;
         }
         for (JobInfo j : js.getAllPendingJobs()) if (j.getId() == JOB_ID) return;
-        js.schedule(new JobInfo.Builder(JOB_ID, new ComponentName(c, CorosJob.class))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+        JobInfo.Builder b = new JobInfo.Builder(JOB_ID, new ComponentName(c, CorosJob.class))
                 .setPeriodic(4 * 60 * 60 * 1000L, 60 * 60 * 1000L)
-                .setPersisted(true)
-                .build());
+                .setPersisted(true);
+        try {
+            js.schedule(b.setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
+        } catch (SecurityException e) {
+            // sans la permission d'état réseau : on planifie sans contrainte, la synchro gère l'absence de réseau
+            js.schedule(b.setRequiredNetworkType(JobInfo.NETWORK_TYPE_NONE).build());
+        }
     }
 
     /** Réponses en attente (tableau JSON de textes), effacées à la lecture. */

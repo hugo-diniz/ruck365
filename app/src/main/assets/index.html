@@ -2007,7 +2007,7 @@ function notifSheet(back){const N=st.notif,R=st.routine,has=!!(A&&A.setNotifs);
 /* =========================================================
    Aide et à propos : les explications détaillées, hors des écrans
    ========================================================= */
-const APPV="2.4.1";let helpSec="";
+const APPV="2.4.2";let helpSec="";
 function openHelp(sec){helpSec=sec||"";if(sheetOpen())closeSheet();go("help")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-help]");if(b){e.preventDefault();openHelp(b.dataset.help)}});
 function helpSections(){const fr=L==="fr",P=(a,b)=>`<p>${esc(fr?a:b)}</p>`,U=(arr)=>`<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
