@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/offline.dart';
+import 'hike_map.dart' show clearTileCache;
 import 'package:flutter/services.dart';
 
 import '../core/catalog.dart';
@@ -11,7 +13,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.4.0';
+const appVersion = '3.5.0';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -232,6 +234,8 @@ class _SettingsState extends State<_Settings> {
           ]),
           Header(i.t('nTitle')),
           Group([Cell(title: i.t('nTitle'), sub: Native.I.available ? i.t('nSub') : i.t('nApp'), chevron: true, onTap: () => notifSheet(context))]),
+          Header(i.fe('Cartes hors ligne', 'Offline maps')),
+          const _MapsCell(),
           Header(i.t('backup')),
           Group([
             if (Native.I.available) ...[
@@ -318,6 +322,72 @@ class _SettingsState extends State<_Settings> {
           ),
         ]),
       ),
+    );
+  }
+}
+
+
+/// Place prise par les cartes (hors ligne + cache réseau) et bouton pour la libérer.
+class _MapsCell extends StatefulWidget {
+  const _MapsCell();
+  @override
+  State<_MapsCell> createState() => _MapsCellState();
+}
+
+class _MapsCellState extends State<_MapsCell> {
+  Future<int>? sz;
+
+  @override
+  void initState() {
+    super.initState();
+    sz = Offline.I.size();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = context.i;
+    final rc = context.rc;
+    final fr = i.lang == 'fr';
+    return FutureBuilder<int>(
+      future: sz,
+      builder: (c, snap) {
+        final n = snap.data;
+        final nt = ((context.store.st['tracks'] as List?) ?? const []).where((t) => (t as Map)['offline'] != null).length;
+        return Group([
+          Cell(
+            title: fr ? 'Place utilisée' : 'Space used',
+            sub: fr
+                ? 'Cartes téléchargées pour $nt trace${nt > 1 ? 's' : ''}. Elles se téléchargent seules quand tu importes une trace en France ou lances la navigation.'
+                : 'Maps downloaded for $nt track${nt > 1 ? 's' : ''}. They download by themselves when you import a track in France or start navigation.',
+            trail: Text(n == null ? '…' : fmtMo(n), style: TextStyle(fontWeight: FontWeight.w700, color: rc.label)),
+          ),
+          Cell(
+            title: fr ? 'Vider le cache des cartes' : 'Clear map cache',
+            titleColor: const Color(0xFFFF3B30),
+            onTap: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (d) => AlertDialog(
+                  title: Text(fr ? 'Vider le cache des cartes ?' : 'Clear map cache?'),
+                  content: Text(fr
+                      ? 'Les cartes hors ligne et les cartes déjà vues sont supprimées. Tes traces restent ; il faudra du réseau pour revoir la carte ou la retélécharger.'
+                      : 'Offline maps and cached maps are deleted. Your tracks stay; you will need a network to see or re-download the map.'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(d, false), child: Text(i.t('cancel'))),
+                    TextButton(onPressed: () => Navigator.pop(d, true), child: Text(fr ? 'Vider' : 'Clear', style: const TextStyle(color: Color(0xFFFF3B30)))),
+                  ],
+                ),
+              );
+              if (ok != true) return;
+              await Offline.I.clear();
+              await clearTileCache();
+              if (!mounted) return;
+              setState(() => sz = Offline.I.size());
+              toast(context, fr ? 'Cache des cartes vidé' : 'Map cache cleared');
+            },
+          ),
+        ]);
+      },
     );
   }
 }

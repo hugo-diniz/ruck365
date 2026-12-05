@@ -15,11 +15,19 @@ import '../core/fmt.dart';
 import '../core/hike.dart';
 import '../core/i18n.dart';
 import '../core/native.dart';
+import '../core/offline.dart';
 import '../core/store.dart';
 import 'art.dart';
 import 'hike_map.dart';
 import 'kit.dart';
 import 'sheets.dart';
+
+/// Télécharge la carte hors ligne d'une trace en France (Plan IGN), en arrière-plan.
+void autoOffline(J tr) {
+  final p = trackPts(tr);
+  if (p.isEmpty || tr['offline'] != null || !inFrance(LatLng(p.first.lat, p.first.lon))) return;
+  unawaited(Offline.I.download(tr));
+}
 
 /// Bascule vers un onglet (fourni par l'écran principal).
 void Function(String)? shellGo;
@@ -39,6 +47,7 @@ Future<J?> addGpx(Store s, String xml, I18n i, {void Function(String)? onMsg}) a
   (s.st['tracks'] as List).add(tr);
   s.save();
   onMsg?.call(i.fe('Trace ajoutée : ${tr['name']}', 'Track added: ${tr['name']}'));
+  autoOffline(tr);
   if (tr['ele'] == null) {
     try {
       if (await fillElevation(tr)) s.save();
@@ -67,6 +76,7 @@ Future<J?> coursesTrack(Store s, J sess, I18n i, {void Function(String)? onMsg})
   final tr = makeTrack('$nm · ${i.dShort(sess['date'] as String)}', p, src: 'coros', date: sess['date'] as String?, sid: sess['id'] as String?);
   (s.st['tracks'] as List).add(tr);
   s.save();
+  autoOffline(tr);
   return tr;
 }
 
@@ -567,6 +577,7 @@ class _TrackPageState extends State<TrackPage> {
                     toast(context, i.t('cxAppOnly'));
                     return;
                   }
+                  autoOffline(t);
                   openNav(context, t['id'] as String);
                 },
                 icon: const Icon(Icons.navigation_rounded),
@@ -592,6 +603,8 @@ class _TrackPageState extends State<TrackPage> {
                   ),
                 ),
               ]),
+              Header(fr ? 'Carte hors ligne' : 'Offline map'),
+              OfflineCard(t),
               Header(fr ? "Météo si tu pars maintenant" : 'Weather if you leave now'),
               CardBox(
                 child: wx == null
@@ -731,6 +744,77 @@ void asSessionPick(BuildContext context, J t, double km, int min) {
       );
     });
   }
+
+class OfflineCard extends StatelessWidget {
+  final J t;
+  const OfflineCard(this.t, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final i = context.i;
+    final rc = context.rc;
+    final fr = i.lang == 'fr';
+    final p = trackPts(t);
+    final fr0 = p.isNotEmpty && inFrance(LatLng(p.first.lat, p.first.lon));
+    return ValueListenableBuilder<Map<String, DlState>>(
+      valueListenable: Offline.I.progress,
+      builder: (c, m, _) {
+        final d = m[t['id']];
+        final off = t['offline'] as Map?;
+        Widget line(IconData ic, Color col, String a, String b) => Row(children: [
+              Icon(ic, color: col),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(a, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: rc.label)),
+                  Text(b, style: TextStyle(fontSize: 13, color: rc.label2)),
+                ]),
+              ),
+            ]);
+        List<Widget> body;
+        if (!Offline.I.usable) {
+          body = [line(Icons.cloud_off_rounded, rc.label3, fr ? "Dans l'app Android" : 'In the Android app', fr ? 'La carte se télécharge pour le hors-ligne.' : 'The map downloads for offline use.')];
+        } else if (!fr0) {
+          body = [
+            line(Icons.cloud_off_rounded, rc.label3, fr ? 'Hors de France' : 'Outside France',
+                fr ? "Seule la carte IGN (France) peut être téléchargée d'avance ; ailleurs, la carte vient du réseau." : 'Only the IGN map (France) can be downloaded ahead; elsewhere the map needs a network.')
+          ];
+        } else if (d != null && d.running) {
+          body = [
+            line(Icons.downloading_rounded, rc.accent, fr ? 'Téléchargement de la carte…' : 'Downloading the map…', '${d.done} / ${d.total}'),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(value: d.total == 0 ? null : d.done / d.total, minHeight: 6, color: rc.accent, backgroundColor: rc.fill),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(onPressed: () => Offline.I.cancel(t['id'] as String), child: Text(i.t('cancel'))),
+            ),
+          ];
+        } else if (off != null) {
+          body = [
+            line(Icons.offline_pin_rounded, const Color(0xFF34C759), fr ? 'Disponible hors ligne' : 'Available offline',
+                '${fr ? 'Plan IGN' : 'IGN map'} · ${fmtMo(numOf(off['bytes']).toInt())}${d?.err != null ? (fr ? ' · incomplète (réseau)' : ' · incomplete (network)') : ''}'),
+            if (d?.err != null || numOf(off['n']) < numOf(off['of']) * .95)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(onPressed: () => Offline.I.download(t), child: Text(fr ? 'Compléter' : 'Complete')),
+              ),
+          ];
+        } else {
+          final n = tilesFor(p).length;
+          body = [
+            line(Icons.cloud_download_outlined, rc.accent, fr ? 'Pas encore téléchargée' : 'Not downloaded yet',
+                fr ? 'Plan IGN autour de la trace, environ ${fmtMo(n * 22000)}' : 'IGN map around the track, about ${fmtMo(n * 22000)}'),
+            const SizedBox(height: 10),
+            Btn(fr ? 'Télécharger pour le hors-ligne' : 'Download for offline', () => Offline.I.download(t), small: true),
+          ];
+        }
+        return CardBox(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body));
+      },
+    );
+  }
+}
 
 Widget _dot(Color c) => Container(
       decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),

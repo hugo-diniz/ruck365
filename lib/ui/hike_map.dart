@@ -13,6 +13,8 @@ import '../core/features.dart' show J;
 import '../core/fmt.dart';
 import '../core/hike.dart';
 import '../core/native.dart';
+import '../core/offline.dart';
+import 'dart:io' show File;
 import '../core/store.dart';
 import 'hike.dart';
 import 'kit.dart';
@@ -52,12 +54,56 @@ MapStyle mapStyleOf(Store s, LatLng? at) {
 Widget baseTiles(MapStyle m) => TileLayer(
       key: ValueKey(m.id),
       urlTemplate: m.url,
+      tileProvider: OfflineFirst(m.id),
       userAgentPackageName: 'fr.ruck365.app',
       maxNativeZoom: m.native,
       maxZoom: 19,
       panBuffer: 1,
       keepBuffer: 4,
     );
+
+/// Tuile téléchargée pour le hors-ligne si elle existe, sinon réseau (avec le cache de flutter_map,
+/// limité à 300 Mo).
+class OfflineFirst extends TileProvider {
+  final String style;
+  final NetworkTileProvider net;
+  OfflineFirst(this.style)
+      : net = NetworkTileProvider(cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(maxCacheSize: 300000000));
+
+  File? _local(TileCoordinates c) {
+    if (!Offline.I.usable || !offlineStyles.containsKey(style)) return null;
+    final f = File(tilePath(style, c.z, c.x, c.y));
+    return f.existsSync() ? f : null;
+  }
+
+  @override
+  bool get supportsCancelLoading => true;
+
+  @override
+  ImageProvider getImageWithCancelLoadingSupport(TileCoordinates c, TileLayer o, Future<void> cancel) {
+    final f = _local(c);
+    return f != null ? FileImage(f) : net.getImageWithCancelLoadingSupport(c, o, cancel);
+  }
+
+  @override
+  ImageProvider getImage(TileCoordinates c, TileLayer o) {
+    final f = _local(c);
+    return f != null ? FileImage(f) : net.getImage(c, o);
+  }
+
+  @override
+  Future<void> dispose() async {
+    await net.dispose();
+    await super.dispose();
+  }
+}
+
+/// Vide le cache réseau des tuiles (en plus des cartes hors ligne).
+Future<void> clearTileCache() async {
+  try {
+    await BuiltInMapCachingProvider.getOrCreateInstance().destroy(deleteCache: true);
+  } catch (_) {}
+}
 
 Widget mapCredit(MapStyle m, {double bottom = 4}) => Positioned(
       right: 6,
@@ -166,6 +212,7 @@ class _NavPageState extends State<NavPage> {
   late List<double> dist, upAfter, downAfter;
   late bool loop;
 
+  String? styleId;
   LatLng? pos;
   double acc = 0, heading = double.nan;
   bool follow = true, denied = false, gpsOff = false, mapReady = false;
@@ -330,7 +377,12 @@ class _NavPageState extends State<NavPage> {
     final i = context.i;
     final rc = context.rc;
     final fr = i.lang == 'fr';
-    final style = mapStyleOf(s, ll.isEmpty ? null : ll.first);
+    final off0 = tr['offline'] is Map ? '${(tr['offline'] as Map)['style']}' : null;
+    final style = styleId != null
+        ? mapStyles.firstWhere((m) => m.id == styleId)
+        : off0 != null && hikeCfg(s)['map'] == null
+            ? mapStyles.firstWhere((m) => m.id == off0, orElse: () => mapStyleOf(s, ll.isEmpty ? null : ll.first))
+            : mapStyleOf(s, ll.isEmpty ? null : ll.first);
     final top = MediaQuery.of(context).padding.top;
     final total = dist.isEmpty ? 0.0 : dist.last;
     final rem = math.max(0.0, total - along);
@@ -412,7 +464,7 @@ class _NavPageState extends State<NavPage> {
           top: top + 8,
           right: 12,
           child: Column(children: [
-            roundBtn(context, Icons.layers_outlined, () => pickMapStyle(context, () => setState(() {})), tip: fr ? 'Fond de carte' : 'Map style'),
+            roundBtn(context, Icons.layers_outlined, () => pickMapStyle(context, () => setState(() => styleId = null)), tip: fr ? 'Fond de carte' : 'Map style'),
             const SizedBox(height: 10),
             roundBtn(context, follow ? Icons.my_location_rounded : Icons.location_searching_rounded, () {
               setState(() => follow = true);

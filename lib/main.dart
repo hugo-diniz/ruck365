@@ -10,6 +10,7 @@ import 'core/hooks.dart';
 import 'core/i18n.dart';
 import 'core/native.dart';
 import 'core/store.dart';
+import 'core/offline.dart';
 import 'ui/hike.dart';
 import 'ui/journal.dart';
 import 'ui/kit.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
 /// Démarrage commun (app Android et aperçu web).
 void startServices(Store store) {
   Coros.I.store = store;
+  Offline.I.store = store;
   Coros.I.onToast = (m) => messengerKey.currentState == null ? null : toastM(messengerKey.currentState!, m);
   Hooks.I.attach(store);
   Hooks.I.onToast = Coros.I.onToast;

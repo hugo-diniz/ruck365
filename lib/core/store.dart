@@ -3,6 +3,7 @@
 /// garde les champs qu'elle n'utilise pas encore (COROS, Ruck Me, programme…).
 library;
 
+import 'offline.dart' show tilesRoot;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -107,6 +108,7 @@ class Store extends ChangeNotifier {
       final dir = await native.invokeMethod<String>('filesDir');
       if (dir != null) {
         _file = File('$dir/state.json');
+        tilesRoot = dir;
         if (await _file!.exists()) {
           fresh = false;
           final raw = await _file!.readAsString();
