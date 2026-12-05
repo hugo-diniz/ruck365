@@ -165,7 +165,7 @@ class ShellState extends State<Shell> {
   static ShellState? of(BuildContext c) => c.findAncestorStateOfType<ShellState>();
 
   /// Le classement (peu utilisé, désactivé par défaut) vit dans Progrès ; la Rando a son onglet.
-  List<String> tabs(Store s) => const ['home', 'log', 'hike', 'progress', 'ready'];
+  List<String> tabs(Store s) => ['home', 'log', 'hike', 'progress', if (s.mil) 'ready'];
 
   /// Compatibilité : index d'onglet de la v3.0 (0 accueil, 1 journal, 2 progrès, 3 prêt).
   void go(int i) => goName(const ['home', 'log', 'progress', 'ready'][i]);

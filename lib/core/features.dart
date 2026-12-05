@@ -183,7 +183,7 @@ class Prog {
   Prog(this.s);
 
   J? get p => s.prog;
-  bool get on => p?['on'] == true;
+  bool get on => s.mil && p?['on'] == true;
   int get level => p?['level'] == 2 ? 2 : 1;
   List<dynamic> get weeks => level == 2 ? Content.I.prog2 : Content.I.prog1;
   String get sex => s.me['sex'] == 'F' ? 'F' : 'H';

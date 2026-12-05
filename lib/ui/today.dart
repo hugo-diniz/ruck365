@@ -225,8 +225,8 @@ class TodayView extends StatelessWidget {
             ]),
           ),
         ],
-        Header('${i.t('goal')} · ${i.tr(p.name)}'),
-        Group([
+        if (s.mil) Header('${i.t('goal')} · ${i.tr(p.name)}'),
+        if (s.mil) Group([
           Cell(
             lead: Text('${r.pc}%',
                 style: TextStyle(

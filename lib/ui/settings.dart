@@ -11,7 +11,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.3.0';
+const appVersion = '3.4.0';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -72,6 +72,21 @@ class _SettingsState extends State<_Settings> {
         maxChildSize: .97,
         builder: (c, sc) => ListView(controller: sc, padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
           SheetBar(i.t('settings'), right: i.t('done'), onRight: () => Navigator.pop(context)),
+          Header(i.fe("Version de l'app", 'App mode')),
+          Seg<String>([('mil', i.fe('🎖 Militaire', '🎖 Military')), ('civ', i.fe('🥾 Civil', '🥾 Civilian'))], s.mil ? 'mil' : 'civ', (v) {
+            s.st['mode'] = v;
+            s.save();
+          }),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+                s.mil
+                    ? i.fe("Barèmes des tests d'entrée (Terre, Marine, Air), onglet Prêt ?, programme 12 semaines et rapport PDF.",
+                        'Entry-test standards (Army, Navy, Air Force), Ready? tab, 12-week program and PDF report.')
+                    : i.fe('Entraînement, rando, ruck et routine, sans la préparation aux sélections militaires. Tes données restent si tu changes.',
+                        'Training, hiking, rucking and routine, without military selection prep. Your data stays if you switch.'),
+                style: TextStyle(fontSize: 13, color: rc.label2)),
+          ),
           Header(i.t('profile')),
           Group([
             InCell(

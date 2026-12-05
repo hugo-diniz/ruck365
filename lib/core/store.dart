@@ -84,6 +84,10 @@ class Store extends ChangeNotifier {
   List<Map<String, dynamic>> get sessions => [for (final s in st['sessions'] as List) (s as Map).cast<String, dynamic>()];
   List<Map<String, dynamic>> get tests => [for (final s in st['tests'] as List) (s as Map).cast<String, dynamic>()];
   Map<String, dynamic> get feat => st['feat'] as Map<String, dynamic>;
+
+  /// Version militaire (barèmes des sélections, onglet Prêt ?, programme 12 semaines) ou civile.
+  /// Les comptes d'avant ce choix restent en militaire.
+  bool get mil => st['mode'] != 'civ';
   Map<String, dynamic> m(String k) => (st[k] ??= <String, dynamic>{}) as Map<String, dynamic>;
   Map<String, dynamic> get coros => m('coros');
   Map<String, dynamic> get routine => m('routine');

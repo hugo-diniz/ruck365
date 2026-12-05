@@ -607,13 +607,18 @@ class _OnboardingState extends State<_Onboarding> {
   bool prog = true;
 
   bool get cx => Coros.I.has;
-  int get steps => cx ? 5 : 4;
-  int get tuto => cx ? 3 : 2;
+  List<String> get flow {
+    final s = App.read(context);
+    return ['mode', 'me', if (s.mil) 'goal', if (cx) 'coros', 'tuto', 'notif'];
+  }
+
+  int get steps => flow.length;
+  String get cur => flow[step.clamp(0, flow.length - 1)];
 
   @override
   void initState() {
     super.initState();
-    step = widget.only ? tuto : 0;
+    step = widget.only ? flow.indexOf('tuto') : 0;
     prog = App.read(context).prog?['on'] != false;
   }
 
@@ -640,10 +645,57 @@ class _OnboardingState extends State<_Onboarding> {
     final fr = i.lang == 'fr';
     var next = fr ? 'Continuer' : 'Continue';
     List<Widget> body;
-    if (step == 0) {
+    Widget modeCard(String id, String emoji, String t, String sub) {
+      final on = (s.mil ? 'mil' : 'civ') == id;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Material(
+          color: on ? rc.accent.withValues(alpha: .12) : rc.card,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18), side: BorderSide(color: on ? rc.accent : Colors.transparent, width: 2)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              s.st['mode'] = id;
+              s.save();
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                Text(emoji, style: const TextStyle(fontSize: 34)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: rc.label)),
+                    const SizedBox(height: 3),
+                    Text(sub, style: TextStyle(fontSize: 14, color: rc.label2)),
+                  ]),
+                ),
+                Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, color: on ? rc.accent : rc.label3),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (cur == 'mode') {
       body = [
         EmptyIl('walker', fr ? 'Bienvenue dans Ruck 365' : 'Welcome to Ruck 365',
-            fr ? 'Chaque séance compte : score, Ruck Me, classement entre potes et préparation aux sélections.' : "Every session counts: score, Ruck Me, friends' ranking and selection prep."),
+            fr ? 'Quelle version de l\'app veux-tu ? Tu pourras changer à tout moment dans Réglages.' : 'Which version of the app do you want? You can switch anytime in Settings.'),
+        modeCard('mil', '🎖', fr ? 'Militaire' : 'Military',
+            fr
+                ? "Tu vises une sélection ou tu es déjà engagé : barèmes des tests d'entrée Terre, Marine, Air, onglet Prêt ?, programme 12 semaines, rapport PDF."
+                : 'You aim for a selection or already serve: Army, Navy and Air Force entry-test standards, Ready? tab, 12-week program, PDF report.'),
+        modeCard('civ', '🥾', fr ? 'Civil' : 'Civilian',
+            fr
+                ? 'Pour le sport, la rando et le ruck : séances, score, routine, traces et navigation, sans la partie militaire.'
+                : 'For fitness, hiking and rucking: sessions, score, routine, tracks and navigation, without the military part.'),
+      ];
+    } else if (cur == 'me') {
+      body = [
+        EmptyIl('walker', fr ? 'Ton profil' : 'Your profile',
+            fr ? 'Il sert à calculer ton score et tes niveaux.' : 'Used to compute your score and levels.'),
         Group([
           InCell(i.t('nickname'), Field(name, hint: '—', maxLength: 24)),
           Padding(
@@ -662,7 +714,7 @@ class _OnboardingState extends State<_Onboarding> {
           InCell(i.t('weight'), Field(bw, kb: TextInputType.number)),
         ]),
       ];
-    } else if (step == 1) {
+    } else if (cur == 'goal') {
       body = [
         EmptyIl('shield', fr ? 'Ton objectif' : 'Your goal',
             fr ? "L'onglet Prêt ? compare tes tests aux barèmes de cette sélection." : "The Ready? tab compares your tests with this selection's standards."),
@@ -679,7 +731,7 @@ class _OnboardingState extends State<_Onboarding> {
         const SizedBox(height: 10),
         Group([SwCell(fr ? 'Suivre le programme 12 semaines' : 'Follow the 12-week program', prog, (v) => setState(() => prog = v))]),
       ];
-    } else if (step == 2 && cx) {
+    } else if (cur == 'coros') {
       final on = s.coros['on'] == true;
       next = fr ? (on ? 'Continuer' : 'Plus tard') : (on ? 'Continue' : 'Later');
       body = [
@@ -692,12 +744,13 @@ class _OnboardingState extends State<_Onboarding> {
               }),
         Padding(padding: const EdgeInsets.all(8), child: Text(i.t('cxPrivacy'), style: TextStyle(fontSize: 13, color: rc.label3))),
       ];
-    } else if (step == tuto) {
+    } else if (cur == 'tuto') {
       final it = [
         ('+', fr ? 'Ajouter une séance (ou laisse ta COROS le faire)' : 'Log a session (or let your COROS do it)'),
         ('⏱', fr ? 'Minuteur : intervalles, gainage, bande Luc Léger' : 'Timer: intervals, planks, beep test'),
         ('✓', fr ? "Routine pompes : matin et soir, sur l'accueil" : 'Push-up routine: morning and evening, on Today'),
-        ('🛡', fr ? 'Prêt ? : tes barèmes, le programme 12 semaines, le rapport PDF' : 'Ready?: your standards, the 12-week program, the PDF report'),
+        if (s.mil) ('🛡', fr ? 'Prêt ? : tes barèmes, le programme 12 semaines, le rapport PDF' : 'Ready?: your standards, the 12-week program, the PDF report'),
+        ('🥾', fr ? 'Rando : tes traces GPX ou COROS, carte, météo et navigation GPS' : 'Hiking: GPX or COROS tracks, map, weather and GPS navigation'),
         (r'$', fr ? 'Ruck Me : tes points en dollars fictifs, défis de la semaine' : 'Ruck Me: your points as fake dollars, weekly challenges'),
         ('⚙', fr ? 'Réglages : COROS, notifications, sauvegarde' : 'Settings: COROS, notifications, backup'),
       ];
@@ -742,13 +795,13 @@ class _OnboardingState extends State<_Onboarding> {
           ...body,
           const SizedBox(height: 18),
           Btn(next, () {
-            if (step == 0) {
+            if (cur == 'me') {
               s.me['name'] = name.text.trim();
               s.me['age'] = (int.tryParse(age.text) ?? 25).clamp(16, 60);
               s.me['bw'] = (int.tryParse(bw.text) ?? 75).clamp(35, 160);
               s.save();
             }
-            if (step == 1) {
+            if (cur == 'goal') {
               final pg = Prog(s);
               if (prog && !pg.on) pg.start(1);
               if (!prog && s.prog != null) {
