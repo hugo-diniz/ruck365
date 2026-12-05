@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -49,7 +50,8 @@ List<(int, int, int)> tilesFor(List<Pt> p) {
   }
   for (var z = offlineMinZ; z <= offlineMaxZ; z++) {
     if (z <= 13) {
-      final (x0, y0) = tileOf(b, c, z), (x1, y1) = tileOf(a, d, z);
+      final (x0, y0) = tileOf(b, c, z);
+      final (x1, y1) = tileOf(a, d, z);
       for (var x = x0 - 1; x <= x1 + 1; x++) {
         for (var y = y0 - 1; y <= y1 + 1; y++) {
           out.add((z, x, y));

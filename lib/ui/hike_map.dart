@@ -92,9 +92,9 @@ class OfflineFirst extends TileProvider {
   }
 
   @override
-  Future<void> dispose() async {
-    await net.dispose();
-    await super.dispose();
+  void dispose() {
+    net.dispose();
+    super.dispose();
   }
 }
 
