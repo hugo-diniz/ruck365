@@ -14,7 +14,6 @@ import '../core/fmt.dart';
 import '../core/gps.dart';
 import '../core/hike.dart';
 import '../core/native.dart';
-import '../core/store.dart';
 import 'hike.dart';
 import 'hike_map.dart';
 import 'kit.dart';

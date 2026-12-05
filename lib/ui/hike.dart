@@ -12,7 +12,6 @@ import '../core/catalog.dart';
 import '../core/coros.dart';
 import '../core/features.dart' show J;
 import '../core/fmt.dart';
-import '../core/gps.dart';
 import '../core/hike.dart';
 import '../core/i18n.dart';
 import '../core/native.dart';
