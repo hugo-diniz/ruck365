@@ -10,6 +10,7 @@ import 'catalog.dart';
 import 'content.dart';
 import 'features.dart';
 import 'fmt.dart';
+import 'hike.dart';
 import 'i18n.dart';
 import 'native.dart';
 import 'store.dart';
@@ -344,6 +345,8 @@ class Coros {
     final date = dateOf(o);
     if (date.isEmpty) return null;
     var (k, nm) = kind(o);
+    final cv = key(o, _r(r'sport_?type|sport_?code')).map((x) => o[x]).firstWhere((v) => RegExp(r'^\d+$').hasMatch('$v'), orElse: () => null);
+    final code = int.tryParse('${cv ?? ''}') ?? int.tryParse(RegExp(r'\((\d+)\)').firstMatch(nm)?.group(1) ?? '') ?? 0;
     final mapped = map?[nm];
     if (mapped is String && Catalog.I.fx.containsKey(mapped)) k = mapped;
     final km = jsRound(kmOf(o) * 100) / 100;
@@ -376,6 +379,7 @@ class Coros {
       'rpe': null,
       'notes': '',
       'ext': ext,
+      if (code > 0) 'cxSport': code,
     };
   }
 
@@ -458,6 +462,60 @@ class Coros {
     }
     s.save();
     if (c['on'] == true) await sync();
+  }
+
+  List<String>? _trackTools;
+
+  /// Trace GPS d'une activité importée (si le serveur COROS la fournit).
+  Future<List<Pt>> trackOf(Map<String, dynamic> sess) async {
+    final id = '${sess['ext'] ?? ''}'.replaceFirst('coros:', '');
+    if (id.isEmpty) return [];
+    if (_trackTools == null) {
+      try {
+        final tl = await call('tools/list');
+        _trackTools = [
+          for (final t in (tl is Map ? tl['tools'] as List? : null) ?? [])
+            if (RegExp(r'track|gps|route|gpx|trajectory|point', caseSensitive: false).hasMatch('${(t as Map)['name']}')) '${t['name']}'
+        ];
+      } catch (_) {
+        _trackTools = [];
+      }
+    }
+    final title = '${sess['title'] ?? ''}';
+    final guess = <int>{
+      if (sess['cxSport'] is num) (sess['cxSport'] as num).toInt(),
+      if (RegExp(r'\((\d+)\)').hasMatch(title)) int.parse(RegExp(r'\((\d+)\)').firstMatch(title)!.group(1)!),
+      ...switch (((sess['efforts'] as List).firstOrNull as Map?)?['t']) {
+        'rando' => [104, 105],
+        'marche' => [900],
+        'course' => [100],
+        'trail' => [102],
+        'velo' => [200],
+        _ => [104, 900, 100],
+      },
+    };
+    final rawL = <String>[];
+    for (final tool in [..._trackTools!, 'getActivityDetail']) {
+      for (final sp in guess) {
+        try {
+          final r = data(await call(tool, {'labelId': id, 'sportType': sp}));
+          final txt = r is String ? r : jsonEncode(r);
+          rawL.add('$tool/$sp: ${txt.length > 600 ? txt.substring(0, 600) : txt}');
+          final p = findTrack(r);
+          if (p.length >= 10) {
+            raw = rawL.join('\n');
+            return p;
+          }
+        } on CxError catch (e) {
+          if (e.auth) rethrow;
+          rawL.add('$tool/$sp: ${e.msg}');
+        } catch (e) {
+          rawL.add('$tool/$sp: $e');
+        }
+      }
+    }
+    raw = rawL.join('\n');
+    return [];
   }
 
   int migrate() {

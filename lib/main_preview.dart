@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 
 import 'core/catalog.dart';
 import 'core/content.dart';
+import 'dart:math' as math;
+
 import 'core/fmt.dart';
+import 'core/hike.dart';
 import 'core/store.dart';
 import 'main.dart';
 import 'ui/kit.dart';
@@ -49,8 +52,20 @@ Map<String, dynamic> demoState() {
     'advent': {'done': {'${now.year}-1': 'x', '${now.year}-2': 'y'}, 'kg': 10},
     'prog': {'on': true, 'start': d(20), 'run': 1, 'level': 1, 'track': 'inf'},
     'onboarded': true,
+    'tracks': [demoTrack()],
     'notifAsked': true,
   });
+}
+
+/// Boucle de démonstration (~12 km, 600 m de dénivelé) autour de Saint-Antonin-Noble-Val.
+Map<String, dynamic> demoTrack() {
+  final p = <Pt>[];
+  for (var k = 0; k <= 400; k++) {
+    final a = k / 400 * 2 * math.pi;
+    final r = .018 + .004 * math.sin(3 * a);
+    p.add(Pt(44.15 + r * math.sin(a), 1.75 + r * 1.4 * math.cos(a), 160 + 250 * math.pow(math.sin(a / 2), 2) + 40 * math.sin(5 * a)));
+  }
+  return makeTrack('Boucle du Roc Deymié', p, date: isoDate(DateTime.now()));
 }
 
 Future<void> main() async {

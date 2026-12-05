@@ -986,7 +986,8 @@ class HelpView extends StatelessWidget {
    ========================================================= */
 
 class RankView extends StatefulWidget {
-  const RankView({super.key});
+  final bool embedded;
+  const RankView({super.key, this.embedded = false});
   @override
   State<RankView> createState() => _RankViewState();
 }
@@ -1013,9 +1014,8 @@ class _RankViewState extends State<RankView> {
     final rows = [
       for (final o in [me, ...friends]) (o, '${o[key.$2]}' == key.$3 ? numOf(o[key.$1]) : null)
     ]..sort((a, b) => (b.$2 ?? -1).compareTo(a.$2 ?? -1));
-    return RPage(
-      title: i.t('ranking'),
-      children: [
+    final content = <Widget>[
+        if (widget.embedded) const SizedBox(height: 14),
         Seg<String>([('week', i.t('week')), ('month', i.t('month')), ('year', i.t('yearL'))], per, (v) => setState(() => per = v)),
         const SizedBox(height: 12),
         Group([
@@ -1105,8 +1105,9 @@ class _RankViewState extends State<RankView> {
           child: Text(i.t('addRank')),
         ),
         Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 0), child: Text(i.t('honor'), style: TextStyle(fontSize: 13, color: rc.label3))),
-      ],
-    );
+      ];
+    if (widget.embedded) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: content);
+    return RPage(title: i.t('ranking'), children: content);
   }
 }
 

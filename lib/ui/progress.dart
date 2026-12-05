@@ -29,7 +29,10 @@ class _ProgressViewState extends State<ProgressView> {
     final sex = s.me['sex'] as String? ?? 'H';
 
     List<Widget> body;
-    if (sub == 'body') {
+    if (sub == 'rank' && s.feat['rank'] == false) sub = 'body';
+    if (sub == 'rank') {
+      body = [const RankView(embedded: true)];
+    } else if (sub == 'body') {
       body = [const BodyView()];
     } else if (sub == 'records') {
       body = [
@@ -118,7 +121,12 @@ class _ProgressViewState extends State<ProgressView> {
       title: i.t('progress'),
       actions: [IconBtn(Icons.add_rounded, i.t('addTest'), () => testSheet(context, null))],
       children: [
-        Seg<String>([('body', i.t('body')), ('records', i.t('records2')), ('badges', i.t('badgesT'))], sub, (v) => setState(() => sub = v)),
+        Seg<String>([
+          ('body', i.t('body')),
+          ('records', i.t('records2')),
+          ('badges', i.t('badgesT')),
+          if (s.feat['rank'] != false) ('rank', i.t('ranking')),
+        ], sub, (v) => setState(() => sub = v)),
         ...body,
       ],
     );

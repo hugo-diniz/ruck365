@@ -10,6 +10,7 @@ import 'core/hooks.dart';
 import 'core/i18n.dart';
 import 'core/native.dart';
 import 'core/store.dart';
+import 'ui/hike.dart';
 import 'ui/journal.dart';
 import 'ui/kit.dart';
 import 'ui/more_sheets.dart';
@@ -64,7 +65,9 @@ void goView(String v) {
     case 'progress':
       sh.goName('progress');
     case 'rank':
-      sh.goName('rank');
+      sh.goName('progress');
+    case 'hike':
+      sh.goName('hike');
     case 'ready':
       sh.goName('ready');
     case 'advent':
@@ -161,11 +164,18 @@ class ShellState extends State<Shell> {
 
   static ShellState? of(BuildContext c) => c.findAncestorStateOfType<ShellState>();
 
-  List<String> tabs(Store s) => ['home', 'log', 'progress', if (s.feat['rank'] != false) 'rank', 'ready'];
+  /// Le classement (peu utilisé, désactivé par défaut) vit dans Progrès ; la Rando a son onglet.
+  List<String> tabs(Store s) => const ['home', 'log', 'hike', 'progress', 'ready'];
 
   /// Compatibilité : index d'onglet de la v3.0 (0 accueil, 1 journal, 2 progrès, 3 prêt).
   void go(int i) => goName(const ['home', 'log', 'progress', 'ready'][i]);
   void goName(String v) => setState(() => view = v);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    shellGo = goName;
+  }
 
   @override
   void initState() {
@@ -220,15 +230,15 @@ class ShellState extends State<Shell> {
       'home': Icons.schedule_rounded,
       'log': Icons.format_list_bulleted_rounded,
       'progress': Icons.trending_up_rounded,
-      'rank': Icons.leaderboard_outlined,
+      'hike': Icons.hiking_rounded,
       'ready': Icons.verified_user_outlined,
     };
-    final labels = {'home': i.t('today'), 'log': i.t('journal'), 'progress': i.t('progress'), 'rank': i.t('ranking'), 'ready': i.t('ready')};
+    final labels = {'home': i.t('today'), 'log': i.t('journal'), 'progress': i.t('progress'), 'hike': i.fe('Rando', 'Hiking'), 'ready': i.t('ready')};
     Widget page(String v) => switch (v) {
           'home' => const TodayView(),
           'log' => const JournalView(),
           'progress' => const ProgressView(),
-          'rank' => const RankView(),
+          'hike' => const HikeView(),
           _ => const ReadyView(),
         };
     return AnnotatedRegion<SystemUiOverlayStyle>(

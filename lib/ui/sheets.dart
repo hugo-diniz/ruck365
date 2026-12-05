@@ -4,6 +4,7 @@ import '../core/catalog.dart';
 import '../core/fmt.dart';
 import '../core/i18n.dart';
 import 'kit.dart';
+import 'hike.dart';
 
 num _clean(double v) => v == v.roundToDouble() ? v.toInt() : v;
 
@@ -239,6 +240,30 @@ class _SessionSheetState extends State<_SessionSheet> {
               TextSpan(text: ' ${i.t('pts')}'),
             ])),
           ),
+          if (!isNew &&
+              '${d['ext'] ?? ''}'.startsWith('coros:') &&
+              eff.isNotEmpty &&
+              const ['rando', 'marche', 'ruck', 'trail', 'course', 'velo'].contains(eff.first['t'])) ...[
+            const SizedBox(height: 16),
+            Group([
+              Cell(
+                lead: Icon(Icons.map_outlined, color: rc.accent),
+                title: i.fe('Voir la trace GPS', 'See the GPS track'),
+                titleColor: rc.accent,
+                chevron: true,
+                onTap: () async {
+                  final m = ScaffoldMessenger.of(context);
+                  final nav = Navigator.of(context);
+                  final outer = nav.context;
+                  final tr = await coursesTrack(App.read(context), d, i, onMsg: (t) => toastM(m, t));
+                  if (tr != null) {
+                    nav.pop();
+                    if (outer.mounted) openTrack(outer, tr['id'] as String);
+                  }
+                },
+              ),
+            ]),
+          ],
           if (!isNew) ...[
             const SizedBox(height: 16),
             Group([

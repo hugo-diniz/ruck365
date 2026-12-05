@@ -31,7 +31,7 @@ Map<String, dynamic> _defaults() => {
       'icon': 'classic',
       'wallet': {'mv': <dynamic>[], 'goals': <dynamic>[], 'perks': null, 'cur': r'$'},
       'backup': {'auto': true, 'at': 0, 'path': ''},
-      'feat': {'wallet': true, 'rank': true},
+      'feat': {'wallet': true, 'rank': false},
       'accent': 'red',
       'notif': {
         'advent': {'on': true, 't': '12:00'},

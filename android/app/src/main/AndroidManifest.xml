@@ -54,6 +54,29 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- « Ouvrir avec Ruck 365 » pour un fichier GPX -->
+        <activity-alias
+            android:name=".OpenGpx"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:label="Ruck 365">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/gpx" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/gpx" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Retour de la connexion COROS (OAuth) : fr.ruck365.app://oauth/coros -->
         <activity
             android:name=".CorosCallback"

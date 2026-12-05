@@ -44,12 +44,15 @@ public class MainActivity extends FlutterActivity {
     private final Bridge bridge = new Bridge();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private String initialGo;
+    private String pendingGpx;
+    private static final int PICK_GPX = 41;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         initialGo = getIntent() != null ? getIntent().getStringExtra("go") : null;
+        gpxIntent(getIntent());
         RuckApp.safe(this, "canaux de notification", () -> Reminders.channels(this));
         RuckApp.safe(this, "synchro COROS en arrière-plan", () -> CorosJob.schedule(this));
     }
@@ -71,6 +74,10 @@ public class MainActivity extends FlutterActivity {
                     case "openUrl":
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse((String) call.arguments)));
                         result.success(true);
+                        return;
+                    case "initialGpx":
+                        result.success(pendingGpx);
+                        pendingGpx = null;
                         return;
                     case "initialGo":
                         result.success(initialGo);
@@ -119,6 +126,7 @@ public class MainActivity extends FlutterActivity {
             case "notifSettings": bridge.notifSettings(); return null;
             case "notifTest": bridge.notifTest(s.apply(0), s.apply(1), s.apply(2)); return null;
             case "corosState": return bridge.corosState();
+            case "pickGpx": bridge.pickGpx(); return null;
             case "corosConnect": bridge.corosConnect(s.apply(0) == null ? "" : s.apply(0)); return null;
             case "corosDisconnect": bridge.corosDisconnect(); return null;
             case "corosCall": bridge.corosCall(s.apply(0), s.apply(1), s.apply(2)); return null;
@@ -142,8 +150,46 @@ public class MainActivity extends FlutterActivity {
     @Override
     protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
+        gpxIntent(intent);
         String go = intent.getStringExtra("go");
         if (go != null && go.matches("[a-z]+")) send("go", go);
+    }
+
+    /* ---------- fichiers GPX : sélecteur Android, ou « Ouvrir avec Ruck 365 » ---------- */
+
+    private void gpxIntent(Intent it) {
+        if (it == null) return;
+        Uri u = null;
+        if (Intent.ACTION_VIEW.equals(it.getAction())) u = it.getData();
+        if (Intent.ACTION_SEND.equals(it.getAction())) u = it.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (u != null) readGpx(u, true);
+    }
+
+    private void readGpx(Uri u, boolean cold) {
+        new Thread(() -> {
+            try (java.io.InputStream in = getContentResolver().openInputStream(u)) {
+                if (in == null) return;
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                int n, tot = 0;
+                while ((n = in.read(buf)) > 0) {
+                    bo.write(buf, 0, n);
+                    tot += n;
+                    if (tot > 40 * 1024 * 1024) break;
+                }
+                String txt = bo.toString("UTF-8");
+                if (cold) pendingGpx = txt;
+                else send("gpxFile", txt);
+            } catch (Exception e) {
+                RuckApp.log(this, "lecture GPX : " + e);
+            }
+        }).start();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_GPX && resultCode == RESULT_OK && data != null && data.getData() != null) readGpx(data.getData(), false);
     }
 
     @Override
@@ -361,6 +407,19 @@ public class MainActivity extends FlutterActivity {
 
         public String corosState() {
             return Coros.get(MainActivity.this).state();
+        }
+
+        public void pickGpx() {
+            ui.post(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(i, PICK_GPX);
+                } catch (Exception e) {
+                    RuckApp.log(MainActivity.this, "sélecteur GPX : " + e);
+                }
+            });
         }
 
         public void corosConnect(String region) {
