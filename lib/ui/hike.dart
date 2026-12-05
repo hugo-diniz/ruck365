@@ -534,7 +534,7 @@ class _TrackPageState extends State<TrackPage> {
                     ),
                     Positioned(
                       right: 6,
-                      bottom: 4,
+                      bottom: 24,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         color: Colors.white.withValues(alpha: .75),
