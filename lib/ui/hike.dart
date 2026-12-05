@@ -17,6 +17,7 @@ import '../core/i18n.dart';
 import '../core/native.dart';
 import '../core/store.dart';
 import 'art.dart';
+import 'hike_map.dart';
 import 'kit.dart';
 import 'sheets.dart';
 
@@ -479,6 +480,7 @@ class _TrackPageState extends State<TrackPage> {
     final maxUp = sp.isEmpty ? 1.0 : math.max(1.0, sp.map((x) => x.up).reduce(math.max));
     final fr = i.lang == 'fr';
     final mapH = MediaQuery.of(context).size.height * .42;
+    final style = mapStyleOf(s, ll.isEmpty ? null : ll.first);
 
     LatLng? cursor;
     if (touchKm != null && pts.length > 1) {
@@ -512,15 +514,11 @@ class _TrackPageState extends State<TrackPage> {
                       options: MapOptions(
                         initialCameraFit: CameraFit.bounds(
                             bounds: LatLngBounds.fromPoints(ll), padding: EdgeInsets.fromLTRB(30, MediaQuery.of(context).padding.top + 60, 30, 30)),
-                        maxZoom: 17,
+                        maxZoom: 19,
                         interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
                       ),
                       children: [
-                        TileLayer(
-                          urlTemplate: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'fr.ruck365.app',
-                          maxZoom: 17,
-                        ),
+                        baseTiles(style),
                         PolylineLayer(polylines: [
                           Polyline(points: ll, strokeWidth: 7, color: Colors.white.withValues(alpha: .85)),
                           Polyline(points: ll, strokeWidth: 4, color: rc.accent),
@@ -532,14 +530,12 @@ class _TrackPageState extends State<TrackPage> {
                         ]),
                       ],
                     ),
+                    mapCredit(style, bottom: 24),
                     Positioned(
-                      right: 6,
-                      bottom: 24,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        color: Colors.white.withValues(alpha: .75),
-                        child: const Text('© OpenStreetMap · SRTM · OpenTopoMap (CC-BY-SA)', style: TextStyle(fontSize: 9, color: Colors.black87)),
-                      ),
+                      right: 12,
+                      bottom: 44,
+                      child: roundBtn(context, Icons.layers_outlined, () => pickMapStyle(context, () => setState(() {})),
+                          tip: fr ? 'Fond de carte' : 'Map style'),
                     ),
                   ]),
           ),
@@ -564,14 +560,38 @@ class _TrackPageState extends State<TrackPage> {
                 ]),
               ),
               const SizedBox(height: 12),
-              Btn(fr ? 'Enregistrer comme séance' : 'Log as a session', () => _asSession(context, t, eta, dur)),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: rc.accent),
-                onPressed: () => Native.I.call('share', [toGpx('${t['name']}', pts)]),
-                icon: const Icon(Icons.ios_share_rounded),
-                label: Text(fr ? 'Partager le GPX' : 'Share GPX'),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: rc.accent),
+                onPressed: () {
+                  if (!Native.I.available) {
+                    toast(context, i.t('cxAppOnly'));
+                    return;
+                  }
+                  openNav(context, t['id'] as String);
+                },
+                icon: const Icon(Icons.navigation_rounded),
+                label: Text(fr ? 'Lancer la navigation' : 'Start navigation', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: rc.accent),
+                    onPressed: () => asSessionPick(context, t, numOf(t['km']).toDouble(), ((dur ?? (eta * 3600)) / 60).round()),
+                    icon: const Icon(Icons.add_task_rounded),
+                    label: Text(fr ? 'En séance' : 'Log it'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: rc.accent),
+                    onPressed: () => Native.I.call('share', [toGpx('${t['name']}', pts)]),
+                    icon: const Icon(Icons.ios_share_rounded),
+                    label: Text(fr ? 'Partager GPX' : 'Share GPX'),
+                  ),
+                ),
+              ]),
               Header(fr ? "Météo si tu pars maintenant" : 'Weather if you leave now'),
               CardBox(
                 child: wx == null
@@ -679,11 +699,12 @@ class _TrackPageState extends State<TrackPage> {
     setState(() => touchKm = (x / (w - 54)).clamp(0, 1) * mx);
   }
 
-  void _asSession(BuildContext context, J t, double eta, int? dur) {
+}
+
+void asSessionPick(BuildContext context, J t, double km, int min) {
     final i = context.i;
     final s = App.read(context);
     final fr = i.lang == 'fr';
-    final min = ((dur ?? (eta * 3600)) / 60).round();
     openSheet(context, (c) {
       return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
@@ -700,7 +721,7 @@ class _TrackPageState extends State<TrackPage> {
                     final nav = Navigator.of(c);
                     final outer = nav.context;
                     nav.pop();
-                    final e = <String, dynamic>{'t': k, 'km': numOf(t['km']), 'min': min};
+                    final e = <String, dynamic>{'t': k, 'km': (km * 100).round() / 100, 'min': min};
                     if (k == 'ruck') e['kg'] = s.coros['kg'] ?? s.advent['kg'] ?? 10;
                     sessionSheet(outer, null, preset: {'title': '${t['name']}', 'efforts': [e]});
                   },
@@ -710,7 +731,6 @@ class _TrackPageState extends State<TrackPage> {
       );
     });
   }
-}
 
 Widget _dot(Color c) => Container(
       decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),

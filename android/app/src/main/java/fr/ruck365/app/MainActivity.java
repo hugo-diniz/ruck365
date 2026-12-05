@@ -127,6 +127,8 @@ public class MainActivity extends FlutterActivity {
             case "notifTest": bridge.notifTest(s.apply(0), s.apply(1), s.apply(2)); return null;
             case "corosState": return bridge.corosState();
             case "pickGpx": bridge.pickGpx(); return null;
+            case "locStart": bridge.locStart(); return null;
+            case "locStop": bridge.locStop(); return null;
             case "corosConnect": bridge.corosConnect(s.apply(0) == null ? "" : s.apply(0)); return null;
             case "corosDisconnect": bridge.corosDisconnect(); return null;
             case "corosCall": bridge.corosCall(s.apply(0), s.apply(1), s.apply(2)); return null;
@@ -186,6 +188,102 @@ public class MainActivity extends FlutterActivity {
         }).start();
     }
 
+    /* ---------- position GPS pour la navigation (au premier plan, écran allumé) ---------- */
+
+    private android.location.LocationManager lm;
+    private android.location.LocationListener locL;
+    private android.hardware.SensorEventListener headL;
+    private boolean locWanted;
+    private long lastHead;
+
+    private void locBegin() {
+        if (!locWanted) return;
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 8);
+            return;
+        }
+        try {
+            lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) return;
+            if (!lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)
+                    && !lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)) send("locOff", null);
+            if (locL == null) locL = new android.location.LocationListener() {
+                @Override public void onLocationChanged(@NonNull android.location.Location l) { sendLoc(l); }
+                @Override public void onProviderEnabled(@NonNull String p) {}
+                @Override public void onProviderDisabled(@NonNull String p) {
+                    if (lm != null && !lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)) send("locOff", null);
+                }
+                @Override public void onStatusChanged(String p, int st, Bundle b) {}
+            };
+            android.location.Location best = null;
+            for (String p : lm.getProviders(true)) {
+                android.location.Location l = lm.getLastKnownLocation(p);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            }
+            if (best != null && System.currentTimeMillis() - best.getTime() < 10 * 60_000) sendLoc(best);
+            if (lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER))
+                lm.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, 1000, 0, locL, Looper.getMainLooper());
+            if (lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER))
+                lm.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER, 3000, 0, locL, Looper.getMainLooper());
+        } catch (SecurityException e) {
+            send("locDenied", null);
+        } catch (Exception e) {
+            RuckApp.log(this, "GPS : " + e);
+        }
+        // boussole : direction du téléphone
+        try {
+            android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+            android.hardware.Sensor rv = sm == null ? null : sm.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR);
+            if (rv != null && headL == null) {
+                headL = new android.hardware.SensorEventListener() {
+                    final float[] r = new float[9], o = new float[3];
+                    @Override public void onSensorChanged(android.hardware.SensorEvent ev) {
+                        long now = System.currentTimeMillis();
+                        if (now - lastHead < 250) return;
+                        lastHead = now;
+                        android.hardware.SensorManager.getRotationMatrixFromVector(r, ev.values);
+                        android.hardware.SensorManager.getOrientation(r, o);
+                        double deg = Math.toDegrees(o[0]);
+                        int rot = getWindowManager().getDefaultDisplay().getRotation();
+                        deg += rot * 90;
+                        send("heading", (deg % 360 + 360) % 360);
+                    }
+                    @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
+                };
+                sm.registerListener(headL, rv, android.hardware.SensorManager.SENSOR_DELAY_UI);
+            }
+        } catch (Exception e) {
+            RuckApp.log(this, "boussole : " + e);
+        }
+    }
+
+    private void sendLoc(android.location.Location l) {
+        send("loc", l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : 50) + ","
+                + (l.hasBearing() ? l.getBearing() : -1) + "," + (l.hasSpeed() ? l.getSpeed() : -1));
+    }
+
+    private void locEnd() {
+        try {
+            if (lm != null && locL != null) lm.removeUpdates(locL);
+        } catch (Exception ignored) {}
+        try {
+            android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+            if (sm != null && headL != null) sm.unregisterListener(headL);
+        } catch (Exception ignored) {}
+        headL = null;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, @NonNull String[] perms, @NonNull int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code != 8) return;
+        boolean ok = false;
+        for (int r : res) ok |= r == PackageManager.PERMISSION_GRANTED;
+        if (ok) locBegin();
+        else send("locDenied", null);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -194,6 +292,7 @@ public class MainActivity extends FlutterActivity {
 
     @Override
     protected void onDestroy() {
+        locEnd();
         Coros.get(this).setListener(null);
         super.onDestroy();
     }
@@ -419,6 +518,20 @@ public class MainActivity extends FlutterActivity {
                 } catch (Exception e) {
                     RuckApp.log(MainActivity.this, "sélecteur GPX : " + e);
                 }
+            });
+        }
+
+        public void locStart() {
+            ui.post(() -> {
+                locWanted = true;
+                locBegin();
+            });
+        }
+
+        public void locStop() {
+            ui.post(() -> {
+                locWanted = false;
+                locEnd();
             });
         }
 
