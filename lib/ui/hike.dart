@@ -12,6 +12,7 @@ import '../core/catalog.dart';
 import '../core/coros.dart';
 import '../core/features.dart' show J;
 import '../core/fmt.dart';
+import '../core/gps.dart';
 import '../core/hike.dart';
 import '../core/i18n.dart';
 import '../core/native.dart';
@@ -20,6 +21,7 @@ import '../core/store.dart';
 import 'art.dart';
 import 'hike_map.dart';
 import 'kit.dart';
+import 'segments.dart';
 import 'sheets.dart';
 
 /// Télécharge la carte hors ligne d'une trace en France (Plan IGN), en arrière-plan.
@@ -88,6 +90,7 @@ class HikeView extends StatefulWidget {
 
 class _HikeViewState extends State<HikeView> {
   bool search = false;
+  String pane = 'tracks';
   String q = '';
   StreamSubscription? sub;
 
@@ -246,11 +249,12 @@ class _HikeViewState extends State<HikeView> {
         };
       });
     final km = all.fold<double>(0, (a, t) => a + numOf(t['km'])), up = all.fold<double>(0, (a, t) => a + numOf(t['up']));
+    final segs = pane == 'segs';
     return RPage(
       title: i.fe('Rando', 'Hiking'),
       actions: [
         IconBtn(Icons.search_rounded, i.fe('Rechercher', 'Search'), () => setState(() => search = !search)),
-        PopupMenuButton<String>(
+        if (!segs) PopupMenuButton<String>(
           tooltip: i.fe('Trier', 'Sort'),
           icon: Icon(Icons.swap_vert_rounded, size: 27, color: rc.accent),
           onSelected: (v) {
@@ -267,10 +271,14 @@ class _HikeViewState extends State<HikeView> {
               CheckedPopupMenuItem(value: k, checked: sort == k, child: Text(l)),
           ],
         ),
-        IconBtn(Icons.tune_rounded, i.fe('Réglages', 'Settings'), _settings),
-        IconBtn(Icons.add_rounded, i.fe('Ajouter', 'Add'), _add),
+        if (!segs) IconBtn(Icons.tune_rounded, i.fe('Réglages', 'Settings'), _settings),
+        if (!segs) IconBtn(Icons.add_rounded, i.fe('Ajouter', 'Add'), _add),
       ],
       children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Seg<String>([('tracks', i.fe('Traces', 'Tracks')), ('segs', 'Segments')], pane, (v) => setState(() => pane = v)),
+        ),
         if (search)
           Container(
             margin: const EdgeInsets.only(bottom: 10),
@@ -282,19 +290,20 @@ class _HikeViewState extends State<HikeView> {
               style: TextStyle(fontSize: 16, color: rc.label),
               decoration: InputDecoration(
                   icon: Icon(Icons.search, color: rc.label3),
-                  hintText: i.fe('Nom de la trace', 'Track name'),
+                  hintText: segs ? i.fe('Nom du segment', 'Segment name') : i.fe('Nom de la trace', 'Track name'),
                   border: InputBorder.none,
                   hintStyle: TextStyle(color: rc.label3)),
             ),
           ),
-        if (all.isNotEmpty)
+        if (segs) ...segmentsPane(context, q),
+        if (!segs && all.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
             child: Text(
                 '${i.fe('${all.length} trace${all.length > 1 ? 's' : ''}', '${all.length} track${all.length > 1 ? 's' : ''}')} · ${i.dec(km)} km · ${i.n(up)} m D+',
                 style: TextStyle(color: rc.label2)),
           ),
-        if (all.isEmpty)
+        if (!segs && all.isEmpty)
           CardBox(
             child: Column(children: [
               EmptyIl('walker', i.fe('Ta première trace', 'Your first track'),
@@ -303,7 +312,8 @@ class _HikeViewState extends State<HikeView> {
               Btn(i.fe('Ajouter une trace', 'Add a track'), _add),
             ]),
           ),
-        for (final t in list) TrackCard(t),
+        if (!segs)
+          for (final t in list) TrackCard(t),
       ],
     );
   }
@@ -714,7 +724,7 @@ class _TrackPageState extends State<TrackPage> {
 
 }
 
-void asSessionPick(BuildContext context, J t, double km, int min) {
+void asSessionPick(BuildContext context, J t, double km, int min, {List<Pt>? gps}) {
     final i = context.i;
     final s = App.read(context);
     final fr = i.lang == 'fr';
@@ -736,7 +746,7 @@ void asSessionPick(BuildContext context, J t, double km, int min) {
                     nav.pop();
                     final e = <String, dynamic>{'t': k, 'km': (km * 100).round() / 100, 'min': min};
                     if (k == 'ruck') e['kg'] = s.coros['kg'] ?? s.advent['kg'] ?? 10;
-                    sessionSheet(outer, null, preset: {'title': '${t['name']}', 'efforts': [e]});
+                    sessionSheet(outer, null, preset: {'title': '${t['name']}', 'efforts': [e], if (gps != null && gps.length > 10) '_gps': gps});
                   },
                 ),
           ]),

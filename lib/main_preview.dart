@@ -8,6 +8,7 @@ import 'core/content.dart';
 import 'dart:math' as math;
 
 import 'core/fmt.dart';
+import 'core/gps.dart';
 import 'core/hike.dart';
 import 'core/store.dart';
 import 'main.dart';
@@ -86,5 +87,58 @@ Future<void> main() async {
     store.fresh = true;
     store.st['onboarded'] = false;
   }
+  seedGps(store);
   runApp(App(store: store, child: const RuckApp()));
+}
+
+/// Trois sorties sur la même boucle de 7 km (allures différentes) et un segment sur la côte.
+void seedGps(Store store) {
+  Gps.I.store = store;
+  final now = DateTime.now();
+  final rnd = math.Random(7);
+  List<Pt> run(double base) {
+    final p = <Pt>[];
+    var t = 0.0;
+    Pt? prev;
+    for (var k = 0; k <= 700; k++) {
+      final a = k / 700 * 2 * math.pi;
+      final r = .0105 + .0025 * math.sin(3 * a);
+      final q = Pt(44.152 + r * math.sin(a) + (rnd.nextDouble() - .5) * 2e-5, 1.752 + r * 1.4 * math.cos(a) + (rnd.nextDouble() - .5) * 2e-5,
+          170 + 120 * math.pow(math.sin(a / 2), 2) + 15 * math.sin(4 * a));
+      if (prev != null) {
+        final dd = distM(prev, q);
+        final g = (q.ele! - prev.ele!) / math.max(dd, 1);
+        // plus lent en montée
+        t += dd * base * (1 + g * 6).clamp(.7, 2.2) / 1000;
+      }
+      p.add(Pt(q.lat, q.lon, q.ele, t.round()));
+      prev = q;
+    }
+    return p;
+  }
+
+  final ses = store.st['sessions'] as List;
+  final paces = [345.0, 330.0, 362.0];
+  for (var n = 0; n < 3; n++) {
+    final pts = run(paces[n]);
+    final g = makeTrack('', pts, src: 'coros', sid: 'run$n');
+    final km = numOf(g['km']);
+    ses.add({
+      'id': 'run$n',
+      'date': isoDate(DateTime(now.year, now.month, now.day - n * 6)),
+      'title': 'Footing du Roc · COROS',
+      'efforts': [
+        {'t': 'course', 'km': km, 'min': (numOf(g['dur']) / 60).round()}
+      ],
+      'rpe': 6,
+      'notes': '',
+      'ext': 'coros:demo$n',
+    });
+    Gps.I.seed('run$n', g);
+  }
+  final p0 = trackPts(Gps.I.mem('run0')!);
+  final d0 = cumDist(p0);
+  final sg = makeSegment('Côte du Roc', slice(p0, d0, 1200, 2600), from: 'run0');
+  store.st['segments'] = [sg];
+  Gps.I.matchSegmentAll(sg);
 }

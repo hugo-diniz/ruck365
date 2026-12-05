@@ -10,6 +10,7 @@ import 'core/hooks.dart';
 import 'core/i18n.dart';
 import 'core/native.dart';
 import 'core/store.dart';
+import 'core/gps.dart';
 import 'core/offline.dart';
 import 'ui/hike.dart';
 import 'ui/journal.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
 void startServices(Store store) {
   Coros.I.store = store;
   Offline.I.store = store;
+  Gps.I.store = store;
   Coros.I.onToast = (m) => messengerKey.currentState == null ? null : toastM(messengerKey.currentState!, m);
   Hooks.I.attach(store);
   Hooks.I.onToast = Coros.I.onToast;

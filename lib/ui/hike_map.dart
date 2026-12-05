@@ -363,7 +363,7 @@ class _NavPageState extends State<NavPage> {
                   Navigator.pop(d);
                   final outer = Navigator.of(context).context;
                   Navigator.pop(context);
-                  asSessionPick(outer, tr, walked / 1000, math.max(1, min));
+                  asSessionPick(outer, tr, walked / 1000, math.max(1, min), gps: rec);
                 },
                 child: Text(fr ? 'Enregistrer' : 'Save')),
         ],

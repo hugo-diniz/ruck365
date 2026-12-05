@@ -4,7 +4,9 @@ import '../core/catalog.dart';
 import '../core/fmt.dart';
 import '../core/i18n.dart';
 import 'kit.dart';
-import 'hike.dart';
+import 'activity.dart';
+import '../core/gps.dart';
+import '../core/hike.dart' show Pt;
 
 num _clean(double v) => v == v.roundToDouble() ? v.toInt() : v;
 
@@ -81,6 +83,8 @@ class _SessionSheetState extends State<_SessionSheet> {
       e.remove('_id');
     }
     store.upsert('sessions', d);
+    final g = widget.preset?['_gps'];
+    if (isNew && g is List<Pt>) Gps.I.put(d['id'] as String, g, src: 'nav');
     haptic(context);
     final p = pts;
     final m = ScaffoldMessenger.of(context);
@@ -132,6 +136,10 @@ class _SessionSheetState extends State<_SessionSheet> {
           SheetBar(isNew ? i.t('newSession') : i.t('editSession'),
               left: i.t('cancel'), onLeft: () => Navigator.pop(context), right: i.t('save'), onRight: _save),
           const SizedBox(height: 8),
+          if (!isNew && (gpsCapable(d) || Gps.I.has(d['id'] as String))) ...[
+            ActivityCard(d),
+            const SizedBox(height: 12),
+          ],
           Group([
             Cell(
               title: i.t('date'),
@@ -240,30 +248,6 @@ class _SessionSheetState extends State<_SessionSheet> {
               TextSpan(text: ' ${i.t('pts')}'),
             ])),
           ),
-          if (!isNew &&
-              '${d['ext'] ?? ''}'.startsWith('coros:') &&
-              eff.isNotEmpty &&
-              const ['rando', 'marche', 'ruck', 'trail', 'course', 'velo'].contains(eff.first['t'])) ...[
-            const SizedBox(height: 16),
-            Group([
-              Cell(
-                lead: Icon(Icons.map_outlined, color: rc.accent),
-                title: i.fe('Voir la trace GPS', 'See the GPS track'),
-                titleColor: rc.accent,
-                chevron: true,
-                onTap: () async {
-                  final m = ScaffoldMessenger.of(context);
-                  final nav = Navigator.of(context);
-                  final outer = nav.context;
-                  final tr = await coursesTrack(App.read(context), d, i, onMsg: (t) => toastM(m, t));
-                  if (tr != null) {
-                    nav.pop();
-                    if (outer.mounted) openTrack(outer, tr['id'] as String);
-                  }
-                },
-              ),
-            ]),
-          ],
           if (!isNew) ...[
             const SizedBox(height: 16),
             Group([

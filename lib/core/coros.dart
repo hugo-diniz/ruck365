@@ -10,6 +10,7 @@ import 'catalog.dart';
 import 'content.dart';
 import 'features.dart';
 import 'fit.dart';
+import 'gps.dart';
 import 'fmt.dart';
 import 'hike.dart';
 import 'i18n.dart';
@@ -734,6 +735,16 @@ class Coros {
       c['res'] = {'found': found, 'added': added, 'chars': rawL.join().length};
       await health();
       onToast?.call(added > 0 ? i.tn('cxAdded', added) : i.t('cxNone'));
+      if (added > 0) {
+        // tracés GPS des nouvelles séances, puis records battus sur les segments
+        unawaited(Gps.I.autoNew().then((prs) {
+          if (prs.isNotEmpty) {
+            onToast?.call(s.lang == 'fr'
+                ? '🏆 Nouveau record sur « ${prs.first} »${prs.length > 1 ? ' (+${prs.length - 1})' : ''}'
+                : '🏆 New record on “${prs.first}”${prs.length > 1 ? ' (+${prs.length - 1})' : ''}');
+          }
+        }));
+      }
     } on CxError catch (e) {
       c['err'] = e.msg;
       if (e.auth) c['on'] = false;
