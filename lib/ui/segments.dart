@@ -21,7 +21,10 @@ import 'sheets.dart';
 void openSegment(BuildContext context, String id) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => Scaffold(body: SegmentPage(id))));
 
-String gradeTxt(num g) => '${g >= 0 ? '' : '−'}${g.abs().toStringAsFixed(1)} %';
+String gradeTxt(num g, [bool fr = true]) {
+  final v = '${g >= 0 ? '' : '−'}${g.abs().toStringAsFixed(1)} %';
+  return fr ? v.replaceAll('.', ',') : v.replaceAll(' %', '%');
+}
 
 /// Couleur d'une pente : vert (plat) → jaune → orange → rouge (raide).
 Color gradeColor(double g) {
@@ -156,7 +159,7 @@ class SegCard extends StatelessWidget {
                             maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: rc.label))),
                   ]),
                   const SizedBox(height: 3),
-                  Text('${i.dec(numOf(sg['km']))} km · ${gradeTxt(numOf(sg['grade']))} · ${i.n(numOf(sg['up']))} m D+',
+                  Text('${i.dec(numOf(sg['km']))} km · ${gradeTxt(numOf(sg['grade']), fr)} · ${i.n(numOf(sg['up']))} m D+',
                       style: TextStyle(fontSize: 13, color: rc.label2)),
                   const SizedBox(height: 5),
                   if (all.isEmpty)
@@ -277,7 +280,7 @@ class _SegmentPageState extends State<SegmentPage> {
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
                 child: Row(children: [
                   stat('${i.dec(km)} km', 'Distance'),
-                  stat(gradeTxt(numOf(sg['grade'])), fr ? 'Pente moy.' : 'Avg grade'),
+                  stat(gradeTxt(numOf(sg['grade']), fr), fr ? 'Pente moy.' : 'Avg grade'),
                   stat('${i.n(numOf(sg['up']))} m', 'D+'),
                   stat(sg['gmax'] != null && numOf(sg['gmax']) > 0 ? '${numOf(sg['gmax']).toStringAsFixed(0)} %' : '–', fr ? 'Pente maxi' : 'Max grade'),
                 ]),

@@ -226,7 +226,7 @@ class _ActivityCardState extends State<ActivityCard> {
                 child: Row(children: [
                   _mini(context, '${i.dec(st.km)} km', fr ? 'Distance' : 'Distance'),
                   _mini(context, fmtDur(st.moving), fr ? 'Temps' : 'Time'),
-                  _mini(context, isRide(k) ? '${st.kmh.toStringAsFixed(1)}' : fmtPace(st.paceSec), isRide(k) ? 'km/h' : (fr ? 'Allure /km' : 'Pace /km')),
+                  _mini(context, isRide(k) ? st.kmh.toStringAsFixed(1) : fmtPace(st.paceSec), isRide(k) ? 'km/h' : (fr ? 'Allure /km' : 'Pace /km')),
                   _mini(context, '${i.n(st.up)} m', 'D+'),
                   Icon(Icons.chevron_right_rounded, color: rc.label3),
                 ]),
@@ -494,7 +494,7 @@ class _ActivityPageState extends State<ActivityPage> {
                         child: Row(children: [
                           SizedBox(
                               width: 40,
-                              child: Text(x.len < .95 ? i.dec(((x.km - 1) + x.len * 10).round() / 10) : '${x.km}',
+                              child: Text(x.len < .95 ? i.dec((((x.km - 1) + x.len) * 10).round() / 10) : '${x.km}',
                                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: rc.label))),
                           Expanded(
                             child: LayoutBuilder(builder: (c, bc) {
@@ -905,7 +905,7 @@ class _SegmentCreatePageState extends State<SegmentCreatePage> {
             const SizedBox(height: 10),
             Row(children: [
               _mini(context, '${i.dec(((r.end - r.start) / 10).round() / 100)} km', 'Distance'),
-              _mini(context, '${avg.toStringAsFixed(1)} %', fr ? 'Pente moy.' : 'Avg grade'),
+              _mini(context, gradeTxt(avg, fr), fr ? 'Pente moy.' : 'Avg grade'),
               _mini(context, '${up.round()} m', 'D+'),
               _mini(context, fmtDur(sec), paceOf(sec, (r.end - r.start) / 1000, k)),
             ]),
