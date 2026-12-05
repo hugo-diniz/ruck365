@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'catalog.dart';
 import 'content.dart';
 import 'features.dart';
+import 'fit.dart';
 import 'fmt.dart';
 import 'hike.dart';
 import 'i18n.dart';
@@ -495,6 +496,30 @@ class Coros {
       },
     };
     final rawL = <String>[];
+    // 1) fichier FIT officiel (trace GPS complète ; quota COROS : 50 fichiers par jour)
+    for (final sp in guess) {
+      try {
+        final r = data(await call('queryActivityFitFileDownloadUrls', {'labelId': id, 'sportType': sp, 'limit': 1}));
+        final txt = r is String ? r : jsonEncode(r);
+        rawL.add('fitUrls/$sp: ${txt.length > 400 ? txt.substring(0, 400) : txt}');
+        for (final m in RegExp(r'''https?://[^\s"'<>]+''').allMatches(txt)) {
+          final b = await getBytes(m.group(0)!);
+          rawL.add('fit: ${b.length} octets');
+          final p = parseFit(b);
+          if (p.length >= 10) {
+            raw = rawL.join('\n');
+            return p;
+          }
+        }
+        if (txt.contains('http')) break; // bon sport trouvé, inutile d'essayer les autres
+      } on CxError catch (e) {
+        if (e.auth) rethrow;
+        rawL.add('fitUrls/$sp: ${e.msg}');
+      } catch (e) {
+        rawL.add('fitUrls/$sp: $e');
+      }
+    }
+    // 2) sinon, outils de détail
     for (final tool in [..._trackTools!, 'getActivityDetail']) {
       for (final sp in guess) {
         try {

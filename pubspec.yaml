@@ -1,7 +1,7 @@
 name: ruck365
 description: "Ruck 365 : savoir à quel niveau tu es face aux tests militaires."
 publish_to: "none"
-version: 3.5.0+108
+version: 3.5.1+109
 
 environment:
   sdk: ">=3.6.0 <4.0.0"

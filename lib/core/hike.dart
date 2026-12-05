@@ -2,6 +2,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:io' show HttpClient;
 import 'dart:math' as math;
 
@@ -302,6 +303,26 @@ List<Split> splits(J tr) {
 }
 
 /* ---------------- réseau : altitude manquante, météo (Open-Meteo, sans clé) ---------------- */
+
+/// Télécharge un fichier binaire (fichier FIT COROS…), 20 Mo au plus.
+Future<Uint8List> getBytes(String url) async {
+  final c = HttpClient()
+    ..userAgent = 'Ruck365/3 (fr.ruck365.app)'
+    ..connectionTimeout = const Duration(seconds: 20);
+  try {
+    final rq = await c.getUrl(Uri.parse(url));
+    final rs = await rq.close().timeout(const Duration(seconds: 60));
+    if (rs.statusCode != 200) throw 'HTTP ${rs.statusCode}';
+    final bb = BytesBuilder(copy: false);
+    await for (final ch in rs) {
+      bb.add(ch);
+      if (bb.length > 20000000) break;
+    }
+    return bb.takeBytes();
+  } finally {
+    c.close(force: true);
+  }
+}
 
 Future<dynamic> getJson(String url) async {
   if (kIsWeb) throw Exception('web');
