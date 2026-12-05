@@ -645,7 +645,7 @@ class _OnboardingState extends State<_Onboarding> {
     final fr = i.lang == 'fr';
     var next = fr ? 'Continuer' : 'Continue';
     List<Widget> body;
-    Widget modeCard(String id, String emoji, String t, String sub) {
+    Widget modeCard(String id, IconData ic, String t, String sub) {
       final on = (s.mil ? 'mil' : 'civ') == id;
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -662,7 +662,7 @@ class _OnboardingState extends State<_Onboarding> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(children: [
-                Text(emoji, style: const TextStyle(fontSize: 34)),
+                Icon(ic, size: 36, color: on ? rc.accent : rc.label2),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -683,11 +683,11 @@ class _OnboardingState extends State<_Onboarding> {
       body = [
         EmptyIl('walker', fr ? 'Bienvenue dans Ruck 365' : 'Welcome to Ruck 365',
             fr ? 'Quelle version de l\'app veux-tu ? Tu pourras changer à tout moment dans Réglages.' : 'Which version of the app do you want? You can switch anytime in Settings.'),
-        modeCard('mil', '🎖', fr ? 'Militaire' : 'Military',
+        modeCard('mil', Icons.military_tech_rounded, fr ? 'Militaire' : 'Military',
             fr
                 ? "Tu vises une sélection ou tu es déjà engagé : barèmes des tests d'entrée Terre, Marine, Air, onglet Prêt ?, programme 12 semaines, rapport PDF."
                 : 'You aim for a selection or already serve: Army, Navy and Air Force entry-test standards, Ready? tab, 12-week program, PDF report.'),
-        modeCard('civ', '🥾', fr ? 'Civil' : 'Civilian',
+        modeCard('civ', Icons.hiking_rounded, fr ? 'Civil' : 'Civilian',
             fr
                 ? 'Pour le sport, la rando et le ruck : séances, score, routine, traces et navigation, sans la partie militaire.'
                 : 'For fitness, hiking and rucking: sessions, score, routine, tracks and navigation, without the military part.'),

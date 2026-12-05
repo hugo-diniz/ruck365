@@ -73,7 +73,7 @@ class _SettingsState extends State<_Settings> {
         builder: (c, sc) => ListView(controller: sc, padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
           SheetBar(i.t('settings'), right: i.t('done'), onRight: () => Navigator.pop(context)),
           Header(i.fe("Version de l'app", 'App mode')),
-          Seg<String>([('mil', i.fe('🎖 Militaire', '🎖 Military')), ('civ', i.fe('🥾 Civil', '🥾 Civilian'))], s.mil ? 'mil' : 'civ', (v) {
+          Seg<String>([('mil', i.fe('Militaire', 'Military')), ('civ', i.fe('Civil', 'Civilian'))], s.mil ? 'mil' : 'civ', (v) {
             s.st['mode'] = v;
             s.save();
           }),
