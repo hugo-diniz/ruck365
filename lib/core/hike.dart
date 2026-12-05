@@ -97,10 +97,10 @@ String encodePts(List<Pt> p) {
   final b = StringBuffer();
   var pl = 0, pn = 0;
   void enc(int v) {
-    var x = v < 0 ? ~(v << 1) : v << 1;
+    var x = v < 0 ? -2 * v - 1 : 2 * v; // portable (le ~ du web est non signé)
     while (x >= 0x20) {
-      b.writeCharCode((0x20 | (x & 0x1f)) + 63);
-      x >>= 5;
+      b.writeCharCode(0x20 + x % 32 + 63);
+      x = x ~/ 32;
     }
     b.writeCharCode(x + 63);
   }
@@ -122,10 +122,10 @@ List<Pt> decodePts(String s, [List? ele, List? t]) {
     var r = 0, sh = 0, c = 0;
     do {
       c = s.codeUnitAt(i++) - 63;
-      r |= (c & 0x1f) << sh;
+      r += (c & 0x1f) * (1 << sh);
       sh += 5;
     } while (c >= 0x20);
-    return (r & 1) != 0 ? ~(r >> 1) : r >> 1;
+    return r.isOdd ? -(r ~/ 2) - 1 : r ~/ 2;
   }
 
   while (i < s.length) {
