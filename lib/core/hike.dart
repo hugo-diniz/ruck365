@@ -7,9 +7,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import 'features.dart' show J;
 import 'fmt.dart';
 
-typedef J = Map<String, dynamic>;
+// J vient de features.dart
 
 class Pt {
   final double lat, lon;
