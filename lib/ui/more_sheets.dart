@@ -711,7 +711,7 @@ class _OnboardingState extends State<_Onboarding> {
             ]),
           ),
           InCell(i.t('age'), Field(age, kb: TextInputType.number)),
-          InCell(i.t('weight'), Field(bw, kb: TextInputType.number)),
+          InCell(i.t('weight'), Field(bw, kb: const TextInputType.numberWithOptions(decimal: true))),
         ]),
       ];
     } else if (cur == 'goal') {
@@ -798,7 +798,8 @@ class _OnboardingState extends State<_Onboarding> {
             if (cur == 'me') {
               s.me['name'] = name.text.trim();
               s.me['age'] = (int.tryParse(age.text) ?? 25).clamp(16, 60);
-              s.me['bw'] = (int.tryParse(bw.text) ?? 75).clamp(35, 160);
+              final n = double.tryParse(bw.text.trim().replaceAll(',', '.'));
+              if (n != null && n >= 35 && n <= 200) s.me['bw'] = n == n.roundToDouble() ? n.round() : (n * 10).round() / 10;
               s.save();
             }
             if (cur == 'goal') {

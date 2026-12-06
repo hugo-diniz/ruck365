@@ -15,7 +15,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.8.0';
+const appVersion = '3.8.1';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -103,13 +103,18 @@ class _SettingsState extends State<_Settings> {
             InCell(
                 i.t('age'),
                 Field(age, kb: TextInputType.number, onChanged: (v) {
-                  s.me['age'] = _clampInt(v, 16, 60, 25);
+                  final n = int.tryParse(v.trim());
+                  if (n == null || n < 16 || n > 70) return;
+                  s.me['age'] = n;
                   s.save();
                 })),
             InCell(
                 i.t('weight'),
-                Field(bw, kb: TextInputType.number, onChanged: (v) {
-                  s.me['bw'] = _clampInt(v, 35, 160, 75);
+                Field(bw, kb: const TextInputType.numberWithOptions(decimal: true), onChanged: (v) {
+                  // décimales acceptées (82,5) ; on n'enregistre qu'une valeur plausible, pas pendant la saisie
+                  final n = double.tryParse(v.trim().replaceAll(',', '.'));
+                  if (n == null || n < 35 || n > 200) return;
+                  s.me['bw'] = n == n.roundToDouble() ? n.round() : (n * 10).round() / 10;
                   s.save();
                 })),
             InCell(
