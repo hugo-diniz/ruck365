@@ -15,7 +15,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.9.0';
+const appVersion = '3.9.1';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -223,16 +223,21 @@ class _SettingsState extends State<_Settings> {
             ),
           ]),
           Header(i.fe('Modules', 'Features')),
-          Group([
-            SwCell('Ruck Me', s.f('wallet'), (v) {
-              s.feat['wallet'] = v;
-              s.save();
-            }),
-            SwCell(i.t('ranking'), s.f('rank'), (v) {
-              s.feat['rank'] = v;
-              s.save();
-            }),
-          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Text(i.fe("Désactive ce dont tu ne te sers pas : ça disparaît de l'app, tes données restent.",
+                    "Turn off what you don't use: it disappears from the app, your data stays."),
+                style: TextStyle(fontSize: 13, color: rc.label2)),
+          ),
+          for (final (g, mods) in moduleGroups(i.lang == 'fr')) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+              child: Text(g, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: rc.label3)),
+            ),
+            Group([
+              for (final m in mods) ModuleCell(m),
+            ]),
+          ],
           Header(i.t('rtSet')),
           Group([
             Cell(
@@ -453,6 +458,79 @@ class _MapsCellState extends State<_MapsCell> {
           ),
         ]);
       },
+    );
+  }
+}
+
+
+/// Un module : clé, nom, description.
+typedef Mod = (String, String, String);
+
+List<(String, List<Mod>)> moduleGroups(bool fr) => [
+      (
+        fr ? 'ENTRAÎNEMENT' : 'TRAINING',
+        [
+          ('gps', fr ? 'Sorties GPS' : 'GPS outings', fr ? 'Bouton Démarrer, tracés et carte des séances' : 'Start button, session routes and maps'),
+          ('voice', fr ? 'Coach vocal' : 'Voice coach', fr ? 'Annonce chaque kilomètre pendant une sortie ou une navigation' : 'Announces every kilometre while recording'),
+          ('best', fr ? 'Meilleurs efforts' : 'Best efforts', fr ? 'Tes records sur 1 km, 5 km, 10 km, semi, marathon' : 'Your records over 1 km, 5 km, 10 km…'),
+          ('form', fr ? 'Forme et fatigue' : 'Fitness and fatigue', fr ? "Charge d'entraînement, fraîcheur et risque de surcharge (Progrès › Corps)" : 'Training load and freshness (Progress › Body)'),
+          ('kcal', 'Calories', fr ? 'Selon ton poids, ton sac et la pente' : 'From your weight, pack and slope'),
+          ('hr', fr ? 'Fréquence cardiaque' : 'Heart rate', fr ? 'FC et zones depuis ta montre COROS' : 'HR and zones from your COROS watch'),
+        ]
+      ),
+      (
+        fr ? 'RANDO ET CARTES' : 'HIKING AND MAPS',
+        [
+          ('hike', fr ? 'Onglet Rando' : 'Hiking tab', fr ? 'Traces GPX, navigation, cartes hors ligne' : 'GPX tracks, navigation, offline maps'),
+          ('segs', 'Segments', fr ? 'Tes portions favorites chronométrées, records et classement' : 'Timed favourite stretches and records'),
+          ('heat', fr ? 'Ma carte' : 'My map', fr ? 'Toutes tes sorties superposées (Rando › Ma carte)' : 'All your outings on one map'),
+        ]
+      ),
+      (
+        fr ? 'JEU ET POTES' : 'GAME AND FRIENDS',
+        [
+          ('wallet', 'Ruck Me', fr ? "Pièces gagnées à l'entraînement et défis" : 'Coins earned by training, challenges'),
+          ('rank', fr ? 'Classement' : 'Ranking', fr ? 'Classement entre potes (Progrès › Classement)' : 'Friends ranking (Progress › Ranking)'),
+          ('nearby', fr ? 'Échange à proximité' : 'Nearby swap', fr ? 'Échanger les points en Bluetooth ou QR code' : 'Swap points over Bluetooth or QR code'),
+          ('advent', fr ? "Calendrier de l'Avent" : 'Advent calendar', fr ? 'Une porte par jour en décembre' : 'One door a day in December'),
+        ]
+      ),
+    ];
+
+class ModuleCell extends StatelessWidget {
+  final Mod m;
+  const ModuleCell(this.m, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final s = context.store;
+    final rc = context.rc;
+    final fr = context.i.lang == 'fr';
+    final (k, name, desc) = m;
+    final needs = Store.featNeeds[k] ?? const <String>[];
+    final missing = needs.where((n) => !s.f(n)).toList();
+    final own = s.feat[k] == null ? !Store.featOff.contains(k) : s.feat[k] != false;
+    String nameOf(String x) {
+      for (final (_, l) in moduleGroups(fr)) {
+        for (final (kk, nn, _) in l) {
+          if (kk == x) return nn;
+        }
+      }
+      return x;
+    }
+
+    return SwitchListTile(
+      value: own && missing.isEmpty,
+      activeTrackColor: rc.greenF,
+      title: Text(name, style: TextStyle(fontSize: 17, color: missing.isEmpty ? rc.label : rc.label3)),
+      subtitle: Text(
+          missing.isEmpty ? desc : (fr ? 'Nécessite : ${missing.map(nameOf).join(', ')}' : 'Needs: ${missing.map(nameOf).join(', ')}'),
+          style: TextStyle(fontSize: 13, color: rc.label2)),
+      onChanged: missing.isNotEmpty
+          ? null
+          : (v) {
+              s.feat[k] = v;
+              s.save();
+            },
     );
   }
 }
