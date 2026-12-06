@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../core/gps.dart' show fullExport, fullImport;
 import 'package:flutter/material.dart';
 import '../core/offline.dart';
 import 'hike_map.dart' show clearTileCache;
@@ -13,7 +15,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.7.0';
+const appVersion = '3.8.0';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -24,7 +26,7 @@ class _Settings extends StatefulWidget {
 }
 
 class _SettingsState extends State<_Settings> {
-  late final TextEditingController name, age, bw, wg, imp;
+  late final TextEditingController name, age, bw, wg, imp, hrm;
   bool showImport = false, armed = false;
   String icon = 'classic';
 
@@ -43,13 +45,14 @@ class _SettingsState extends State<_Settings> {
     name = TextEditingController(text: '${s.me['name'] ?? ''}');
     age = TextEditingController(text: '${s.me['age'] ?? 25}');
     bw = TextEditingController(text: '${s.me['bw'] ?? 75}');
+    hrm = TextEditingController(text: s.me['hrmax'] == null ? '' : '${s.me['hrmax']}');
     wg = TextEditingController(text: '${s.st['dayGoal'] ?? 5}');
     imp = TextEditingController();
   }
 
   @override
   void dispose() {
-    for (final c in [name, age, bw, wg, imp]) {
+    for (final c in [name, age, bw, wg, imp, hrm]) {
       c.dispose();
     }
     super.dispose();
@@ -107,6 +110,17 @@ class _SettingsState extends State<_Settings> {
                 i.t('weight'),
                 Field(bw, kb: TextInputType.number, onChanged: (v) {
                   s.me['bw'] = _clampInt(v, 35, 160, 75);
+                  s.save();
+                })),
+            InCell(
+                i.fe('FC max', 'Max HR'),
+                Field(hrm, kb: TextInputType.number, hint: i.fe('auto', 'auto'), onChanged: (v) {
+                  final n = int.tryParse(v.trim());
+                  if (n == null || n < 120 || n > 230) {
+                    s.me.remove('hrmax');
+                  } else {
+                    s.me['hrmax'] = n;
+                  }
                   s.save();
                 })),
             Padding(
@@ -263,12 +277,56 @@ class _SettingsState extends State<_Settings> {
               title: i.t('export'),
               titleColor: rc.accent,
               onTap: () async {
-                final txt = s.exportJson();
+                final m = ScaffoldMessenger.of(context);
+                final txt = await fullExport(s);
+                // gros fichier (tracés GPS) : on l'enregistre dans Téléchargements plutôt que de le partager en texte
+                if (txt.length > 200000 && Native.I.available) {
+                  final p = await Native.I.str('backupFile', ['ruck365-${isoDate(DateTime.now())}.json', txt]);
+                  toastM(m, p.isNotEmpty ? i.t('bkDone', {'p': p}) : i.t('bkFail'));
+                  return;
+                }
                 try {
                   await native.invokeMethod('share', txt);
                 } catch (_) {
                   await Clipboard.setData(ClipboardData(text: txt));
                 }
+              },
+            ),
+            Cell(
+              title: i.fe('Restaurer un fichier de sauvegarde', 'Restore a backup file'),
+              titleColor: rc.accent,
+              onTap: () async {
+                if (!Native.I.available) {
+                  toast(context, i.t('cxAppOnly'));
+                  return;
+                }
+                final m = ScaffoldMessenger.of(context);
+                final nav = Navigator.of(context);
+                final done = Completer<String>();
+                final sub = Native.I.events.listen((e) {
+                  if (e.$1 == 'pickedFile' && !done.isCompleted) done.complete('${e.$2 ?? ''}');
+                });
+                Native.I.call('pickFile');
+                final txt = await done.future.timeout(const Duration(minutes: 5), onTimeout: () => '');
+                await sub.cancel();
+                if (txt.isEmpty) return;
+                if (!context.mounted) return;
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (d) => AlertDialog(
+                    title: Text(i.fe('Remplacer toutes tes données ?', 'Replace all your data?')),
+                    content: Text(i.fe('Les séances, tests, traces, segments et tracés GPS actuels seront remplacés par ceux du fichier.',
+                        'Current sessions, tests, tracks, segments and GPS routes will be replaced by the file.')),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(d, false), child: Text(i.t('cancel'))),
+                      TextButton(onPressed: () => Navigator.pop(d, true), child: Text(i.t('replaceAll'))),
+                    ],
+                  ),
+                );
+                if (ok != true) return;
+                final r = await fullImport(s, txt);
+                if (r) nav.pop();
+                toastM(m, r ? i.t('imported') : i.t('badBackup'));
               },
             ),
             Cell(title: i.t('import'), titleColor: rc.accent, onTap: () => setState(() => showImport = true)),
@@ -292,10 +350,12 @@ class _SettingsState extends State<_Settings> {
                 setState(() => armed = true);
                 return;
               }
-              final ok = s.importJson(imp.text);
               final m = ScaffoldMessenger.of(context);
-              if (ok) Navigator.pop(context);
-              toastM(m, ok ? i.t('imported') : i.t('badBackup'));
+              final nav = Navigator.of(context);
+              fullImport(s, imp.text).then((ok) {
+                if (ok) nav.pop();
+                toastM(m, ok ? i.t('imported') : i.t('badBackup'));
+              });
             }),
           ],
           Padding(

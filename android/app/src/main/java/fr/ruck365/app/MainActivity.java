@@ -46,7 +46,7 @@ public class MainActivity extends FlutterActivity {
     private String initialGo;
     private String pendingGpx;
     private final NearbyRank nearby = new NearbyRank(this, this::send);
-    private static final int PICK_GPX = 41;
+    private static final int PICK_GPX = 41, PICK_FILE = 42;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -128,7 +128,17 @@ public class MainActivity extends FlutterActivity {
             case "notifTest": bridge.notifTest(s.apply(0), s.apply(1), s.apply(2)); return null;
             case "corosState": return bridge.corosState();
             case "pickGpx": bridge.pickGpx(); return null;
-            case "locStart": bridge.locStart(); return null;
+            case "pickFile": ui.post(() -> pick(PICK_FILE)); return null;
+            case "locStart": ui.post(() -> {
+                locTitle = s.apply(0) == null ? "Ruck 365" : s.apply(0);
+                locReset = b.test(1);
+                locWanted = true;
+                locBegin();
+            }); return null;
+            case "compassStop": ui.post(() -> { locWanted = false; compassEnd(); }); return null;
+            case "trkPause": TrackService.pause(this, b.test(0)); return null;
+            case "trkRead": return trkRead();
+            case "trkState": return "{\"running\":" + TrackService.running + ",\"paused\":" + TrackService.paused + ",\"since\":" + TrackService.startedAt + "}";
             case "nbStart": ui.post(() -> nearby.start(s.apply(0), s.apply(1))); return null;
             case "nbCode": ui.post(() -> nearby.setCode(s.apply(0))); return null;
             case "nbStop": ui.post(() -> nearby.stop()); return null;
@@ -137,6 +147,7 @@ public class MainActivity extends FlutterActivity {
             case "nbBluetooth": ui.post(() -> nearby.askBluetooth()); return null;
             case "scanQr": ui.post(this::scanQr); return null;
             case "locStop": bridge.locStop(); return null;
+            case "trkStop": bridge.locStop(); return null;
             case "corosConnect": bridge.corosConnect(s.apply(0) == null ? "" : s.apply(0)); return null;
             case "corosDisconnect": bridge.corosDisconnect(); return null;
             case "corosCall": bridge.corosCall(s.apply(0), s.apply(1), s.apply(2)); return null;
@@ -154,6 +165,7 @@ public class MainActivity extends FlutterActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (TrackService.running) TrackService.sink = this::sendLoc;
         send("resume", null);
     }
 
@@ -175,7 +187,22 @@ public class MainActivity extends FlutterActivity {
         if (u != null) readGpx(u, true);
     }
 
+    private void pick(int code) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        try {
+            startActivityForResult(i, code);
+        } catch (Exception e) {
+            RuckApp.log(this, "sélecteur : " + e);
+        }
+    }
+
     private void readGpx(Uri u, boolean cold) {
+        readText(u, cold, "gpxFile");
+    }
+
+    private void readText(Uri u, boolean cold, String event) {
         new Thread(() -> {
             try (java.io.InputStream in = getContentResolver().openInputStream(u)) {
                 if (in == null) return;
@@ -188,8 +215,8 @@ public class MainActivity extends FlutterActivity {
                     if (tot > 40 * 1024 * 1024) break;
                 }
                 String txt = bo.toString("UTF-8");
-                if (cold) pendingGpx = txt;
-                else send("gpxFile", txt);
+                if (cold && "gpxFile".equals(event)) pendingGpx = txt;
+                else send(event, txt);
             } catch (Exception e) {
                 RuckApp.log(this, "lecture GPX : " + e);
             }
@@ -201,7 +228,8 @@ public class MainActivity extends FlutterActivity {
     private android.location.LocationManager lm;
     private android.location.LocationListener locL;
     private android.hardware.SensorEventListener headL;
-    private boolean locWanted;
+    private boolean locWanted, locReset;
+    private String locTitle = "Ruck 365";
     private long lastHead;
 
     private void locBegin() {
@@ -230,10 +258,10 @@ public class MainActivity extends FlutterActivity {
                 if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
             }
             if (best != null && System.currentTimeMillis() - best.getTime() < 10 * 60_000) sendLoc(best);
-            if (lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER))
-                lm.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, 1000, 0, locL, Looper.getMainLooper());
-            if (lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER))
-                lm.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER, 3000, 0, locL, Looper.getMainLooper());
+            // suivi au premier plan : continue écran éteint (notification « sortie en cours »)
+            TrackService.sink = this::sendLoc;
+            if (!TrackService.running || locReset) TrackService.start(this, locTitle, locReset);
+            locReset = false;
         } catch (SecurityException e) {
             send("locDenied", null);
         } catch (Exception e) {
@@ -268,13 +296,35 @@ public class MainActivity extends FlutterActivity {
 
     private void sendLoc(android.location.Location l) {
         send("loc", l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : 50) + ","
-                + (l.hasBearing() ? l.getBearing() : -1) + "," + (l.hasSpeed() ? l.getSpeed() : -1));
+                + (l.hasBearing() ? l.getBearing() : -1) + "," + (l.hasSpeed() ? l.getSpeed() : -1) + ","
+                + (l.hasAltitude() ? l.getAltitude() : "") + "," + l.getTime());
+    }
+
+    /** Arrête seulement la boussole (le suivi GPS continue dans le service). */
+    private void compassEnd() {
+        try {
+            android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+            if (sm != null && headL != null) sm.unregisterListener(headL);
+        } catch (Exception ignored) {}
+        headL = null;
+    }
+
+    private String trkRead() {
+        java.io.File f = TrackService.file(this);
+        if (!f.exists()) return "";
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            byte[] b = new byte[(int) Math.min(f.length(), 30L * 1024 * 1024)];
+            int n = 0, r;
+            while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            return new String(b, 0, n, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private void locEnd() {
-        try {
-            if (lm != null && locL != null) lm.removeUpdates(locL);
-        } catch (Exception ignored) {}
+        TrackService.sink = null;
+        TrackService.stop(this);
         try {
             android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
             if (sm != null && headL != null) sm.unregisterListener(headL);
@@ -301,6 +351,10 @@ public class MainActivity extends FlutterActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == NearbyRank.BT_CODE) nearby.onBtResult();
         if (requestCode == PICK_GPX && resultCode == RESULT_OK && data != null && data.getData() != null) readGpx(data.getData(), false);
+        if (requestCode == PICK_FILE) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) readText(data.getData(), false, "pickedFile");
+            else send("pickedFile", "");
+        }
     }
 
     /** QR code d'un pote, lu par le scanner de Google Play services (sans autorisation caméra). */
@@ -322,7 +376,9 @@ public class MainActivity extends FlutterActivity {
     @Override
     protected void onDestroy() {
         nearby.stop();
-        locEnd();
+        // le suivi GPS d'une sortie continue même si l'écran de l'app est fermé
+        TrackService.sink = null;
+        compassEnd();
         Coros.get(this).setListener(null);
         super.onDestroy();
     }

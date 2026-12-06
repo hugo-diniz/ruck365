@@ -338,8 +338,18 @@ class Gps {
   }
 
   /// Enregistre le tracé d'une séance, puis cherche ses passages sur les segments.
-  Future<void> put(String sid, List<Pt> raw, {String src = 'coros'}) async {
-    final g = makeTrack('', raw, src: src, sid: sid);
+  Future<void> put(String sid, List<Pt> raw, {String src = 'coros', bool dem = false}) async {
+    var g = makeTrack('', raw, src: src, sid: sid);
+    if (dem) {
+      // altitude du GPS du téléphone peu fiable : on prend le relief (Open-Meteo) si le réseau le permet
+      final g2 = makeTrack('', [for (final x in raw) Pt(x.lat, x.lon, null, x.t)..hr = x.hr], src: src, sid: sid);
+      try {
+        if (await fillElevation(g2)) {
+          restat(g2);
+          g = g2;
+        }
+      } catch (_) {}
+    }
     _mem[sid] = g;
     final f = _file(sid);
     if (f != null) {
@@ -526,4 +536,115 @@ class Gps {
     final r = l.indexWhere((x) => x.sess['id'] == e.sess['id'] && (x.a - e.a).abs() < 1);
     return (r + 1, l.length);
   }
+}
+
+/* ---------------- fréquence cardiaque et calories ---------------- */
+
+class HrStats {
+  final int avg, max, hrMax;
+  final List<double> zones; // secondes en zone 1 à 5
+  HrStats(this.avg, this.max, this.hrMax, this.zones);
+}
+
+/// FC maxi : réglée par l'utilisateur, sinon formule de Tanaka (208 − 0,7 × âge),
+/// relevée si une séance a déjà dépassé cette valeur.
+int hrMaxOf(Store s, [int seen = 0]) {
+  final set = numOf(s.me['hrmax']).toInt();
+  if (set >= 120) return set;
+  final age = numOf(s.me['age'] ?? 25).toDouble();
+  return math.max((208 - .7 * age).round(), seen);
+}
+
+/// Bornes des zones en % de la FC maxi.
+const hrZonePct = [.5, .6, .7, .8, .9];
+
+HrStats? hrStats(List<Pt> p, Store s) {
+  if (p.where((x) => x.hr != null).length < 10) return null;
+  var sum = 0.0, dur = 0.0, mx = 0;
+  for (final x in p) {
+    if ((x.hr ?? 0) > mx) mx = x.hr!;
+  }
+  final hm = hrMaxOf(s, mx);
+  final z = List<double>.filled(5, 0);
+  for (var k = 1; k < p.length; k++) {
+    final h = p[k].hr ?? p[k - 1].hr;
+    final dt = math.min(30, (p[k].t ?? 0) - (p[k - 1].t ?? 0));
+    if (h == null || dt <= 0) continue;
+    sum += h * dt;
+    dur += dt;
+    final f = h / hm;
+    var zi = -1;
+    for (var j = 0; j < 5; j++) {
+      if (f >= hrZonePct[j]) zi = j;
+    }
+    if (zi >= 0) z[zi] += dt;
+  }
+  if (dur == 0) return null;
+  return HrStats((sum / dur).round(), mx, hm, z);
+}
+
+/// Dépense énergétique (kcal).
+/// Marche, rando, ruck : équation de Pandolf (poids du corps W, charge L, vitesse V, pente G en %).
+/// Course et trail (ou au-delà de 2,2 m/s) : équation ACSM de la course, avec la charge éventuelle.
+/// Vélo : non calculé (null).
+double? kcalOf(List<Pt> p, {required double bw, double load = 0, required String? kind}) {
+  if (kind == 'velo' || p.length < 3 || (p.last.t ?? 0) <= 0) return null;
+  final d = cumDist(p);
+  final e = smoothEle(p);
+  final w = bw.clamp(35, 200).toDouble(), l = load.clamp(0, 80).toDouble();
+  final run = kind == 'course' || kind == 'trail';
+  var kcal = 0.0;
+  for (var k = 1; k < p.length; k++) {
+    final dt = ((p[k].t ?? 0) - (p[k - 1].t ?? 0)).toDouble();
+    if (dt <= 0) continue;
+    final dd = d[k] - d[k - 1];
+    final v = dt > 60 ? 0.0 : dd / dt; // longue coupure : arrêt
+    final gr = dd > 1 && !e[k].isNaN && !e[k - 1].isNaN ? ((e[k] - e[k - 1]) / dd).clamp(-.3, .3) : 0.0;
+    final t = math.min(dt, 120.0);
+    if (run || v > 2.2) {
+      final vm = v * 60;
+      final vo2 = .2 * vm + .9 * vm * math.max(0, gr) + 3.5; // ml/kg/min
+      kcal += vo2 * (w + l) / 1000 * 5 * t / 60;
+    } else {
+      final g = math.max(0, gr) * 100;
+      final m = 1.5 * w + 2 * (w + l) * math.pow(l / w, 2) + (w + l) * (1.5 * v * v + .35 * v * g); // watts
+      kcal += m * t / 4184;
+    }
+  }
+  return kcal;
+}
+
+/* ---------------- sauvegarde complète ---------------- */
+
+/// Sauvegarde : tout l'état, plus les tracés GPS des séances (rangés à part sur le téléphone).
+Future<String> fullExport(Store s) async {
+  final g = <String, dynamic>{};
+  for (final sid in Gps.I.idx.keys.toList()) {
+    if (!Gps.I.has(sid)) continue;
+    final x = await Gps.I.load(sid);
+    if (x != null) g[sid] = x;
+  }
+  return jsonEncode({...s.st, if (g.isNotEmpty) 'gpsData': g});
+}
+
+/// Restaure une sauvegarde (avec ses tracés GPS s'il y en a).
+Future<bool> fullImport(Store s, String raw) async {
+  if (!s.importJson(raw)) return false;
+  final g = s.st.remove('gpsData');
+  if (g is Map) {
+    for (final e in g.entries) {
+      final f = Gps.I._file('${e.key}');
+      if (f == null) {
+        Gps.I._mem['${e.key}'] = (e.value as Map).cast<String, dynamic>();
+        continue;
+      }
+      try {
+        await f.parent.create(recursive: true);
+        await f.writeAsString(jsonEncode(e.value));
+      } catch (_) {}
+    }
+  }
+  s.save();
+  Gps.I.tick.value++;
+  return true;
 }

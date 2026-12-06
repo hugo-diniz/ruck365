@@ -83,7 +83,7 @@ int _data(ByteData bd, int i, _Def d, List<Pt> out, void Function(int) first, in
   if (i + d.size > bd.lengthInBytes) return -1;
   if (d.glob != 20) return i + d.size; // seul « record » nous intéresse
   final e = d.big ? Endian.big : Endian.little;
-  int? lat, lon, ts = cts;
+  int? lat, lon, ts = cts, hr;
   double? alt;
   var p = i;
   for (final (num, sz, _) in d.f) {
@@ -100,6 +100,9 @@ int _data(ByteData bd, int i, _Def d, List<Pt> out, void Function(int) first, in
       case 78 when sz == 4:
         final v = bd.getUint32(p, e);
         if (v != 0xffffffff) alt = v / 5 - 500;
+      case 3 when sz == 1:
+        final v = bd.getUint8(p);
+        if (v != 0xff && v > 25) hr = v;
       case 253 when sz == 4:
         final v = bd.getUint32(p, e);
         if (v != 0xffffffff) ts = v;
@@ -114,7 +117,7 @@ int _data(ByteData bd, int i, _Def d, List<Pt> out, void Function(int) first, in
     final la = lat * _semi, lo = lon * _semi;
     if (la.abs() <= 90 && lo.abs() <= 180 && !(la == 0 && lo == 0)) {
       final s0 = t0();
-      out.add(Pt(la, lo, alt, ts != null && s0 != null ? ts - s0 : null));
+      out.add(Pt(la, lo, alt, ts != null && s0 != null ? ts - s0 : null)..hr = hr);
     }
   }
   return i + d.size;

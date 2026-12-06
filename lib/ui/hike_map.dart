@@ -243,7 +243,7 @@ class _NavPageState extends State<NavPage> {
     sub = Native.I.events.listen(_event);
     tick = Timer.periodic(const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
     Native.I.call('keepAwake', [true]);
-    Native.I.call('locStart');
+    Native.I.call('locStart', ['Navigation · ${tr['name']}', true]);
   }
 
   @override
@@ -258,6 +258,8 @@ class _NavPageState extends State<NavPage> {
   void _event((String, dynamic) e) {
     if (!mounted) return;
     switch (e.$1) {
+      case 'resume':
+        _reloadRec();
       case 'locDenied':
         setState(() => denied = true);
       case 'locOff':
@@ -270,6 +272,26 @@ class _NavPageState extends State<NavPage> {
         if (v.length < 3) return;
         _fix(LatLng(double.parse(v[0]), double.parse(v[1])), double.parse(v[2]));
     }
+  }
+
+  /// Au retour dans l'app (écran rallumé) : reprend le tracé enregistré par le service en arrière-plan.
+  Future<void> _reloadRec() async {
+    final csv = await Native.I.str('trkRead');
+    if (!mounted || csv.isEmpty) return;
+    final p = <Pt>[];
+    for (final l in csv.split('\n')) {
+      final v = l.split(',');
+      if (v.length < 4) continue;
+      final t = int.tryParse(v[0]), la = double.tryParse(v[1]), lo = double.tryParse(v[2]);
+      if (t == null || la == null || lo == null) continue;
+      p.add(Pt(la, lo, v.length > 4 ? double.tryParse(v[4]) : null, ((t - started.millisecondsSinceEpoch) / 1000).round()));
+    }
+    if (p.length < rec.length) return;
+    rec
+      ..clear()
+      ..addAll(p);
+    walked = p.length > 1 ? cumDist(p).last : 0;
+    if (p.isNotEmpty) _fix(LatLng(p.last.lat, p.last.lon), acc == 0 ? 10 : acc);
   }
 
   void _fix(LatLng p, double a) {

@@ -315,6 +315,8 @@ class _ActivityPageState extends State<ActivityPage> {
     final hl = hilite == null ? null : [for (final x in slice(p, d, hilite!.$1, hilite!.$2)) LatLng(x.lat, x.lon)];
     final kg = ((sess['efforts'] as List).firstOrNull as Map?)?['kg'];
     final fx = k == null ? null : Catalog.I.fx[k];
+    final hs = hrStats(p, s);
+    final kcal = kcalOf(p, bw: numOf(s.me['bw'] ?? 75).toDouble(), load: k == 'ruck' ? numOf(kg).toDouble() : 0, kind: k);
 
     Widget stat(String v, String l) => Expanded(
           child: Padding(
@@ -430,8 +432,27 @@ class _ActivityPageState extends State<ActivityPage> {
                             : (best > 0 ? fmtPace(best) : '–'),
                         isRide(k) ? (fr ? 'km/h max' : 'max km/h') : (fr ? 'Meilleur km' : 'Best km')),
                   ]),
+                  if (kcal != null || hs != null) ...[
+                    Divider(height: 1, color: rc.sep),
+                    Row(children: [
+                      stat(kcal == null ? '–' : i.n(kcal.round()), 'kcal'),
+                      stat(hs == null ? '–' : '${hs.avg}', fr ? 'FC moy.' : 'Avg HR'),
+                      stat(hs == null ? '–' : '${hs.max}', fr ? 'FC max' : 'Max HR'),
+                    ]),
+                  ],
                 ]),
               ),
+              if (kcal != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                  child: Text(
+                      k == 'ruck' && kg != null
+                          ? (fr
+                              ? 'Calories estimées avec ton poids (${i.n(numOf(s.me['bw'] ?? 75))} kg) et ton sac (${i.dec(numOf(kg))} kg), selon la pente (Pandolf).'
+                              : 'Calories estimated from your weight and pack, with the slope (Pandolf).')
+                          : (fr ? 'Calories estimées avec ton poids (${i.n(numOf(s.me['bw'] ?? 75))} kg), selon vitesse et pente.' : 'Calories estimated from your weight, speed and slope.'),
+                      style: TextStyle(fontSize: 12, color: rc.label3)),
+                ),
               if (eff.isNotEmpty) ...[
                 Header(fr ? 'Segments' : 'Segments'),
                 Group([
@@ -477,6 +498,15 @@ class _ActivityPageState extends State<ActivityPage> {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(_cursorText(p, d, cursor!, k, fr, i.dec), textAlign: TextAlign.center, style: TextStyle(color: rc.label2)),
                   ),
+              ],
+              if (hs != null) ...[
+                Header(fr ? 'Fréquence cardiaque' : 'Heart rate'),
+                CardBox(
+                  padding: const EdgeInsets.fromLTRB(8, 14, 12, 8),
+                  child: SizedBox(height: 140, child: CustomPaint(size: Size.infinite, painter: HrChartP(p, d, hs, rc, cursor: cursor))),
+                ),
+                const SizedBox(height: 10),
+                CardBox(child: HrZones(hs)),
               ],
               if (sp.length > 1) ...[
                 Header(fr ? 'Kilomètre par kilomètre' : 'Kilometre by kilometre'),
@@ -971,4 +1001,120 @@ class _SelP extends CustomPainter {
 
   @override
   bool shouldRepaint(_SelP o) => o.a != a || o.b != b;
+}
+
+
+/* ---------------- fréquence cardiaque ---------------- */
+
+const zoneColors = [Color(0xFF8E8E93), Color(0xFF2979FF), Color(0xFF34C759), Color(0xFFFF9500), Color(0xFFFF3B30)];
+
+class HrZones extends StatelessWidget {
+  final HrStats h;
+  const HrZones(this.h, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final rc = context.rc;
+    final fr = context.i.lang == 'fr';
+    final tot = h.zones.fold<double>(0, (a, b) => a + b);
+    const names = [('Récup', 'Recovery'), ('Endurance', 'Endurance'), ('Tempo', 'Tempo'), ('Seuil', 'Threshold'), ('Max', 'Max')];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var z = 4; z >= 0; z--)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(children: [
+            SizedBox(
+              width: 104,
+              child: Text('Z${z + 1} ${fr ? names[z].$1 : names[z].$2}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: rc.label)),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (c, bc) => Stack(children: [
+                  Container(height: 18, decoration: BoxDecoration(color: rc.fill, borderRadius: BorderRadius.circular(5))),
+                  Container(
+                    height: 18,
+                    width: tot == 0 ? 0 : bc.maxWidth * h.zones[z] / tot,
+                    decoration: BoxDecoration(color: zoneColors[z], borderRadius: BorderRadius.circular(5)),
+                  ),
+                ]),
+              ),
+            ),
+            SizedBox(
+              width: 76,
+              child: Text('${fmtDur(h.zones[z])} · ${tot == 0 ? 0 : (h.zones[z] / tot * 100).round()} %',
+                  textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: rc.label2)),
+            ),
+          ]),
+        ),
+      const SizedBox(height: 6),
+      Text(
+          fr
+              ? 'Zones calculées sur une FC max de ${h.hrMax} (modifiable dans Réglages › Profil).'
+              : 'Zones based on a max HR of ${h.hrMax} (change it in Settings › Profile).',
+          style: TextStyle(fontSize: 12, color: rc.label3)),
+    ]);
+  }
+}
+
+class HrChartP extends CustomPainter {
+  final List<Pt> p;
+  final List<double> d;
+  final HrStats h;
+  final RC rc;
+  final double? cursor;
+  HrChartP(this.p, this.d, this.h, this.rc, {this.cursor});
+  @override
+  void paint(Canvas cv, Size s) {
+    const left = 40.0, bottom = 18.0;
+    final w = s.width - left, hh = s.height - bottom;
+    final vals = [for (final x in p) x.hr];
+    final ok = vals.whereType<int>().toList();
+    if (ok.length < 3) return;
+    final lo = math.max(40, ok.reduce(math.min) - 5).toDouble(), hi = (ok.reduce(math.max) + 5).toDouble();
+    double y(num v) => hh - (v - lo) / (hi - lo) * hh;
+    // bandes de zones
+    for (var z = 0; z < 5; z++) {
+      final a = h.hrMax * hrZonePct[z], b = z < 4 ? h.hrMax * hrZonePct[z + 1] : hi;
+      if (b < lo || a > hi) continue;
+      cv.drawRect(Rect.fromLTRB(left, y(math.min(b, hi)), left + w, y(math.max(a, lo))), Paint()..color = zoneColors[z].withValues(alpha: .08));
+    }
+    final path = Path();
+    var on = false;
+    for (var k = 0; k < p.length; k++) {
+      final v = vals[k];
+      if (v == null) {
+        on = false;
+        continue;
+      }
+      final o = Offset(left + d[k] / d.last * w, y(v));
+      if (!on) {
+        path.moveTo(o.dx, o.dy);
+        on = true;
+      } else {
+        path.lineTo(o.dx, o.dy);
+      }
+    }
+    cv.drawPath(path, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..color = const Color(0xFFFF3B30));
+    final tp = TextPainter(textDirection: TextDirection.ltr);
+    void txt(String t, Offset o) {
+      tp.text = TextSpan(text: t, style: TextStyle(fontSize: 10, color: rc.label2, fontFamily: 'SpaceGrotesk'));
+      tp.layout();
+      tp.paint(cv, o);
+    }
+
+    txt('${hi.round()}', Offset.zero);
+    txt('${lo.round()}', Offset(0, hh - 12));
+    txt('${h.avg} moy', Offset(0, (y(h.avg) - 6).clamp(12, hh - 24)));
+    if (cursor != null) {
+      final cx = left + cursor! / d.last * w;
+      cv.drawLine(Offset(cx, 0), Offset(cx, hh), Paint()
+        ..color = rc.label
+        ..strokeWidth = 1);
+    }
+  }
+
+  @override
+  bool shouldRepaint(HrChartP o) => o.cursor != cursor || o.p != p;
 }

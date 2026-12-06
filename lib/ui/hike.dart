@@ -1,6 +1,7 @@
 /// Onglet Rando : mes traces (GPX ou COROS) et fiche de trace avec carte, profil, km par km et météo.
 library;
 
+import 'record.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -141,6 +142,19 @@ class _HikeViewState extends State<HikeView> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SheetBar(i.fe('Ajouter une trace', 'Add a track'), right: i.t('done'), onRight: () => Navigator.pop(c)),
           const SizedBox(height: 8),
+          Group([
+            Cell(
+              lead: Icon(Icons.fiber_manual_record_rounded, color: const Color(0xFFFF3B30)),
+              title: i.fe('Enregistrer une sortie GPS', 'Record a GPS outing'),
+              sub: i.fe('Avec le GPS du téléphone, écran verrouillé compris', 'With your phone GPS, even screen locked'),
+              chevron: true,
+              onTap: () {
+                Navigator.pop(c);
+                startRecord(context);
+              },
+            ),
+          ]),
+          const SizedBox(height: 12),
           Group([
             Cell(
               lead: Icon(Icons.file_open_outlined, color: rc.accent),

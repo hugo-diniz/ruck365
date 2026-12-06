@@ -17,6 +17,7 @@ class Pt {
   final double lat, lon;
   double? ele;
   final int? t; // secondes depuis le début (traces enregistrées)
+  int? hr; // fréquence cardiaque (fichiers FIT)
   Pt(this.lat, this.lon, [this.ele, this.t]);
 }
 
@@ -222,12 +223,23 @@ J makeTrack(String name, List<Pt> raw, {String src = 'gpx', String? date, String
     'pts': encodePts(p),
     if (hasEle) 'ele': [for (final x in p) x.ele == null ? null : (x.ele! * 10).round() / 10],
     if (hasT) 't': [for (final x in p) x.t ?? 0],
+    if (p.any((x) => x.hr != null)) 'hr': [for (final x in p) x.hr ?? 0],
   };
   restat(tr);
   return tr;
 }
 
-List<Pt> trackPts(J tr) => decodePts('${tr['pts'] ?? ''}', tr['ele'] as List?, tr['t'] as List?);
+List<Pt> trackPts(J tr) {
+  final p = decodePts('${tr['pts'] ?? ''}', tr['ele'] as List?, tr['t'] as List?);
+  final hr = tr['hr'];
+  if (hr is List && hr.length == p.length) {
+    for (var k = 0; k < p.length; k++) {
+      final v = (hr[k] as num?)?.toInt() ?? 0;
+      if (v > 0) p[k].hr = v;
+    }
+  }
+  return p;
+}
 
 /// Recalcule distance, D+/D−, altitudes mini/maxi, boucle.
 void restat(J tr) {

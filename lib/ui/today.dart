@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'record.dart';
 import '../core/catalog.dart';
 import '../core/fmt.dart';
 import '../core/i18n.dart';
@@ -200,6 +201,7 @@ class TodayView extends StatelessWidget {
             ),
           ],
         ])),
+        const RecordButton(),
         if (s.routine['on'] == true) const RoutineCard(),
         if (pg.on && pp.n < pp.tot) const Padding(padding: EdgeInsets.only(top: 12), child: ProgCell()),
         if (cxH)

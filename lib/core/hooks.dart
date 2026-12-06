@@ -2,6 +2,7 @@
 /// COROS déjà connues (pour la synchro en arrière-plan) et sauvegarde hebdomadaire.
 library;
 
+import 'gps.dart' show fullExport;
 import 'dart:async';
 import 'dart:convert';
 
@@ -100,7 +101,7 @@ class Hooks {
     if (!force && (b['auto'] == false || DateTime.now().millisecondsSinceEpoch - ((b['at'] as num?) ?? 0) < 7 * 86400000 || st.sessions.isEmpty)) {
       return '';
     }
-    final p = await Native.I.str('backupFile', ['ruck365-${isoDate(DateTime.now())}.json', st.exportJson()]);
+    final p = await Native.I.str('backupFile', ['ruck365-${isoDate(DateTime.now())}.json', await fullExport(st)]);
     if (p.isNotEmpty) {
       b['at'] = DateTime.now().millisecondsSinceEpoch;
       b['path'] = p;

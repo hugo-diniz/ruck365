@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'ui/record.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -72,6 +73,8 @@ void goView(String v) {
       sh.goName('progress');
     case 'hike':
       sh.goName('hike');
+    case 'rec':
+      nav.push(MaterialPageRoute(builder: (_) => const Scaffold(body: RecordPage())));
     case 'ready':
       sh.goName('ready');
     case 'advent':
