@@ -83,6 +83,7 @@ Future<void> main() async {
   if (q['theme'] != null) store.st['theme'] = q['theme'];
   if (q['accent'] != null) store.st['accent'] = q['accent'];
   if (q['mode'] != null) store.st['mode'] = q['mode'];
+  if (q['rank'] != null) (store.st['feat'] as Map)['rank'] = true;
   if (q['fresh'] != null) {
     store.fresh = true;
     store.st['onboarded'] = false;

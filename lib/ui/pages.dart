@@ -1,6 +1,7 @@
 /// Pages secondaires : défi de l'Avent, programme, rapport, aide, classement, corps et cardio.
 library;
 
+import 'nearby.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -1052,6 +1053,30 @@ class _RankViewState extends State<RankView> {
             }(),
         ]),
         if (friends.isEmpty) CardBox(margin: const EdgeInsets.only(top: 14), child: EmptyIl('podium', '', i.t('ilFriends'))),
+        const SizedBox(height: 14),
+        Material(
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          color: rc.accent,
+          child: InkWell(
+            onTap: () => openNearby(context),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                Icon(Icons.bluetooth_searching_rounded, color: rc.onAccent, size: 32),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(i.fe('Échanger à proximité', 'Swap nearby'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: rc.onAccent)),
+                    Text(i.fe('Avec ton pote à côté, en Bluetooth, sans internet', 'With your friend next to you, over Bluetooth, no internet'),
+                        style: TextStyle(fontSize: 13, color: rc.onAccent.withValues(alpha: .9))),
+                  ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: rc.onAccent),
+              ]),
+            ),
+          ),
+        ),
         Header(i.t('shareTitle')),
         CardBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1103,6 +1128,12 @@ class _RankViewState extends State<RankView> {
             }
           },
           child: Text(i.t('addRank')),
+        ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: () => scanFriendQr(context),
+          icon: const Icon(Icons.qr_code_scanner_rounded),
+          label: Text(i.fe("Scanner le QR code d'un pote", "Scan a friend's QR code")),
         ),
         Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 0), child: Text(i.t('honor'), style: TextStyle(fontSize: 13, color: rc.label3))),
       ];

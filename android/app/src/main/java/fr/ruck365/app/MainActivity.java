@@ -45,6 +45,7 @@ public class MainActivity extends FlutterActivity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private String initialGo;
     private String pendingGpx;
+    private final NearbyRank nearby = new NearbyRank(this, this::send);
     private static final int PICK_GPX = 41;
 
     @Override
@@ -128,6 +129,13 @@ public class MainActivity extends FlutterActivity {
             case "corosState": return bridge.corosState();
             case "pickGpx": bridge.pickGpx(); return null;
             case "locStart": bridge.locStart(); return null;
+            case "nbStart": ui.post(() -> nearby.start(s.apply(0), s.apply(1))); return null;
+            case "nbCode": ui.post(() -> nearby.setCode(s.apply(0))); return null;
+            case "nbStop": ui.post(() -> nearby.stop()); return null;
+            case "nbRequest": ui.post(() -> nearby.request(s.apply(0))); return null;
+            case "nbAnswer": ui.post(() -> nearby.answer(s.apply(0), b.test(1))); return null;
+            case "nbBluetooth": ui.post(() -> nearby.askBluetooth()); return null;
+            case "scanQr": ui.post(this::scanQr); return null;
             case "locStop": bridge.locStop(); return null;
             case "corosConnect": bridge.corosConnect(s.apply(0) == null ? "" : s.apply(0)); return null;
             case "corosDisconnect": bridge.corosDisconnect(); return null;
@@ -277,6 +285,10 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void onRequestPermissionsResult(int code, @NonNull String[] perms, @NonNull int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+        if (code == NearbyRank.PERM_CODE) {
+            nearby.onPermResult(res);
+            return;
+        }
         if (code != 8) return;
         boolean ok = false;
         for (int r : res) ok |= r == PackageManager.PERMISSION_GRANTED;
@@ -287,11 +299,29 @@ public class MainActivity extends FlutterActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == NearbyRank.BT_CODE) nearby.onBtResult();
         if (requestCode == PICK_GPX && resultCode == RESULT_OK && data != null && data.getData() != null) readGpx(data.getData(), false);
+    }
+
+    /** QR code d'un pote, lu par le scanner de Google Play services (sans autorisation caméra). */
+    private void scanQr() {
+        try {
+            com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions o =
+                    new com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
+                            .setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_QR_CODE)
+                            .build();
+            com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(this, o).startScan()
+                    .addOnSuccessListener(bc -> send("qrScan", bc.getRawValue()))
+                    .addOnCanceledListener(() -> send("qrScan", ""))
+                    .addOnFailureListener(e -> send("qrErr", String.valueOf(e.getMessage())));
+        } catch (Exception e) {
+            send("qrErr", String.valueOf(e.getMessage()));
+        }
     }
 
     @Override
     protected void onDestroy() {
+        nearby.stop();
         locEnd();
         Coros.get(this).setListener(null);
         super.onDestroy();

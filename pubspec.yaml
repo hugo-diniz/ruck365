@@ -1,7 +1,7 @@
 name: ruck365
 description: "Ruck 365 : savoir à quel niveau tu es face aux tests militaires."
 publish_to: "none"
-version: 3.6.0+110
+version: 3.7.0+111
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   flutter_svg: ">=2.0.0 <4.0.0"
   flutter_map: ">=7.0.0 <10.0.0"
+  qr_flutter: ">=4.1.0 <5.0.0"
   latlong2: ">=0.9.0 <1.0.0"
 
 dev_dependencies:

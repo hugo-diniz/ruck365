@@ -69,4 +69,7 @@ flutter {
 
 dependencies {
     implementation("androidx.browser:browser:1.8.0")
+    // échange du classement entre téléphones proches, et lecture de QR code
+    implementation("com.google.android.gms:play-services-nearby:19.5.0")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }
