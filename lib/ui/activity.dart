@@ -436,8 +436,10 @@ class _ActivityPageState extends State<ActivityPage> {
                     Divider(height: 1, color: rc.sep),
                     Row(children: [
                       stat(kcal == null ? '–' : i.n(kcal.round()), 'kcal'),
-                      stat(hs == null ? '–' : '${hs.avg}', fr ? 'FC moy.' : 'Avg HR'),
-                      stat(hs == null ? '–' : '${hs.max}', fr ? 'FC max' : 'Max HR'),
+                      if (hs != null) stat('${hs.avg}', fr ? 'FC moy.' : 'Avg HR'),
+                      if (hs != null) stat('${hs.max}', fr ? 'FC max' : 'Max HR'),
+                      if (hs == null && timed && st.elapsed > 0)
+                        stat(st.km > 0 && kcal != null ? i.n((kcal / st.km).round()) : '–', fr ? 'kcal /km' : 'kcal /km'),
                     ]),
                   ],
                 ]),
