@@ -356,7 +356,7 @@ class Gps {
       await f.parent.create(recursive: true);
       await f.writeAsString(jsonEncode(g));
     }
-    idx[sid] = <String, dynamic>{'km': g['km'], 'up': g['up'], 'bb': bboxOf(trackPts(g)), 'n': trackPts(g).length};
+    idx[sid] = <String, dynamic>{'km': g['km'], 'up': g['up'], 'bb': bboxOf(trackPts(g)), 'n': trackPts(g).length, 'be': bestOf(trackPts(g))};
     await matchActivity(sid);
     store!.save();
     tick.value++;
@@ -447,7 +447,7 @@ class Gps {
   /// Après une synchro COROS : tracés des nouvelles séances (5 au plus) et records battus.
   Future<List<String>> autoNew() async {
     final s = store;
-    if (s == null || s.coros['on'] != true) return [];
+    if (s == null || s.coros['on'] != true || !s.f('gps')) return [];
     final from = isoDate(DateTime.now().subtract(const Duration(days: 3)));
     final todo = s.sessions.where((x) => gpsCapable(x) && !idx.containsKey(x['id']) && '${x['date']}'.compareTo(from) >= 0).take(5).toList();
     final prs = <String>[];
@@ -455,7 +455,7 @@ class Gps {
       if (await fetch(x) != null) continue;
       for (final e in effortsOf(x['id'] as String)) {
         final r = rankOf(e);
-        if (r.$1 == 1 && r.$2 > 1) prs.add('${e.seg['name']}');
+        if (r.$1 == 1 && r.$2 > 1 && s.f('segs')) prs.add('${e.seg['name']}');
       }
     }
     return prs;
@@ -647,4 +647,108 @@ Future<bool> fullImport(Store s, String raw) async {
   s.save();
   Gps.I.tick.value++;
   return true;
+}
+
+/* ---------------- meilleurs efforts (1 km, 5 km…) ---------------- */
+
+const bestDists = [1000, 5000, 10000, 21097, 42195];
+
+String bestLabel(int m, bool fr) => switch (m) {
+      1000 => '1 km',
+      5000 => '5 km',
+      10000 => '10 km',
+      21097 => fr ? 'Semi' : 'Half',
+      42195 => 'Marathon',
+      _ => '${m ~/ 1000} km',
+    };
+
+/// Temps le plus court (s) pour couvrir chaque distance de [bestDists] dans la trace.
+Map<String, double> bestOf(List<Pt> p) {
+  final out = <String, double>{};
+  if (p.length < 3 || (p.last.t ?? 0) <= 0) return out;
+  final d = cumDist(p);
+  for (final dist in bestDists) {
+    if (d.last < dist) break;
+    var best = double.infinity;
+    for (var k = 0; k < p.length; k++) {
+      final end = d[k] + dist;
+      if (end > d.last) break;
+      final sec = timeAt(p, d, end) - (p[k].t ?? 0);
+      if (sec > 0 && sec < best) best = sec;
+    }
+    // garde-fou contre un GPS fou : plus rapide que 2:20 /km, on ignore
+    if (best.isFinite && best / (dist / 1000) >= 140) out['$dist'] = (best * 10).round() / 10;
+  }
+  return out;
+}
+
+class BestRow {
+  final int dist;
+  final double sec;
+  final J sess;
+  BestRow(this.dist, this.sec, this.sess);
+}
+
+extension GpsBest on Gps {
+  /// Calcule les meilleurs efforts manquants (tracés enregistrés avant cette fonction).
+  Future<void> ensureBest() async {
+    var changed = false;
+    for (final e in idx.entries.toList()) {
+      final v = e.value;
+      if (v is! Map || v['none'] == true || v['be'] != null) continue;
+      final g = await load(e.key);
+      if (g == null) continue;
+      v['be'] = bestOf(trackPts(g));
+      changed = true;
+    }
+    if (changed) {
+      store!.save();
+      tick.value++;
+    }
+  }
+
+  /// Meilleurs temps sur une distance, pour un type de séance, du plus rapide au plus lent.
+  List<BestRow> bestList(int dist, String kind) {
+    final out = <BestRow>[];
+    for (final e in idx.entries) {
+      final v = e.value;
+      if (v is! Map || v['be'] is! Map) continue;
+      final sec = (v['be'] as Map)['$dist'];
+      if (sec == null) continue;
+      final ss = sessionById(e.key);
+      if (ss == null || kindOf(ss) != kind) continue;
+      out.add(BestRow(dist, numOf(sec).toDouble(), ss));
+    }
+    out.sort((a, b) => a.sec.compareTo(b.sec));
+    return out;
+  }
+
+  /// Types de séances qui ont des meilleurs efforts.
+  List<String> bestKinds() {
+    final ks = <String>{};
+    for (final e in idx.entries) {
+      final v = e.value;
+      if (v is! Map || v['be'] is! Map || (v['be'] as Map).isEmpty) continue;
+      final ss = sessionById(e.key);
+      final k = ss == null ? null : kindOf(ss);
+      if (k != null) ks.add(k);
+    }
+    return [for (final k in gpsKinds) if (ks.contains(k)) k];
+  }
+
+  /// Tous les tracés (pour « Ma carte »), filtrés par type et par date de début.
+  Future<List<(J, J)>> loadAll({String? kind, String? from}) async {
+    final out = <(J, J)>[];
+    for (final e in idx.entries.toList()) {
+      final v = e.value;
+      if (v is! Map || v['none'] == true) continue;
+      final ss = sessionById(e.key);
+      if (ss == null) continue;
+      if (kind != null && kindOf(ss) != kind) continue;
+      if (from != null && '${ss['date']}'.compareTo(from) < 0) continue;
+      final g = await load(e.key);
+      if (g != null) out.add((ss, g));
+    }
+    return out;
+  }
 }

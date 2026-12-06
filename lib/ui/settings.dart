@@ -15,7 +15,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.8.1';
+const appVersion = '3.9.0';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 
@@ -224,11 +224,11 @@ class _SettingsState extends State<_Settings> {
           ]),
           Header(i.fe('Modules', 'Features')),
           Group([
-            SwCell('Ruck Me', s.feat['wallet'] != false, (v) {
+            SwCell('Ruck Me', s.f('wallet'), (v) {
               s.feat['wallet'] = v;
               s.save();
             }),
-            SwCell(i.t('ranking'), s.feat['rank'] != false, (v) {
+            SwCell(i.t('ranking'), s.f('rank'), (v) {
               s.feat['rank'] = v;
               s.save();
             }),

@@ -187,7 +187,7 @@ void startRecord(BuildContext context) {
               'pz': 0,
             };
             s.save();
-            Native.I.call('locStart', ['${s.st['rec']['title']}', true]);
+            Native.I.call('locStart', ['${s.st['rec']['title']}', true, s.f('voice'), s.lang, kind]);
             Navigator.pop(c);
             openRecord(context);
           }),
@@ -222,7 +222,7 @@ class _RecordPageState extends State<RecordPage> {
     final r = recOf(App.read(context));
     if (r != null) {
       // relance le suivi s'il s'est arrêté (app fermée par le système) sans effacer la sortie
-      Native.I.call('locStart', ['${r['title']}', false]);
+      Native.I.call('locStart', ['${r['title']}', false, App.read(context).f('voice'), App.read(context).lang, '${r['kind']}']);
       _reload();
     }
   }

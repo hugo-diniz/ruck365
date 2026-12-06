@@ -136,7 +136,7 @@ class _SessionSheetState extends State<_SessionSheet> {
           SheetBar(isNew ? i.t('newSession') : i.t('editSession'),
               left: i.t('cancel'), onLeft: () => Navigator.pop(context), right: i.t('save'), onRight: _save),
           const SizedBox(height: 8),
-          if (!isNew && (gpsCapable(d) || Gps.I.has(d['id'] as String))) ...[
+          if (!isNew && App.read(context).f('gps') && (gpsCapable(d) || Gps.I.has(d['id'] as String))) ...[
             ActivityCard(d),
             const SizedBox(height: 12),
           ],

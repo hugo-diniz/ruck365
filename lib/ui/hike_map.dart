@@ -243,7 +243,7 @@ class _NavPageState extends State<NavPage> {
     sub = Native.I.events.listen(_event);
     tick = Timer.periodic(const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
     Native.I.call('keepAwake', [true]);
-    Native.I.call('locStart', ['Navigation · ${tr['name']}', true]);
+    Native.I.call('locStart', ['Navigation · ${tr['name']}', true, s.f('voice'), s.lang, 'rando']);
   }
 
   @override

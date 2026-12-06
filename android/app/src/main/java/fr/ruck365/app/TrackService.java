@@ -33,7 +33,9 @@ public class TrackService extends Service {
     static volatile Sink sink;
     static volatile boolean running, paused;
     static volatile String title = "";
-    static volatile long startedAt;
+    static volatile long startedAt, pausedAt, pausedTotal;
+    static volatile boolean voice;
+    static volatile String lang = "fr", kind = "";
 
     private static final String CH = "suivi";
     private static final int NID = 365;
@@ -42,10 +44,19 @@ public class TrackService extends Service {
     private Location last;
     private double dist;
     private long lastNotif;
+    private int lastKm;
+    private long lastKmAt;
+    private android.speech.tts.TextToSpeech tts;
+    private boolean ttsReady;
 
     static File file(Context c) { return new File(c.getFilesDir(), "rec.csv"); }
 
-    static void start(Context c, String t, boolean reset) {
+    static void start(Context c, String t, boolean reset) { start(c, t, reset, false, "fr", ""); }
+
+    static void start(Context c, String t, boolean reset, boolean v, String lg, String k) {
+        voice = v;
+        lang = lg == null ? "fr" : lg;
+        kind = k == null ? "" : k;
         Intent i = new Intent(c, TrackService.class).setAction("start").putExtra("title", t).putExtra("reset", reset);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
         else c.startService(i);
@@ -57,6 +68,12 @@ public class TrackService extends Service {
     }
 
     static void pause(Context c, boolean p) {
+        long now = System.currentTimeMillis();
+        if (p && !paused) pausedAt = now;
+        if (!p && paused && pausedAt > 0) {
+            pausedTotal += now - pausedAt;
+            pausedAt = 0;
+        }
         paused = p;
         if (running) c.startService(new Intent(c, TrackService.class).setAction("refresh"));
     }
@@ -83,7 +100,11 @@ public class TrackService extends Service {
                 dist = 0;
                 last = null;
                 paused = false;
+                pausedAt = 0;
+                pausedTotal = 0;
+                lastKm = 0;
                 startedAt = System.currentTimeMillis();
+                lastKmAt = 0;
             }
         }
         if (startedAt == 0) startedAt = System.currentTimeMillis();
@@ -97,6 +118,14 @@ public class TrackService extends Service {
             return START_NOT_STICKY;
         }
         running = true;
+        if (voice && tts == null) {
+            tts = new android.speech.tts.TextToSpeech(this, st -> {
+                if (st == android.speech.tts.TextToSpeech.SUCCESS && tts != null) {
+                    tts.setLanguage("en".equals(lang) ? Locale.ENGLISH : Locale.FRENCH);
+                    ttsReady = true;
+                }
+            });
+        }
         listen();
         return START_STICKY;
     }
@@ -140,6 +169,40 @@ public class TrackService extends Service {
         }
         long now = System.currentTimeMillis();
         if (now - lastNotif > 10_000) notifyNow();
+        int km = (int) (dist / 1000);
+        if (km > lastKm) {
+            long moving = now - startedAt - pausedTotal;
+            long split = lastKmAt == 0 ? moving : moving - lastKmAt;
+            lastKm = km;
+            lastKmAt = moving;
+            announce(km, moving / 1000, split / 1000);
+        }
+    }
+
+    /** Coach vocal : annonce à chaque kilomètre (temps total et dernier kilomètre). */
+    private void announce(int km, long sec, long split) {
+        if (!voice || !ttsReady || tts == null) return;
+        boolean en = "en".equals(lang);
+        String total = dur(sec, en), last = dur(split, en);
+        String msg;
+        if ("velo".equals(kind)) {
+            double kmh = split > 0 ? 3600.0 / split : 0;
+            msg = en ? String.format(Locale.ENGLISH, "%d kilometres. Time %s. Last kilometre at %.0f kilometres per hour.", km, total, kmh)
+                    : String.format(Locale.FRENCH, "%d kilomètre%s. Temps %s. Dernier kilomètre à %.0f kilomètres heure.", km, km > 1 ? "s" : "", total, kmh);
+        } else {
+            msg = en ? String.format(Locale.ENGLISH, "%d kilometre%s. Time %s. Last kilometre in %s.", km, km > 1 ? "s" : "", total, last)
+                    : String.format(Locale.FRENCH, "%d kilomètre%s. Temps %s. Dernier kilomètre en %s.", km, km > 1 ? "s" : "", total, last);
+        }
+        tts.speak(msg, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "km" + km);
+    }
+
+    private static String dur(long s, boolean en) {
+        long h = s / 3600, m = s % 3600 / 60, x = s % 60;
+        StringBuilder b = new StringBuilder();
+        if (h > 0) b.append(h).append(en ? " hours " : " heures ");
+        if (m > 0) b.append(m).append(en ? " minutes " : " minutes ");
+        if (h == 0) b.append(x).append(en ? " seconds" : " secondes");
+        return b.toString().trim();
     }
 
     private void notifyNow() {
@@ -180,6 +243,11 @@ public class TrackService extends Service {
         running = false;
         paused = false;
         startedAt = 0;
+        if (tts != null) {
+            tts.shutdown();
+            tts = null;
+            ttsReady = false;
+        }
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);
         else stopForeground(true);
         stopSelf();
@@ -187,6 +255,11 @@ public class TrackService extends Service {
 
     @Override
     public void onDestroy() {
+        if (tts != null) {
+            tts.shutdown();
+            tts = null;
+            ttsReady = false;
+        }
         try {
             if (lm != null) lm.removeUpdates(l);
         } catch (Exception ignored) {}

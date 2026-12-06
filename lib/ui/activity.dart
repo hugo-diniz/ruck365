@@ -2,6 +2,7 @@
 /// graphique allure + altitude, kilomètres, segments) et création d'un segment.
 library;
 
+import 'insights_ui.dart' show ActivityBest;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -187,7 +188,7 @@ class _ActivityCardState extends State<ActivityCard> {
         final ll = [for (final x in p) LatLng(x.lat, x.lon)];
         final st = actStats(g!);
         final k = kindOf(widget.sess);
-        final eff = Gps.I.effortsOf(sid);
+        final eff = context.store.f('segs') ? Gps.I.effortsOf(sid) : <Effort>[];
         final prs = eff.where((e) => Gps.I.rankOf(e).$1 == 1 && Gps.I.rankOf(e).$2 > 1).length;
         final style = mapStyleOf(context.store, ll.isEmpty ? null : ll.first);
         return Material(
@@ -307,7 +308,7 @@ class _ActivityPageState extends State<ActivityPage> {
     final k = kindOf(sess);
     final timed = p.length > 1 && (p.last.t ?? 0) > 0;
     final sp = splits(g!);
-    final eff = Gps.I.effortsOf(widget.sid);
+    final eff = s.f('segs') ? Gps.I.effortsOf(widget.sid) : <Effort>[];
     final style = mapStyleOf(s, ll.isEmpty ? null : ll.first);
     final mapH = MediaQuery.of(context).size.height * .44;
     final top = MediaQuery.of(context).padding.top;
@@ -315,8 +316,8 @@ class _ActivityPageState extends State<ActivityPage> {
     final hl = hilite == null ? null : [for (final x in slice(p, d, hilite!.$1, hilite!.$2)) LatLng(x.lat, x.lon)];
     final kg = ((sess['efforts'] as List).firstOrNull as Map?)?['kg'];
     final fx = k == null ? null : Catalog.I.fx[k];
-    final hs = hrStats(p, s);
-    final kcal = kcalOf(p, bw: numOf(s.me['bw'] ?? 75).toDouble(), load: k == 'ruck' ? numOf(kg).toDouble() : 0, kind: k);
+    final hs = s.f('hr') ? hrStats(p, s) : null;
+    final kcal = !s.f('kcal') ? null : kcalOf(p, bw: numOf(s.me['bw'] ?? 75).toDouble(), load: k == 'ruck' ? numOf(kg).toDouble() : 0, kind: k);
 
     Widget stat(String v, String l) => Expanded(
           child: Padding(
@@ -470,8 +471,9 @@ class _ActivityPageState extends State<ActivityPage> {
                     }),
                 ]),
               ],
+              if (s.f('best')) ActivityBest(widget.sid, k),
               const SizedBox(height: 12),
-              if (timed && st.km > .2)
+              if (timed && st.km > .2 && s.f('segs'))
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: rc.accent),
                   onPressed: () => Navigator.of(context)

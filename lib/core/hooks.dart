@@ -32,7 +32,7 @@ class Hooks {
   void run() {
     final st = s;
     if (st == null) return;
-    final auto = adventAuto(st);
+    final auto = st.f('advent') ? adventAuto(st) : <int>[];
     if (auto.isNotEmpty) {
       st.save();
       final fr = st.lang == 'fr';

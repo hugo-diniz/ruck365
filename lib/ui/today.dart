@@ -201,7 +201,7 @@ class TodayView extends StatelessWidget {
             ),
           ],
         ])),
-        const RecordButton(),
+        if (s.f('gps')) const RecordButton(),
         if (s.routine['on'] == true) const RoutineCard(),
         if (pg.on && pp.n < pp.tot) const Padding(padding: EdgeInsets.only(top: 12), child: ProgCell()),
         if (cxH)
@@ -209,8 +209,8 @@ class TodayView extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12),
             child: Group([Cell(title: 'COROS', sub: corosChips(context), chevron: true, onTap: () => corosSheet(context))]),
           ),
-        if (s.feat['wallet'] != false) const WalletCardSmall(),
-        if (dec) ...[
+        if (s.f('wallet')) const WalletCardSmall(),
+        if (dec && s.f('advent')) ...[
           Header(i.t('advent')),
           Container(
             decoration: BoxDecoration(

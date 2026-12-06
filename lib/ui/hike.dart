@@ -1,6 +1,7 @@
 /// Onglet Rando : mes traces (GPX ou COROS) et fiche de trace avec carte, profil, km par km et météo.
 library;
 
+import 'insights_ui.dart';
 import 'record.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -142,7 +143,7 @@ class _HikeViewState extends State<HikeView> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SheetBar(i.fe('Ajouter une trace', 'Add a track'), right: i.t('done'), onRight: () => Navigator.pop(c)),
           const SizedBox(height: 8),
-          Group([
+          if (s.f('gps')) Group([
             Cell(
               lead: Icon(Icons.fiber_manual_record_rounded, color: const Color(0xFFFF3B30)),
               title: i.fe('Enregistrer une sortie GPS', 'Record a GPS outing'),
@@ -262,11 +263,12 @@ class _HikeViewState extends State<HikeView> {
         };
       });
     final km = all.fold<double>(0, (a, t) => a + numOf(t['km'])), up = all.fold<double>(0, (a, t) => a + numOf(t['up']));
-    final segs = pane == 'segs';
+    if (pane == 'segs' && !s.f('segs') || pane == 'heat' && !s.f('heat')) pane = 'tracks';
+    final segs = pane != 'tracks';
     return RPage(
       title: i.fe('Rando', 'Hiking'),
       actions: [
-        IconBtn(Icons.search_rounded, i.fe('Rechercher', 'Search'), () => setState(() => search = !search)),
+        if (pane != 'heat') IconBtn(Icons.search_rounded, i.fe('Rechercher', 'Search'), () => setState(() => search = !search)),
         if (!segs) PopupMenuButton<String>(
           tooltip: i.fe('Trier', 'Sort'),
           icon: Icon(Icons.swap_vert_rounded, size: 27, color: rc.accent),
@@ -288,11 +290,16 @@ class _HikeViewState extends State<HikeView> {
         if (!segs) IconBtn(Icons.add_rounded, i.fe('Ajouter', 'Add'), _add),
       ],
       children: [
-        Padding(
+        if (s.f('segs') || s.f('heat'))
+          Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Seg<String>([('tracks', i.fe('Traces', 'Tracks')), ('segs', 'Segments')], pane, (v) => setState(() => pane = v)),
+          child: Seg<String>([
+            ('tracks', i.fe('Traces', 'Tracks')),
+            if (s.f('segs')) ('segs', 'Segments'),
+            if (s.f('heat')) ('heat', i.fe('Ma carte', 'My map')),
+          ], pane, (v) => setState(() => pane = v)),
         ),
-        if (search)
+        if (search && pane != 'heat')
           Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -308,7 +315,8 @@ class _HikeViewState extends State<HikeView> {
                   hintStyle: TextStyle(color: rc.label3)),
             ),
           ),
-        if (segs) ...segmentsPane(context, q),
+        if (pane == 'segs') ...segmentsPane(context, q),
+        if (pane == 'heat') const HeatPane(),
         if (!segs && all.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),

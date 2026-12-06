@@ -1053,8 +1053,8 @@ class _RankViewState extends State<RankView> {
             }(),
         ]),
         if (friends.isEmpty) CardBox(margin: const EdgeInsets.only(top: 14), child: EmptyIl('podium', '', i.t('ilFriends'))),
-        const SizedBox(height: 14),
-        Material(
+        if (s.f('nearby')) const SizedBox(height: 14),
+        if (s.f('nearby')) Material(
           borderRadius: BorderRadius.circular(18),
           clipBehavior: Clip.antiAlias,
           color: rc.accent,
@@ -1129,8 +1129,8 @@ class _RankViewState extends State<RankView> {
           },
           child: Text(i.t('addRank')),
         ),
-        const SizedBox(height: 8),
-        TextButton.icon(
+        if (s.f('nearby')) const SizedBox(height: 8),
+        if (s.f('nearby')) TextButton.icon(
           onPressed: () => scanFriendQr(context),
           icon: const Icon(Icons.qr_code_scanner_rounded),
           label: Text(i.fe("Scanner le QR code d'un pote", "Scan a friend's QR code")),

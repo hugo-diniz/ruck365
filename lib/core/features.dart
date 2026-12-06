@@ -930,7 +930,7 @@ List<J> notifPlan(Store s) {
     });
   }
   final na = n['advent'] as Map?;
-  if (na != null && na['on'] == true) {
+  if (na != null && na['on'] == true && s.f('advent')) {
     final (h, m) = hmOf(na['t']);
     p.add({
       'id': 'advent',

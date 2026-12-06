@@ -132,6 +132,9 @@ public class MainActivity extends FlutterActivity {
             case "locStart": ui.post(() -> {
                 locTitle = s.apply(0) == null ? "Ruck 365" : s.apply(0);
                 locReset = b.test(1);
+                locVoice = b.test(2);
+                locLang = s.apply(3) == null ? "fr" : s.apply(3);
+                locKind = s.apply(4) == null ? "" : s.apply(4);
                 locWanted = true;
                 locBegin();
             }); return null;
@@ -229,7 +232,8 @@ public class MainActivity extends FlutterActivity {
     private android.location.LocationListener locL;
     private android.hardware.SensorEventListener headL;
     private boolean locWanted, locReset;
-    private String locTitle = "Ruck 365";
+    private String locTitle = "Ruck 365", locLang = "fr", locKind = "";
+    private boolean locVoice;
     private long lastHead;
 
     private void locBegin() {
@@ -260,7 +264,7 @@ public class MainActivity extends FlutterActivity {
             if (best != null && System.currentTimeMillis() - best.getTime() < 10 * 60_000) sendLoc(best);
             // suivi au premier plan : continue écran éteint (notification « sortie en cours »)
             TrackService.sink = this::sendLoc;
-            if (!TrackService.running || locReset) TrackService.start(this, locTitle, locReset);
+            if (!TrackService.running || locReset) TrackService.start(this, locTitle, locReset, locVoice, locLang, locKind);
             locReset = false;
         } catch (SecurityException e) {
             send("locDenied", null);

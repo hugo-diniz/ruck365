@@ -86,6 +86,29 @@ class Store extends ChangeNotifier {
   List<Map<String, dynamic>> get tests => [for (final s in st['tests'] as List) (s as Map).cast<String, dynamic>()];
   Map<String, dynamic> get feat => st['feat'] as Map<String, dynamic>;
 
+  /// Modules activés par défaut, sauf ceux listés ici.
+  static const featOff = {'rank'};
+
+  /// Dépendances : un module ne marche que si celui dont il dépend est actif.
+  static const featNeeds = {
+    'voice': ['gps'],
+    'segs': ['gps'],
+    'best': ['gps'],
+    'heat': ['gps', 'hike'],
+    'hr': ['gps'],
+    'kcal': ['gps'],
+    'nearby': ['rank'],
+  };
+
+  /// Module actif ? (réglé dans Réglages › Modules)
+  bool f(String k) {
+    for (final n in featNeeds[k] ?? const <String>[]) {
+      if (!f(n)) return false;
+    }
+    final v = feat[k];
+    return v == null ? !featOff.contains(k) : v != false;
+  }
+
   /// Version militaire (barèmes des sélections, onglet Prêt ?, programme 12 semaines) ou civile.
   /// Les comptes d'avant ce choix restent en militaire.
   bool get mil => st['mode'] != 'civ';

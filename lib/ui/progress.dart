@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'insights_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../core/catalog.dart';
@@ -29,13 +30,14 @@ class _ProgressViewState extends State<ProgressView> {
     final sex = s.me['sex'] as String? ?? 'H';
 
     List<Widget> body;
-    if (sub == 'rank' && s.feat['rank'] == false) sub = 'body';
+    if (sub == 'rank' && !s.f('rank')) sub = 'body';
     if (sub == 'rank') {
       body = [const RankView(embedded: true)];
     } else if (sub == 'body') {
-      body = [const BodyView()];
+      body = [if (s.f('form')) const FormCard(), const BodyView()];
     } else if (sub == 'records') {
       body = [
+        if (s.f('best')) const BestEffortsSection(),
         Header(i.t('records')),
         Group(keys.isEmpty
             ? [Empty(Icons.timer_outlined, i.t('noTests'))]
@@ -105,8 +107,8 @@ class _ProgressViewState extends State<ProgressView> {
               ),
           ],
         ),
-        Header(i.t('advent')),
-        Group([
+        if (s.f('advent')) Header(i.t('advent')),
+        if (s.f('advent')) Group([
           Cell(
             title: i.tn('adventSub', (s.advent['done'] as Map).keys.where((k) => '$k'.startsWith('${now.year}-')).length),
             sub: now.month == 12 ? i.t('adventHint') : i.t('adventClosed'),
@@ -125,7 +127,7 @@ class _ProgressViewState extends State<ProgressView> {
           ('body', i.t('body')),
           ('records', i.t('records2')),
           ('badges', i.t('badgesT')),
-          if (s.feat['rank'] != false) ('rank', i.t('ranking')),
+          if (s.f('rank')) ('rank', i.t('ranking')),
         ], sub, (v) => setState(() => sub = v)),
         ...body,
       ],
