@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'core/fmt.dart';
 import 'core/gps.dart';
+import 'core/plan.dart';
 import 'core/hike.dart';
 import 'core/store.dart';
 import 'main.dart';
@@ -84,6 +85,28 @@ Future<void> main() async {
   if (q['accent'] != null) store.st['accent'] = q['accent'];
   if (q['mode'] != null) store.st['mode'] = q['mode'];
   if (q['rank'] != null) (store.st['feat'] as Map)['rank'] = true;
+  if (q['plan'] != null) {
+    Plan.create(store, {
+      'target': '2027-08-02',
+      'kind': 'tests',
+      'level': 1,
+      'days': [1, 3, 5, 6],
+      'dur': 60,
+      'gear': {'bar': true, 'gym': false, 'pool': false, 'bag': true, 'kg': 15},
+      'inj': <String>[],
+      'track': 'inf',
+    });
+    final pl = Plan(store);
+    store.st['plan']['start'] = isoDate(mondayOf(DateTime.now()).subtract(const Duration(days: 14)));
+    // semaine 1 faite, une séance ratée la semaine dernière
+    for (final x in Plan(store).week(0, withCarry: false).sessions) {
+      (store.st['sessions'] as List).add({...pl.preset(x, 'fr'), 'id': 'pl${x.key}', 'date': isoDate(x.date), 'rpe': 6, 'notes': ''});
+    }
+    final w1 = Plan(store).week(1, withCarry: false).sessions;
+    for (final x in w1.skip(1)) {
+      (store.st['sessions'] as List).add({...pl.preset(x, 'fr'), 'id': 'pl${x.key}', 'date': isoDate(x.date), 'rpe': 6, 'notes': ''});
+    }
+  }
   if (q['fresh'] != null) {
     store.fresh = true;
     store.st['onboarded'] = false;
