@@ -424,7 +424,6 @@ class Plan {
       }
       if (out.length > 2) out.removeRange(2, out.length);
     }
-    var n = 0;
     final cnt = {for (final x in slots) x.$1: 0};
     for (final (slot, its0, isKey) in slots) {
       cnt[slot] = cnt[slot]! + 1;
@@ -434,7 +433,6 @@ class Plan {
       if (dur <= 45 && slot != 'xm') its = [for (final it in its) [it[0], ...Prog.light(it.sublist(1))]];
       final key = 'P$w-$slot${cnt[slot]! > 1 ? cnt[slot] : ''}';
       out.add(PSess(key, slot, w, its, isKey, monday)..light = dl || rep >= 5);
-      n++;
     }
     _schedule(out, monday);
     _status(out, w);

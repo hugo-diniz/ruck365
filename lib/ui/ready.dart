@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/plan.dart';
 import 'plan_ui.dart';
+import '../core/features.dart' show Prog;
 import '../core/catalog.dart';
 import '../core/i18n.dart';
 import '../core/logic.dart';

@@ -10,7 +10,6 @@ import '../core/content.dart';
 import '../core/features.dart';
 import '../core/fmt.dart';
 import '../core/plan.dart';
-import '../core/store.dart';
 import 'art.dart';
 import 'kit.dart';
 import 'pages.dart' show ProgView, HelpView;
@@ -469,7 +468,6 @@ class _PlanViewState extends State<PlanView> {
   }
 
   Widget _intro(BuildContext context) {
-    final rc = context.rc;
     final i = context.i;
     final fr = i.lang == 'fr';
     final s = context.store;
