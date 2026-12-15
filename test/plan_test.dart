@@ -1,0 +1,123 @@
+// Plan jusqu'à la date des tests : phases, contenu, contre-temps, pause, validation automatique.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ruck365/core/catalog.dart';
+import 'package:ruck365/core/content.dart';
+import 'package:ruck365/core/fmt.dart';
+import 'package:ruck365/core/plan.dart';
+import 'package:ruck365/core/store.dart';
+
+Store mk({List<int> days = const [1, 3, 5, 6], Map<String, dynamic>? gear, int weeksBack = 0, String track = 'inf'}) {
+  final s = Store();
+  s.st['me']['goal'] = track;
+  s.st['mode'] = 'mil';
+  final now = DateTime.now();
+  Plan.create(s, {
+    'target': isoDate(now.add(const Duration(days: 33 * 7 + 3))),
+    'kind': 'tests',
+    'level': 1,
+    'days': days,
+    'dur': 60,
+    'gear': gear ?? {'bar': true, 'gym': false, 'pool': false, 'bag': true, 'kg': 15},
+    'inj': <String>[],
+    'track': track,
+  });
+  if (weeksBack > 0) s.st['plan']['start'] = isoDate(mondayOf(now).subtract(Duration(days: 7 * weeksBack)));
+  return s;
+}
+
+void main() {
+  Catalog.fromJson(jsonDecode(File('assets/data/catalog.json').readAsStringSync()) as Map<String, dynamic>);
+  Content.fromJson(jsonDecode(File('assets/data/content.json').readAsStringSync()) as Map<String, dynamic>,
+      jsonDecode(File('assets/data/moves.json').readAsStringSync()) as Map<String, dynamic>);
+
+  test('phases jusqu\'à la date, bilan au départ, affûtage avant le jour J', () {
+    final pl = Plan(mk());
+    expect(pl.targetWeek, inInclusiveRange(32, 34));
+    expect(pl.phaseOf(0), 'fond');
+    expect(pl.phaseOf(pl.lastNormal), 'spe');
+    expect(pl.phaseOf(pl.targetWeek - 1), 'taper');
+    expect(pl.phaseOf(pl.targetWeek), 'day');
+    expect(pl.week(0).bilan, 'start');
+    // au moins 3 bilans sur le plan
+    var n = 0;
+    for (var w = 0; w <= pl.lastNormal; w++) {
+      if (pl.week(w, withCarry: false).bilan != null) n++;
+    }
+    expect(n, greaterThanOrEqualTo(3));
+  });
+
+  test('une séance par jour dispo, clés uniques, jours choisis', () {
+    final pl = Plan(mk(days: [2, 4, 6, 7]));
+    for (final w in [0, 5, 12, 20, 28]) {
+      final wk = pl.week(w, withCarry: false);
+      expect(wk.sessions.length, 4, reason: 'semaine $w');
+      expect(wk.sessions.map((x) => x.key).toSet().length, 4);
+      for (final x in wk.sessions) {
+        expect([2, 4, 6, 7], contains(x.date.weekday));
+      }
+    }
+    // semaine chargée : 2 séances clés
+    pl.setBusy(3, true);
+    final b = pl.week(3, withCarry: false);
+    expect(b.sessions.length, 2);
+    expect(b.sessions.every((x) => x.keyS), isTrue);
+  });
+
+  test('matériel : sans barre ni salle, pas de tractions ni de poulie', () {
+    final pl = Plan(mk(gear: {'bar': false, 'gym': false, 'pool': false, 'bag': false, 'kg': 0}));
+    for (var w = 0; w <= pl.lastNormal; w++) {
+      for (final x in pl.week(w, withCarry: false).sessions) {
+        for (final it in x.items) {
+          expect(['tra', 'trs', 'trx', 'pou', 'poux'], isNot(contains(it[0])), reason: '${x.key} ${it[0]}');
+        }
+      }
+    }
+  });
+
+  test('séance clé ratée la semaine passée : reprise cette semaine', () {
+    final s = mk(weeksBack: 1);
+    final pl = Plan(s);
+    final prev = pl.week(0, withCarry: false);
+    expect(prev.sessions.where((x) => x.keyS && x.state == 'missed'), isNotEmpty);
+    final cur = pl.week(1);
+    expect(cur.sessions.where((x) => x.carried), isNotEmpty);
+    expect(cur.sessions.length, lessThanOrEqualTo(4));
+  });
+
+  test('pause de 10 jours : semaine de reprise et plan resserré', () {
+    final s = mk(weeksBack: 3);
+    final pl = Plan(s);
+    final before = pl.posOf(pl.lastNormal);
+    s.st['plan']['pause'] = {'from': isoDate(DateTime.now().subtract(const Duration(days: 10))), 'why': 'sick'};
+    expect(pl.paused, isTrue);
+    pl.resume();
+    expect(pl.paused, isFalse);
+    final segs = Plan(s).segs;
+    expect(segs.last['rep'], greaterThanOrEqualTo(10));
+    final w = (segs.last['w'] as num).toInt();
+    expect(Plan(s).week(w, withCarry: false).reprise, isTrue);
+    // on finit toujours le programme à temps
+    expect(Plan(s).posOf(Plan(s).lastNormal), closeTo(before, 1e-9));
+  });
+
+  test('validation automatique par une course enregistrée', () {
+    final s = mk(weeksBack: 1);
+    final pl = Plan(s);
+    final run = pl.week(1, withCarry: false).sessions.firstWhere((x) => x.cat == 'run', orElse: () => pl.week(0, withCarry: false).sessions.firstWhere((x) => x.cat == 'run'));
+    (s.st['sessions'] as List).add({
+      'id': 'c1',
+      'date': isoDate(run.date),
+      'title': 'Footing · COROS',
+      'efforts': [
+        {'t': 'course', 'km': 9, 'min': 60}
+      ],
+      'ext': 'coros:1',
+    });
+    expect(pl.autoMatch(), isTrue);
+    final again = Plan(s).week(run.week, withCarry: false).sessions.firstWhere((x) => x.key == run.key);
+    expect(again.state, 'done');
+  });
+}

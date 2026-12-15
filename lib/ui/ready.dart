@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/plan.dart';
+import 'plan_ui.dart';
 import '../core/catalog.dart';
 import '../core/i18n.dart';
 import '../core/logic.dart';
@@ -144,7 +146,8 @@ class _ReadyViewState extends State<ReadyView> {
           ]),
         ),
         const SizedBox(height: 14),
-        const ProgCell(),
+        const PlanCell(),
+        if (Prog(s).on && !Plan(s).on) ...[const SizedBox(height: 10), const ProgCell()],
         const SizedBox(height: 10),
         Group([
           Cell(

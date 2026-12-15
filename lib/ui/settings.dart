@@ -15,7 +15,7 @@ import 'more_sheets.dart';
 import 'pages.dart';
 import 'kit.dart';
 
-const appVersion = '3.9.1';
+const appVersion = '4.0.0';
 
 Future<void> settingsSheet(BuildContext context) => openSheet(context, (c) => const _Settings());
 

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'core/plan.dart';
+import 'ui/plan_ui.dart';
 import 'ui/record.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -82,7 +84,7 @@ void goView(String v) {
     case 'wallet':
       nav.push(MaterialPageRoute(builder: (_) => const WalletPage()));
     case 'prog':
-      nav.push(MaterialPageRoute(builder: (_) => const Scaffold(body: ProgView())));
+      nav.push(MaterialPageRoute(builder: (_) => Scaffold(body: Plan(App.read(nav.context)).on ? const PlanView() : const ProgView())));
     case 'report':
       nav.push(MaterialPageRoute(builder: (_) => const Scaffold(body: ReportView())));
     case 'help':

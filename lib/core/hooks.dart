@@ -2,6 +2,7 @@
 /// COROS déjà connues (pour la synchro en arrière-plan) et sauvegarde hebdomadaire.
 library;
 
+import 'plan.dart';
 import 'gps.dart' show fullExport;
 import 'dart:async';
 import 'dart:convert';
@@ -32,6 +33,10 @@ class Hooks {
   void run() {
     final st = s;
     if (st == null) return;
+    if (Plan(st).autoMatch()) {
+      st.save();
+      onToast?.call(st.lang == 'fr' ? 'Séance du plan validée avec ta sortie ✓' : 'Plan session validated with your outing ✓');
+    }
     final auto = st.f('advent') ? adventAuto(st) : <int>[];
     if (auto.isNotEmpty) {
       st.save();

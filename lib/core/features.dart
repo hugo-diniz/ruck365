@@ -2,6 +2,7 @@
 /// classement, notifications et widget. Portée de la v2 sans changer les règles.
 library;
 
+import 'plan.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -911,8 +912,26 @@ List<J> notifPlan(Store s) {
     }
   }
   final pg = Prog(s);
-  final nx = pg.on ? pg.next() : null;
+  final pln = Plan(s);
+  final nx = pg.on && !pln.on ? pg.next() : null;
   final np = n['prog'] as Map;
+  final px = pln.on && !pln.paused ? pln.nextSession() : null;
+  if (np['on'] == true && px != null) {
+    final (h, m) = hmOf(np['t']);
+    final fr = s.lang == 'fr';
+    p.add({
+      'id': 'prog',
+      'rc': 4,
+      'h': h,
+      'm': m,
+      'days': dayMask([for (final d in pln.days) d % 7]),
+      'ch': 'prog',
+      'title': fr ? 'Séance du plan' : 'Plan session',
+      'body': '${px.title(s.lang)} · J-${daysBetween(DateTime.now(), pln.target)}${fr ? '. Pas le temps ? Ouvre la séance › Contre-temps.' : '. No time? Open it › Setback.'}',
+      'skip': 'prog',
+      'go': 'prog'
+    });
+  }
   if (np['on'] == true && nx != null) {
     final (h, m) = hmOf(np['t']);
     final b = (pg.weeks[nx.w] as Map)['b'];

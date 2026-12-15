@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/plan.dart';
+import 'plan_ui.dart';
 import 'record.dart';
 import '../core/catalog.dart';
 import '../core/fmt.dart';
@@ -203,7 +205,10 @@ class TodayView extends StatelessWidget {
         ])),
         if (s.f('gps')) const RecordButton(),
         if (s.routine['on'] == true) const RoutineCard(),
-        if (pg.on && pp.n < pp.tot) const Padding(padding: EdgeInsets.only(top: 12), child: ProgCell()),
+        if (Plan(s).on)
+          const Padding(padding: EdgeInsets.only(top: 12), child: PlanCell())
+        else if (pg.on && pp.n < pp.tot)
+          const Padding(padding: EdgeInsets.only(top: 12), child: ProgCell()),
         if (cxH)
           Padding(
             padding: const EdgeInsets.only(top: 12),
