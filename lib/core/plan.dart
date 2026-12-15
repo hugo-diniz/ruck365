@@ -597,7 +597,10 @@ class Plan {
     var m = 0.0;
     for (final it in x.items) {
       final e = pxEffort(it[0] as String, it.sublist(1));
-      m += numOf(e['min']);
+      var v = numOf(e['min']).toDouble();
+      // renfo : environ 1 min 45 par série, repos compris
+      if (v == 0) v = it.length > 1 && it[1] is num ? (it[1] as num) * 1.75 : 5;
+      m += v;
     }
     return m.round();
   }
