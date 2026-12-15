@@ -414,15 +414,18 @@ class Plan {
           out.add(c);
         }
       }
-      // on retire autant de séances complémentaires que de rattrapages
-      var drop = out.length;
+      // les rattrapages prennent la place des séances complémentaires, jamais celle des séances
+      // clés de la semaine, et on ne dépasse pas le nombre de jours disponibles
+      final nKey = slots.where((x) => x.$3).length;
+      final room = math.max(0, math.min(2, keep - nKey));
+      if (out.length > room) out.removeRange(room, out.length);
+      var drop = math.max(0, slots.length + out.length - keep);
       for (var k = slots.length - 1; k >= 0 && drop > 0; k--) {
         if (!slots[k].$3) {
           slots.removeAt(k);
           drop--;
         }
       }
-      if (out.length > 2) out.removeRange(2, out.length);
     }
     final cnt = {for (final x in slots) x.$1: 0};
     for (final (slot, its0, isKey) in slots) {
