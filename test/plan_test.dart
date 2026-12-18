@@ -140,4 +140,20 @@ void main() {
     expect(isoDate(Plan(s).start), '2027-01-04');
     expect((s.st['plan']['moves'] as Map).isEmpty, isTrue);
   });
+
+  test('fêtes : pas de séance les 24, 25, 31 déc. et 1er janv., semaines allégées', () {
+    final s = mk();
+    s.st['plan'] = null;
+    Plan.create(s, {'start': '2026-12-21', 'target': '2027-08-02', 'days': [1, 3, 4, 5, 6], 'level': 1, 'fetes': true});
+    final pl = Plan(s);
+    for (final w in [0, 1]) {
+      final wk = pl.week(w, withCarry: false);
+      expect(wk.busy, isTrue, reason: 'semaine $w');
+      expect(wk.sessions.length, 2);
+      for (final x in wk.sessions) {
+        expect(['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'], isNot(contains(isoDate(x.date))));
+      }
+    }
+    expect(pl.week(2, withCarry: false).busy, isFalse);
+  });
 }

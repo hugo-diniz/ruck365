@@ -148,6 +148,9 @@ class Plan {
   Map get gear => (p?['gear'] as Map?) ?? const {};
   List<String> get inj => [for (final x in (p?['inj'] as List? ?? const [])) '$x'];
 
+  /// Jours sans entraînement (fêtes, congés…) : les séances vont sur les autres jours dispo.
+  Set<String> get off => {for (final x in (p?['off'] as List? ?? const [])) '$x'};
+
   /// Semaine du jour de l'objectif (index depuis le lundi de départ).
   int get targetWeek => daysBetween(start, mondayOf(target)) ~/ 7;
 
@@ -444,7 +447,14 @@ class Plan {
 
   /// Jours prévus : répartis sur les jours choisis, rattrapages en premier, reports manuels respectés.
   void _schedule(List<PSess> l, DateTime monday) {
-    final ds = days.isEmpty ? [1, 3, 5] : days;
+    final ds0 = days.isEmpty ? [1, 3, 5] : days;
+    final offs = off;
+    final ds1 = [for (final d in ds0) if (!offs.contains(isoDate(monday.add(Duration(days: d - 1))))) d];
+    // tous les jours choisis sont pris : on se rabat sur les autres jours de la semaine
+    final ds = ds1.isNotEmpty
+        ? ds1
+        : [for (var d = 1; d <= 7; d++) if (!offs.contains(isoDate(monday.add(Duration(days: d - 1))))) d];
+    if (ds.isEmpty) ds.addAll(ds0);
     final n = l.length;
     final picks = <int>[];
     if (n <= ds.length) {
@@ -727,7 +737,25 @@ class Plan {
       'pauses': old?['pauses'] ?? <dynamic>[],
       'auto': old?['auto'] ?? <String, dynamic>{},
       'created': old?['created'] ?? isoDate(now),
+      'off': cfg['off'] ?? old?['off'] ?? <dynamic>[],
     };
+    // fêtes de fin d'année : pas d'entraînement les 24, 25, 31 décembre et 1er janvier,
+    // et seulement les séances clés ces semaines-là
+    if (cfg['fetes'] == true) {
+      final pl = s.st['plan'] as Map;
+      final offL = {...(pl['off'] as List? ?? const [])};
+      final busy = {...(pl['busy'] as List? ?? const [])};
+      final t = parseDate('${pl['target']}');
+      for (var y = start.year; y <= t.year; y++) {
+        for (final d in [DateTime(y, 12, 24), DateTime(y, 12, 25), DateTime(y, 12, 31), DateTime(y + 1, 1, 1)]) {
+          if (d.isBefore(start) || d.isAfter(t)) continue;
+          offL.add(isoDate(d));
+          busy.add((daysBetween(start, mondayOf(d)) / 7).floor());
+        }
+      }
+      pl['off'] = offL.toList()..sort();
+      pl['busy'] = busy.toList();
+    }
     // rappels les jours d'entraînement choisis (le format des rappels compte dimanche = 0)
     final np = s.notif['prog'] as Map?;
     if (np != null) np['days'] = [for (final d in cfg['days'] as List) (d as num).toInt() % 7];

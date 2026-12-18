@@ -54,6 +54,8 @@ class _PlanSetupState extends State<PlanSetup> {
   late List<int> days;
   late Map<String, dynamic> gear;
   late List<String> inj;
+  late List<String> off;
+  bool fetes = true;
   late String track;
   int step = 0;
 
@@ -76,6 +78,8 @@ class _PlanSetupState extends State<PlanSetup> {
     dur = numOf(old?['dur'] ?? 60).toInt();
     gear = {'bar': true, 'gym': false, 'pool': false, 'bag': true, 'kg': 15, ...?((old?['gear'] as Map?)?.cast<String, dynamic>())};
     inj = [for (final x in (old?['inj'] as List? ?? const [])) '$x'];
+    off = [for (final x in (old?['off'] as List? ?? const [])) '$x'];
+    fetes = old?['fetes'] ?? true;
     final g = Catalog.I.profile(s.me['goal'] as String? ?? '');
     track = '${old?['track'] ?? (Prog(s).specKinds(g).isNotEmpty ? g.id : '')}';
   }
@@ -233,6 +237,46 @@ class _PlanSetupState extends State<PlanSetup> {
                   ? (fr ? 'Au moins 3 jours conseillés.' : 'At least 3 days advised.')
                   : (fr ? '${days.length} jours : ${math.min(days.length, 6)} séances par semaine au maximum.' : '${days.length} days.'),
               style: TextStyle(fontSize: 13, color: days.length < 3 ? const Color(0xFFFF9500) : rc.label2)),
+          Header(fr ? 'Jours sans entraînement' : 'Days off'),
+          Group([
+            SwitchListTile(
+              value: fetes,
+              activeTrackColor: rc.greenF,
+              title: Text(fr ? 'Fêtes de fin d\'année' : 'Year-end holidays', style: TextStyle(fontSize: 17, color: rc.label)),
+              subtitle: Text(
+                  fr
+                      ? 'Rien les 24, 25, 31 décembre et 1er janvier ; ces deux semaines, seulement les 2 séances clés.'
+                      : 'Nothing on Dec 24, 25, 31 and Jan 1; those two weeks, only the 2 key sessions.',
+                  style: TextStyle(fontSize: 13, color: rc.label2)),
+              onChanged: (v) => setState(() => fetes = v),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Wrap(children: [
+            for (final d in off)
+              Padding(
+                padding: const EdgeInsets.only(right: 6, bottom: 6),
+                child: InputChip(
+                  label: Text(dShortW(parseDate(d), fr) + (fr ? ' ${_mFr[parseDate(d).month]}' : ' ${_mEn[parseDate(d).month]}')),
+                  onDeleted: () => setState(() => off.remove(d)),
+                ),
+              ),
+            ActionChip(
+              avatar: Icon(Icons.event_busy_rounded, size: 18, color: rc.accent),
+              label: Text(fr ? 'Ajouter un jour off' : 'Add a day off'),
+              onPressed: () async {
+                final d = await showDatePicker(
+                  context: context,
+                  initialDate: start.isAfter(DateTime.now()) ? start : DateTime.now(),
+                  firstDate: day0(DateTime.now()),
+                  lastDate: target,
+                );
+                if (d != null && !off.contains(isoDate(d))) setState(() => off = [...off, isoDate(d)]..sort());
+              },
+            ),
+          ]),
+          Text(fr ? 'Congés, famille, garde… les séances passent sur tes autres jours dispo.' : 'Leave, family, duty… sessions move to your other days.',
+              style: TextStyle(fontSize: 13, color: rc.label2)),
           Header(fr ? 'Durée max d\'une séance' : 'Max session length'),
           Seg<int>([(45, '45 min'), (60, '1 h'), (90, '1 h 30')], dur, (v) => setState(() => dur = v)),
         ];
@@ -324,6 +368,8 @@ class _PlanSetupState extends State<PlanSetup> {
               'gear': gear,
               'inj': inj,
               'track': track,
+              'off': off,
+              'fetes': fetes,
             });
             Navigator.pop(context);
             toast(context, fr ? 'Plan prêt jusqu\'au ${dMed(target, true)}' : 'Plan ready until ${dMed(target, false)}');
