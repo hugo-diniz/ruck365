@@ -532,6 +532,9 @@ class Plan {
 
   int get weekNow => weekOf(DateTime.now());
 
+  /// Le plan n'a pas encore commencé.
+  bool get notStarted => day0(DateTime.now()).isBefore(start);
+
   /// Séance du jour, sinon la prochaine à faire (rattrapage compris).
   PSess? nextSession() {
     if (!on) return null;
@@ -697,14 +700,24 @@ class Plan {
 
   /* ---- création ---- */
 
+  /// Prochain lundi (aujourd'hui si on est lundi) : début par défaut d'un plan.
+  static DateTime nextMonday([DateTime? now]) {
+    final t = day0(now ?? DateTime.now());
+    return t.weekday == 1 ? t : mondayOf(t).add(const Duration(days: 7));
+  }
+
   static void create(Store s, J cfg) {
     final now = DateTime.now();
-    final old = s.st['plan'] as Map?;
+    var old = s.st['plan'] as Map?;
+    final keep = old != null && old['on'] == true && old['start'] != null;
+    final start = cfg['start'] != null ? mondayOf(parseDate('${cfg['start']}')) : (keep ? parseDate('${old['start']}') : nextMonday(now));
+    // nouveau départ : les reports, rattrapages et validations rattachés aux anciennes semaines ne valent plus
+    if (keep && isoDate(start) != '${old['start']}') old = null;
     s.st['plan'] = <String, dynamic>{
       ...cfg,
       'on': true,
       'v': 1,
-      'start': isoDate(old != null && old['on'] == true && old['start'] != null ? parseDate('${old['start']}') : mondayOf(now)),
+      'start': isoDate(start),
       'seg': old?['seg'] ?? <dynamic>[],
       'moves': old?['moves'] ?? <String, dynamic>{},
       'skip': old?['skip'] ?? <dynamic>[],

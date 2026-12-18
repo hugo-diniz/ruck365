@@ -120,4 +120,24 @@ void main() {
     final again = Plan(s).week(run.week, withCarry: false).sessions.firstWhere((x) => x.key == run.key);
     expect(again.state, 'done');
   });
+
+  test('début : prochain lundi par défaut, choix d\'un autre lundi', () {
+    final s = mk();
+    s.st['plan'] = null;
+    Plan.create(s, {'target': '2027-08-02', 'days': [1, 3, 5], 'level': 1});
+    final pl = Plan(s);
+    expect(pl.start.weekday, 1);
+    expect(pl.start, Plan.nextMonday());
+    if (DateTime.now().weekday != 1) {
+      expect(pl.notStarted, isTrue);
+      final x = pl.nextSession()!;
+      expect(x.date.isBefore(pl.start), isFalse);
+      expect(x.state, 'todo');
+    }
+    // changer le début repart de zéro (anciens reports effacés)
+    pl.move(pl.week(0).sessions.first, pl.start.add(const Duration(days: 1)));
+    Plan.create(s, {'start': '2027-01-06', 'target': '2027-08-02', 'days': [1, 3, 5], 'level': 1});
+    expect(isoDate(Plan(s).start), '2027-01-04');
+    expect((s.st['plan']['moves'] as Map).isEmpty, isTrue);
+  });
 }
