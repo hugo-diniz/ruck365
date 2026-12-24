@@ -1,6 +1,8 @@
 /// Feuilles de réglage : routine pompes, notifications, COROS, présentation, rapport de plantage, formulaire.
 library;
 
+import '../core/plan.dart';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -156,6 +158,7 @@ class _Notif extends StatefulWidget {
 
 class _NotifState extends State<_Notif> {
   bool allowed = true;
+  Map<String, dynamic>? diag;
   @override
   void initState() {
     super.initState();
@@ -165,7 +168,16 @@ class _NotifState extends State<_Notif> {
   Future<void> _check() async {
     if (!Native.I.available) return;
     final ok = await Native.I.flag('notifAllowed');
-    if (mounted) setState(() => allowed = ok);
+    Map<String, dynamic>? dg;
+    try {
+      dg = (jsonDecode(await Native.I.str('notifDiag')) as Map).cast<String, dynamic>();
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        allowed = ok;
+        diag = dg;
+      });
+    }
   }
 
   @override
@@ -198,6 +210,55 @@ class _NotifState extends State<_Notif> {
             }),
           ]),
         ),
+      if (Native.I.available && diag != null) ...[
+        Header(fr ? 'État des rappels' : 'Reminder status'),
+        Group([
+          _diagCell(context, fr ? 'Autorisation' : 'Permission', diag!['perm'] == true && diag!['enabled'] == true,
+              fr ? 'Ruck 365 peut afficher des notifications' : 'Ruck 365 can show notifications', fr ? 'Autoriser' : 'Allow', () async {
+            await Native.I.call('notifRequest');
+            Future.delayed(const Duration(milliseconds: 1500), _check);
+          }),
+          _diagCell(context, fr ? 'Canal « Séances du plan »' : '“Plan sessions” channel', !((diag!['blocked'] as List?) ?? const []).contains('plan'),
+              fr ? 'Affichage en haut de l\'écran' : 'Heads-up display', fr ? 'Réglages' : 'Settings', () => Native.I.call('notifSettings')),
+          _diagCell(context, fr ? 'À l\'heure pile' : 'On time', diag!['exact'] == true,
+              fr ? 'Sinon, rappels à quelques minutes près' : 'Otherwise within a few minutes', fr ? 'Activer' : 'Enable', () async {
+            await Native.I.call('exactSettings');
+            Future.delayed(const Duration(seconds: 2), _check);
+          }),
+          _diagCell(context, fr ? 'Batterie' : 'Battery', diag!['battery'] == true,
+              fr
+                  ? 'Samsung, Xiaomi, Huawei… peuvent bloquer les rappels : mets Ruck 365 en « Non restreinte »'
+                  : 'Some phones block reminders: set Ruck 365 to “Unrestricted”',
+              fr ? 'Réglages' : 'Settings', () async {
+            await Native.I.call('batterySettings');
+            Future.delayed(const Duration(seconds: 2), _check);
+          }),
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          child: Text(
+              diag!['next'] == null
+                  ? (fr ? '${diag!['n']} rappels programmés.' : '${diag!['n']} reminders scheduled.')
+                  : (fr
+                      ? 'Prochain rappel : ${_when(DateTime.fromMillisecondsSinceEpoch((diag!['next'] as num).toInt()), true)} · ${diag!['nextTitle']}'
+                      : 'Next: ${_when(DateTime.fromMillisecondsSinceEpoch((diag!['next'] as num).toInt()), false)} · ${diag!['nextTitle']}'),
+              style: TextStyle(fontSize: 13, color: rc.label2)),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), foregroundColor: rc.accent),
+          onPressed: () {
+            Native.I.call('notifTest', [
+              'plan',
+              fr ? 'Ruck 365 · test' : 'Ruck 365 · test',
+              fr ? 'Si tu lis ceci, les rappels arrivent bien. 💪' : 'If you can read this, reminders work. 💪'
+            ]);
+            Future.delayed(const Duration(seconds: 2), _check);
+          },
+          icon: const Icon(Icons.notifications_active_outlined),
+          label: Text(fr ? 'Envoyer une notification test' : 'Send a test notification'),
+        ),
+      ],
       Header(i.t('nDaily')),
       Group([
         SwCell(i.t('nDaily'), rem['on'] == true, (v) {
@@ -227,13 +288,13 @@ class _NotifState extends State<_Notif> {
           s.save();
         }),
       ]),
-      Header(i.t('nProg')),
+      Header(Plan(s).on ? (fr ? 'Séances du plan' : 'Plan sessions') : i.t('nProg')),
       Group([
-        SwCell(i.t('nProg'), np['on'] == true, (v) {
+        SwCell(Plan(s).on ? (fr ? 'Rappels du plan' : 'Plan reminders') : i.t('nProg'), np['on'] == true, (v) {
           np['on'] = v;
           s.save();
         }),
-        Padding(
+        if (!Plan(s).on) Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
           child: Row(children: [
             Expanded(child: Text(i.t('nDays'), style: TextStyle(fontSize: 17, color: rc.label))),
@@ -264,7 +325,15 @@ class _NotifState extends State<_Notif> {
           s.save();
         }),
       ]),
-      if (s.prog?['on'] != true)
+      if (Plan(s).on)
+        Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+                fr
+                    ? 'Les jours d\'entraînement de ton plan, à cette heure : la séance du jour avec boutons Commencer / Version courte / Demain, un rattrapage à 20 h 30 si ce n\'est pas fait, la semaine à venir le dimanche à 19 h, les bilans et le compte à rebours.'
+                    : 'Your plan days, at this time: today\'s session with Start / Short / Tomorrow buttons, a catch-up at 8:30 pm, next week on Sunday 7 pm, checks and countdown.',
+                style: TextStyle(fontSize: 13, color: rc.label2)))
+      else if (s.prog?['on'] != true)
         Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text(i.t('nProgOff'), style: TextStyle(fontSize: 13, color: rc.label3))),
       Header(fr ? "Défi de l'Avent" : 'Advent challenge'),
       Group([
@@ -820,4 +889,22 @@ class _OnboardingState extends State<_Onboarding> {
       ),
     );
   }
+}
+
+
+Widget _diagCell(BuildContext context, String t, bool ok, String sub, String fixL, VoidCallback fix) {
+  final rc = context.rc;
+  return Cell(
+    lead: Icon(ok ? Icons.check_circle_rounded : Icons.error_rounded, color: ok ? rc.greenF : const Color(0xFFFF9500)),
+    title: t,
+    sub: sub,
+    trail: ok ? null : TextButton(onPressed: fix, child: Text(fixL)),
+  );
+}
+
+String _when(DateTime d, bool fr) {
+  const df = ['', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+  const de = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  final hm = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  return fr ? '${df[d.weekday]} ${d.day}/${d.month} à $hm' : '${de[d.weekday]} ${d.month}/${d.day} at $hm';
 }

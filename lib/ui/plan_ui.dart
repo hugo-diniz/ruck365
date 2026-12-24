@@ -12,6 +12,7 @@ import '../core/fmt.dart';
 import '../core/plan.dart';
 import 'art.dart';
 import 'kit.dart';
+import 'more_sheets.dart' show notifSheet;
 import 'pages.dart' show ProgView, HelpView;
 import 'sheets.dart';
 import 'tools.dart';
@@ -436,6 +437,21 @@ class _PlanViewState extends State<PlanView> {
         ),
         const SizedBox(height: 12),
         _Timeline(pl),
+        if (!pl.notStarted && ad.done == 0 && !s.sessions.any((x) => '${x['prog'] ?? ''}'.startsWith('P'))) ...[
+          const SizedBox(height: 12),
+          Group([
+            Cell(
+              lead: Icon(Icons.event_repeat_rounded, color: rc.accent),
+              title: fr ? 'Pas encore commencé ?' : 'Not started yet?',
+              sub: fr ? 'Faire démarrer le plan lundi ${Plan.nextMonday().day} ${_mFr[Plan.nextMonday().month]}' : 'Start the plan next Monday',
+              chevron: true,
+              onTap: () {
+                Plan.create(s, {...pl.p!, 'start': isoDate(Plan.nextMonday())});
+                toast(context, fr ? 'Le plan démarre lundi ${Plan.nextMonday().day} ${_mFr[Plan.nextMonday().month]}' : 'The plan starts next Monday');
+              },
+            ),
+          ]),
+        ],
         if (pl.paused) ...[
           const SizedBox(height: 12),
           CardBox(
@@ -517,6 +533,11 @@ class _PlanViewState extends State<PlanView> {
               sub: fr ? 'Début, date des tests, jours, matériel, santé' : 'Start, test date, days, gear, health',
               chevron: true,
               onTap: () => openPlanSetup(context)),
+          Cell(
+              title: fr ? 'Rappels' : 'Reminders',
+              sub: fr ? 'Séance du jour, rattrapage, semaine à venir' : 'Today, catch-up, next week',
+              chevron: true,
+              onTap: () => notifSheet(context)),
           Cell(title: fr ? 'Bien exécuter les épreuves, conseils' : 'Test technique and tips', chevron: true, onTap: () => openPage(context, const HelpView(open: 'prog'))),
           Cell(
             title: fr ? 'Arrêter le plan' : 'Stop the plan',
@@ -1020,4 +1041,31 @@ class PlanCell extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// Action venue d'un bouton de notification : ouvrir la séance, passer en version courte, reporter à demain.
+void planGo(BuildContext context, String act, String key) {
+  final s = App.read(context);
+  final pl = Plan(s);
+  if (!pl.on) return;
+  final fr = s.lang == 'fr';
+  PSess? x;
+  final w = math.max(0, pl.weekNow);
+  for (var k = math.max(0, w - 1); k <= math.min(w + 2, pl.targetWeek) && x == null; k++) {
+    x = pl.week(k).sessions.where((y) => y.key == key).firstOrNull;
+  }
+  openPlan(context);
+  if (x == null) return;
+  final y = x;
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted) return;
+    if (act == 'move') {
+      final t = day0(DateTime.now()).add(const Duration(days: 1));
+      pl.move(y, t);
+      toast(context, fr ? '${y.title('fr')} reportée à demain' : '${y.title('en')} moved to tomorrow');
+      return;
+    }
+    if (act == 'short' && !y.short) pl.setShort(y, true);
+    planSessSheet(context, Plan(s), y);
+  });
 }

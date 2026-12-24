@@ -156,4 +156,36 @@ void main() {
     }
     expect(pl.week(2, withCarry: false).busy, isFalse);
   });
+
+  test('migration : plan v1 sans séance validée → prochain lundi, rappels activés', () {
+    final s = mk(weeksBack: 1);
+    s.st['plan']['v'] = 1;
+    (s.notif['prog'] as Map)['on'] = false;
+    Plan.migrate(s);
+    expect(Plan(s).start, Plan.nextMonday());
+    expect(s.st['plan']['v'], 2);
+    expect((s.notif['prog'] as Map)['on'], isTrue);
+  });
+
+  test('notifications : datées, futures, avec boutons, sautées une fois faites', () {
+    final s = mk(weeksBack: 1);
+    final pl = Plan(s);
+    final n = pl.notifs();
+    expect(n, isNotEmpty);
+    expect(n.length, lessThanOrEqualTo(80));
+    final now = DateTime.now().millisecondsSinceEpoch;
+    expect(n.every((e) => (e['at'] as int) > now), isTrue);
+    expect(n.map((e) => e['rc']).toSet().length, n.length);
+    final sess = n.where((e) => '${e['skip']}'.startsWith('plan:')).toList();
+    if (sess.isNotEmpty) {
+      expect((sess.first['actions'] as List).length, 3);
+      // une fois faite, la séance passe dans les clés à sauter
+      final key = '${sess.first['skip']}'.substring(5);
+      (s.st['sessions'] as List).add({'id': 'z', 'date': isoDate(DateTime.now()), 'title': 'x', 'efforts': [{'t': 'pompes', 'reps': 10}], 'prog': key});
+      expect(Plan(s).doneKeys(), contains(key));
+    }
+    // en pause : seulement « Ça va mieux ? »
+    s.st['plan']['pause'] = {'from': isoDate(DateTime.now())};
+    expect(Plan(s).notifs().every((e) => '${e['id']}'.startsWith('pz')), isTrue);
+  });
 }

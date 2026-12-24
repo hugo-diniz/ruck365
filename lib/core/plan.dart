@@ -10,6 +10,7 @@ import 'catalog.dart';
 import 'content.dart';
 import 'features.dart';
 import 'fmt.dart';
+import 'i18n.dart';
 import 'store.dart';
 
 /* ---------------- dates ---------------- */
@@ -710,6 +711,23 @@ class Plan {
 
   /* ---- création ---- */
 
+  /// Plans créés avant que la validation des séances marche (v1) : si rien n'a pu être validé,
+  /// le plan repart au prochain lundi ; les rappels du plan sont activés.
+  static void migrate(Store s) {
+    final pl = s.st['plan'];
+    if (pl is! Map || pl['on'] != true || numOf(pl['v']) >= 2) return;
+    final p = Plan(s);
+    final nm = nextMonday();
+    final anyDone = s.sessions.any((x) => '${x['prog'] ?? ''}'.startsWith('P'));
+    if (!anyDone && p.start.isBefore(nm)) {
+      create(s, {...pl.cast<String, dynamic>(), 'start': isoDate(nm)});
+    }
+    (s.st['plan'] as Map)['v'] = 2;
+    final np = s.notif['prog'] as Map?;
+    if (np != null) np['on'] = true;
+    s.save();
+  }
+
   /// Prochain lundi (aujourd'hui si on est lundi) : début par défaut d'un plan.
   static DateTime nextMonday([DateTime? now]) {
     final t = day0(now ?? DateTime.now());
@@ -726,7 +744,7 @@ class Plan {
     s.st['plan'] = <String, dynamic>{
       ...cfg,
       'on': true,
-      'v': 1,
+      'v': 2,
       'start': isoDate(start),
       'seg': old?['seg'] ?? <dynamic>[],
       'moves': old?['moves'] ?? <String, dynamic>{},
@@ -758,7 +776,191 @@ class Plan {
     }
     // rappels les jours d'entraînement choisis (le format des rappels compte dimanche = 0)
     final np = s.notif['prog'] as Map?;
-    if (np != null) np['days'] = [for (final d in cfg['days'] as List) (d as num).toInt() % 7];
+    if (np != null) {
+      np['days'] = [for (final d in cfg['days'] as List) (d as num).toInt() % 7];
+      np['on'] = true;
+    }
     s.save();
+  }
+
+  /* ---- notifications ---- */
+
+  /// Clés des séances faites (la notification correspondante ne s'affiche pas).
+  List<String> doneKeys() {
+    final out = <String>[];
+    final w = math.max(0, weekNow);
+    for (var k = math.max(0, w - 1); k <= math.min(w + 2, targetWeek); k++) {
+      for (final x in week(k).sessions) {
+        if (x.state == 'done' || x.state == 'skipped') out.add(x.key);
+      }
+    }
+    return out;
+  }
+
+  String _itemsLine(PSess x, I18n i) {
+    final l = <String>[];
+    for (final it in x.items.take(3)) {
+      final px = (Content.I.px[it[0]] as Map?) ?? const {};
+      l.add('${i.tr(px['n'])} ${pxDesc(it[0] as String, it.sublist(1), i.lang)}');
+    }
+    return l.join(' · ');
+  }
+
+  /// Notifications datées des 14 prochains jours : séance du jour (avec boutons), rattrapage
+  /// le soir, semaine à venir le dimanche, bilan, veille du départ, compte à rebours, pause.
+  List<J> notifs() {
+    final out = <J>[];
+    final np = s.notif['prog'] as Map?;
+    if (!on || np == null || np['on'] != true) return out;
+    final i = I18n(s.lang);
+    final fr = s.lang == 'fr';
+    final (h, m) = hmOf(np['t']);
+    final now = DateTime.now();
+    final today = day0(now);
+    final horizon = today.add(const Duration(days: 14));
+    var rc = 20;
+    int at(DateTime d, int hh, int mm) => DateTime(d.year, d.month, d.day, hh, mm).millisecondsSinceEpoch;
+    void add(String id, DateTime d, int hh, int mm, String title, String body, {String? skip, String go = 'prog', List<J>? actions}) {
+      final t = at(d, hh, mm);
+      if (t <= now.millisecondsSinceEpoch || d.isAfter(horizon) || out.length >= 80) return;
+      out.add({
+        'id': id,
+        'rc': rc++,
+        'at': t,
+        'ch': 'plan',
+        'title': title,
+        'body': body,
+        'skip': skip ?? '',
+        'go': go,
+        if (actions != null) 'actions': actions,
+      });
+    }
+
+    String dl(DateTime d) => 'J-${daysBetween(d, target)}';
+    const cheerFr = [
+      'Une séance de plus vers le jour J.',
+      'Le plus dur, c\'est de commencer. Après, ça roule.',
+      'Régularité avant intensité : fais-la, même pas parfaite.',
+      'Ton futur toi, le jour des tests, te remercie.',
+      'Petit effort aujourd\'hui, grosse différence en août.',
+      'Chaque séance faite, c\'est un point de moins au mental le jour J.',
+    ];
+    const cheerEn = [
+      'One more session towards test day.',
+      'Starting is the hardest part.',
+      'Consistency beats intensity.',
+      'Your test-day self thanks you.',
+    ];
+
+    if (paused) {
+      for (var k = 0; k < 5; k++) {
+        add('pz$k', today.add(Duration(days: 1 + 3 * k)), 18, 0, fr ? 'Ça va mieux ?' : 'Feeling better?',
+            fr
+                ? 'Quand tu es prêt, ouvre ton plan et touche « Je reprends » : reprise en douceur, le plan se recale tout seul.'
+                : 'When ready, open your plan and tap “I\'m back”: gentle return, the plan adjusts itself.');
+      }
+      return out;
+    }
+
+    // veille du départ
+    if (notStarted) {
+      final w0 = week(0);
+      final first = w0.sessions.firstOrNull;
+      add('start', start.subtract(const Duration(days: 1)), 19, 0, fr ? 'Demain, c\'est parti 🚀' : 'Tomorrow it starts 🚀',
+          first == null
+              ? ''
+              : (fr
+                  ? '1re séance ${first.date == start ? 'demain' : 'cette semaine'} : ${first.title(i.lang)}. Cette semaine, fais aussi ton bilan de départ (tes tests). ${dl(start)}.'
+                  : 'First session: ${first.title(i.lang)}. Also do your starting check this week.'));
+    }
+
+    final w0 = math.max(0, weekNow);
+    for (var w = w0; w <= math.min(w0 + 2, targetWeek); w++) {
+      final wk = week(w);
+      // bilan : lundi matin
+      if (wk.bilan != null) {
+        add('bl$w', wk.monday, 8, 0, fr ? '📋 Semaine de bilan' : '📋 Check week',
+            fr
+                ? 'Mesure tes épreuves cette semaine (${Prog(s).bilanKeys().map((k) => i.tr(Catalog.I.tests[k]?.name ?? k)).join(', ')}) et note-les dans l\'app : le plan s\'appuie dessus.'
+                : 'Measure your tests this week and log them: the plan builds on them.');
+      }
+      for (final x in wk.sessions) {
+        if (!(x.state == 'todo' || x.state == 'today' || x.state == 'late')) continue;
+        if (x.date.isBefore(today)) continue;
+        final dur = minutesOf(x) + 15;
+        final acts = <J>[
+          {'l': fr ? 'Commencer' : 'Start', 'go': 'plan:open:${x.key}'},
+          {'l': fr ? 'Version courte' : 'Short version', 'go': 'plan:short:${x.key}'},
+          {'l': fr ? 'Demain' : 'Tomorrow', 'go': 'plan:move:${x.key}'},
+        ];
+        final cheer = fr ? cheerFr[x.date.day % cheerFr.length] : cheerEn[x.date.day % cheerEn.length];
+        add(
+          '${x.key}-a',
+          x.date,
+          h,
+          m,
+          '${x.carried ? (fr ? 'Rattrapage' : 'Catch-up') : (fr ? "Aujourd'hui" : 'Today')} : ${x.title(i.lang)} (~$dur min)',
+          '${_itemsLine(x, i)}\n${fr ? 'Semaine' : 'Week'} ${w + 1} · ${phaseName(wk.phase, fr)} · ${dl(x.date)}. $cheer',
+          skip: 'plan:${x.key}',
+          go: 'plan:open:${x.key}',
+          actions: acts,
+        );
+        if (h < 20) {
+          add(
+            '${x.key}-b',
+            x.date,
+            20,
+            30,
+            fr ? '⏰ Pas encore fait : ${x.title(i.lang)}' : '⏰ Not done yet: ${x.title(i.lang)}',
+            fr
+                ? 'Il reste la soirée : la version courte prend 30 min. Sinon, reporte à demain, le plan s\'adapte.'
+                : 'There\'s still the evening: the short version takes 30 min. Or move it to tomorrow.',
+            skip: 'plan:${x.key}',
+            go: 'plan:open:${x.key}',
+            actions: acts,
+          );
+        }
+      }
+      // dimanche soir : la semaine suivante
+      if (w + 1 <= targetWeek) {
+        final nx = week(w + 1, withCarry: false);
+        final names = [for (final y in nx.sessions) '${fr ? const ['', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][y.date.weekday] : const ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][y.date.weekday]} ${y.title(i.lang)}'];
+        final tags = [
+          if (nx.deload) (fr ? 'allégée' : 'light'),
+          if (nx.bilan != null) (fr ? 'bilan' : 'check'),
+          if (nx.busy) (fr ? 'chargée' : 'busy'),
+        ];
+        final ad = adherence();
+        add(
+          'wk$w',
+          wk.monday.add(const Duration(days: 6)),
+          19,
+          0,
+          '📅 ${fr ? 'Semaine' : 'Week'} ${w + 2} · ${phaseName(nx.phase, fr)}${tags.isEmpty ? '' : ' (${tags.join(', ')})'}',
+          '${names.isEmpty ? phaseTip(nx.phase, fr) : names.join(' · ')}${ad.due > 0 ? '\n${fr ? 'Assiduité' : 'Adherence'} : ${(ad.done / ad.due * 100).round()} % · ${dl(wk.monday.add(const Duration(days: 7)))}' : ''}',
+        );
+      }
+    }
+
+    // compte à rebours
+    final msg = fr
+        ? {
+            100: 'Plus que 100 jours. Le travail de fond paie maintenant : reste régulier.',
+            60: 'J-60 : on entre dans le dur. Sommeil, hydratation, et pas de séance zappée.',
+            30: 'Un mois : phase spécifique, allures de test et simulations. Vise la qualité.',
+            14: 'Deux semaines : tu ne gagneras plus en forme, mais tu peux encore perdre en fraîcheur. Écoute ton corps.',
+            7: 'Dernière semaine : on allège. Prépare tes affaires, repère le lieu, dors bien.',
+            1: 'C\'est demain. Couche-toi tôt, mange léger, échauffe-toi bien. Tu es prêt. 💪',
+          }
+        : {
+            100: '100 days left. Stay consistent.',
+            30: 'One month: test paces and simulations.',
+            7: 'Last week: go lighter, sleep well.',
+            1: 'Tomorrow is the day. Early night, warm up well. You are ready. 💪',
+          };
+    msg.forEach((jd, txt) {
+      add('cd$jd', target.subtract(Duration(days: jd)), 9, 0, '🎯 ${jd == 1 ? (fr ? 'Demain, les tests' : 'Tests tomorrow') : 'J-$jd'}', txt);
+    });
+    return out;
   }
 }

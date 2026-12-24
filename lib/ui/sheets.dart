@@ -43,6 +43,11 @@ class _SessionSheetState extends State<_SessionSheet> {
     if (widget.s != null) {
       // garder les champs inconnus (COROS, Avent, programme…)
       widget.s!.forEach((k, v) => d.putIfAbsent(k, () => v));
+    } else if (widget.preset != null) {
+      // nouvelle séance pré-remplie : garder le lien vers la séance du plan ou du programme
+      widget.preset!.forEach((k, v) {
+        if (!k.startsWith('_')) d.putIfAbsent(k, () => v);
+      });
     }
     title = TextEditingController(text: d['title'] as String);
     notes = TextEditingController(text: d['notes'] as String);

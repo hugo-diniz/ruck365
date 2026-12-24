@@ -31,7 +31,7 @@ import java.util.Locale;
  */
 final class Reminders {
     static final String PREFS = "ruck365";
-    private static final int MAX = 12;
+    private static final int MAX = 90;
 
     private Reminders() { }
 
@@ -53,6 +53,10 @@ final class Reminders {
         for (String[] ch : chs) {
             nm.createNotificationChannel(new NotificationChannel(ch[0], ch[1], NotificationManager.IMPORTANCE_DEFAULT));
         }
+        // séances du plan : notification qui s'affiche en haut de l'écran
+        NotificationChannel pl = new NotificationChannel("plan", fr ? "Séances du plan" : "Plan sessions", NotificationManager.IMPORTANCE_HIGH);
+        pl.setDescription(fr ? "Séance du jour, rattrapage, bilan, semaine à venir" : "Today's session, catch-up, check, next week");
+        nm.createNotificationChannel(pl);
     }
 
     /* ------------------------------------------------------------ plan */
@@ -132,6 +136,12 @@ final class Reminders {
         if (rc < 0) return;
         PendingIntent p = pi(c, rc, o.optString("id"));
         am.cancel(p);
+        long at = o.optLong("at", 0);
+        if (at > 0) {
+            // notification datée (séance du plan…) : une seule fois, si elle est encore à venir
+            if (at > System.currentTimeMillis() + 5000) set(c, am, at, p);
+            return;
+        }
         int days = o.optInt("days", 127);  // bit 0 = dimanche … bit 6 = samedi
         if (days == 0) return;
         Calendar cal = Calendar.getInstance();
@@ -145,7 +155,65 @@ final class Reminders {
             if (cal.getTimeInMillis() > now && (days & (1 << dow)) != 0) break;
             cal.add(Calendar.DAY_OF_YEAR, 1);
         }
-        am.setWindow(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), 10 * 60 * 1000L, p);
+        set(c, am, cal.getTimeInMillis(), p);
+    }
+
+    /**
+     * Programme l'alarme pour qu'elle sonne même téléphone en veille (Doze) : à la minute près si
+     * Android autorise les alarmes exactes pour l'app, sinon à quelques minutes près.
+     */
+    private static void set(Context c, AlarmManager am, long t, PendingIntent p) {
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+                return;
+            }
+        } catch (SecurityException ignored) { }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+    }
+
+    /** État des notifications, pour l'écran « Ça ne marche pas ? ». */
+    static String diag(Context c) {
+        try {
+            JSONObject o = new JSONObject();
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            boolean perm = Build.VERSION.SDK_INT < 33
+                    || c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            o.put("perm", perm);
+            o.put("enabled", nm == null || nm.areNotificationsEnabled());
+            JSONArray off = new JSONArray();
+            if (nm != null && Build.VERSION.SDK_INT >= 26) {
+                channels(c);
+                for (NotificationChannel ch : nm.getNotificationChannels())
+                    if (ch.getImportance() == NotificationManager.IMPORTANCE_NONE) off.put(ch.getId());
+            }
+            o.put("blocked", off);
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            o.put("exact", Build.VERSION.SDK_INT < 31 || (am != null && am.canScheduleExactAlarms()));
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            o.put("battery", pm == null || pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+            JSONArray a = plan(c);
+            o.put("n", a.length());
+            long next = Long.MAX_VALUE;
+            String nextT = "";
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject e = a.optJSONObject(i);
+                if (e == null) continue;
+                long t = e.optLong("at", 0);
+                if (t > now && t < next) {
+                    next = t;
+                    nextT = e.optString("title");
+                }
+            }
+            if (next != Long.MAX_VALUE) {
+                o.put("next", next);
+                o.put("nextTitle", nextT);
+            }
+            return o.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
     }
 
     /* ------------------------------------------------------------ état du jour */
@@ -170,6 +238,13 @@ final class Reminders {
                 String wk = String.format(Locale.ROOT, "%04d-W%02d", n.getWeekYear(), n.get(Calendar.WEEK_OF_YEAR));
                 return wk.equals(s.optString("week")) && s.optBoolean("weekOk", false);
             }
+            if (cond.startsWith("plan:")) {
+                // séance du plan déjà faite (ou sautée, reportée)
+                JSONArray d = s.optJSONArray("planDone");
+                if (d == null) return false;
+                for (int i = 0; i < d.length(); i++) if (cond.substring(5).equals(d.optString(i))) return true;
+                return false;
+            }
             if (!today().equals(s.optString("date"))) return false;
             return s.optBoolean(cond, false);
         } catch (Exception e) {
@@ -180,6 +255,10 @@ final class Reminders {
     /* ------------------------------------------------------------ affichage */
 
     static void show(Context c, int nid, String channel, String title, String body, String go) {
+        show(c, nid, channel, title, body, go, null);
+    }
+
+    static void show(Context c, int nid, String channel, String title, String body, String go, JSONArray actions) {
         if (Build.VERSION.SDK_INT >= 33
                 && c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
@@ -198,6 +277,21 @@ final class Reminders {
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setContentIntent(tap)
                 .setAutoCancel(true);
+        if ("plan".equals(channel)) b.setCategory(Notification.CATEGORY_REMINDER);
+        // boutons : Commencer, Version courte, Demain… (ouvrent l'app sur la bonne action)
+        if (actions != null) {
+            for (int k = 0; k < actions.length() && k < 3; k++) {
+                JSONObject a = actions.optJSONObject(k);
+                if (a == null) continue;
+                Intent ai = new Intent(c, MainActivity.class);
+                ai.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                ai.putExtra("go", a.optString("go"));
+                ai.setAction("fr.ruck365.app.ACT_" + nid + "_" + k);
+                PendingIntent ap = PendingIntent.getActivity(c, 5000 + nid * 4 + k, ai,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                b.addAction(new Notification.Action.Builder(null, a.optString("l"), ap).build());
+            }
+        }
         nm.notify(nid, b.build());
     }
 }

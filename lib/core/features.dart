@@ -915,23 +915,7 @@ List<J> notifPlan(Store s) {
   final pln = Plan(s);
   final nx = pg.on && !pln.on ? pg.next() : null;
   final np = n['prog'] as Map;
-  final px = pln.on && !pln.paused ? pln.nextSession() : null;
-  if (np['on'] == true && px != null) {
-    final (h, m) = hmOf(np['t']);
-    final fr = s.lang == 'fr';
-    p.add({
-      'id': 'prog',
-      'rc': 4,
-      'h': h,
-      'm': m,
-      'days': dayMask([for (final d in pln.days) d % 7]),
-      'ch': 'prog',
-      'title': fr ? 'Séance du plan' : 'Plan session',
-      'body': '${px.title(s.lang)} · J-${daysBetween(DateTime.now(), pln.target)}${fr ? '. Pas le temps ? Ouvre la séance › Contre-temps.' : '. No time? Open it › Setback.'}',
-      'skip': 'prog',
-      'go': 'prog'
-    });
-  }
+  if (pln.on) p.addAll(pln.notifs());
   if (np['on'] == true && nx != null) {
     final (h, m) = hmOf(np['t']);
     final b = (pg.weeks[nx.w] as Map)['b'];
@@ -998,6 +982,7 @@ J notifState(Store s) {
     'prog': s.sessions.any((x) => x['date'] == d && x['prog'] != null),
     'week': isoWeek(now),
     'weekOk': weekDays(s) >= dayGoal(s),
+    'planDone': Plan(s).on ? Plan(s).doneKeys() : const <String>[],
     'advent': (s.advent['done'] as Map).containsKey('${now.year}-${now.day}') || now.month != 12,
   };
 }

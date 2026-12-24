@@ -126,6 +126,22 @@ public class MainActivity extends FlutterActivity {
             case "notifRequest": bridge.notifRequest(); return null;
             case "notifSettings": bridge.notifSettings(); return null;
             case "notifTest": bridge.notifTest(s.apply(0), s.apply(1), s.apply(2)); return null;
+            case "notifDiag": return Reminders.diag(this);
+            case "exactSettings": ui.post(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 31)
+                        startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    openNotifSettings();
+                }
+            }); return null;
+            case "batterySettings": ui.post(() -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                } catch (Exception e) {
+                    openNotifSettings();
+                }
+            }); return null;
             case "corosState": return bridge.corosState();
             case "pickGpx": bridge.pickGpx(); return null;
             case "pickFile": ui.post(() -> pick(PICK_FILE)); return null;
@@ -177,7 +193,7 @@ public class MainActivity extends FlutterActivity {
         super.onNewIntent(intent);
         gpxIntent(intent);
         String go = intent.getStringExtra("go");
-        if (go != null && go.matches("[a-z]+")) send("go", go);
+        if (go != null && go.matches("[a-z]+(:[a-z]+:[A-Za-z0-9-]+)?")) send("go", go);
     }
 
     /* ---------- fichiers GPX : sélecteur Android, ou « Ouvrir avec Ruck 365 » ---------- */

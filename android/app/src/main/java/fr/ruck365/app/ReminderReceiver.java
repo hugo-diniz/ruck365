@@ -22,6 +22,6 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (month > 0 && (now.get(java.util.Calendar.MONTH) + 1 != month || now.get(java.util.Calendar.DAY_OF_MONTH) > dmax)) return;
         if (Reminders.skip(c, o.optString("skip"))) return;
         Reminders.show(c, 1 + o.optInt("rc", 0), o.optString("ch", "rappels"),
-                o.optString("title", "Ruck 365"), o.optString("body", ""), o.optString("go", ""));
+                o.optString("title", "Ruck 365"), o.optString("body", ""), o.optString("go", ""), o.optJSONArray("actions"));
     }
 }

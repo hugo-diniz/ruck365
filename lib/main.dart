@@ -49,6 +49,7 @@ void startServices(Store store) {
   Hooks.I.onToast = Coros.I.onToast;
   Coros.I.repair();
   Coros.I.migrate();
+  Plan.migrate(store);
   Native.I.events.listen((e) async {
     if (e.$1 == 'resume') {
       await Hooks.I.onResume();
@@ -64,6 +65,13 @@ void goView(String v) {
   final nav = navKey.currentState;
   if (sh == null || nav == null) return;
   nav.popUntil((r) => r.isFirst);
+  // boutons des notifications du plan : plan:open|short|move:<séance>
+  if (v.startsWith('plan:')) {
+    final ctx = shellKey.currentContext;
+    final p = v.split(':');
+    if (ctx != null && p.length == 3) planGo(ctx, p[1], p[2]);
+    return;
+  }
   switch (v) {
     case 'home':
       sh.goName('home');
