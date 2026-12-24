@@ -761,7 +761,7 @@ class SessRow extends StatelessWidget {
     final i = context.i;
     final fr = i.lang == 'fr';
     final (lab, col) = switch (x.state) {
-      'done' => (fr ? 'Fait ✓' : 'Done ✓', rc.greenF),
+      'done' => (fr ? 'Fait' : 'Done', rc.greenF),
       'today' => (fr ? "Aujourd'hui" : 'Today', rc.accent),
       'late' => (fr ? 'À rattraper' : 'To catch up', const Color(0xFFFF9500)),
       'missed' => (fr ? 'Ratée' : 'Missed', const Color(0xFFFF3B30)),
