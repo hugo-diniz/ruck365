@@ -163,7 +163,7 @@ void main() {
     (s.notif['prog'] as Map)['on'] = false;
     Plan.migrate(s);
     expect(Plan(s).start, Plan.nextMonday());
-    expect(s.st['plan']['v'], 2);
+    expect(s.st['plan']['v'], 3);
     expect((s.notif['prog'] as Map)['on'], isTrue);
   });
 
