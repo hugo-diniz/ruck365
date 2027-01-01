@@ -140,7 +140,11 @@ class Plan {
 
   J? get p => s.st['plan'] is Map ? (s.st['plan'] as Map).cast<String, dynamic>() : null;
   bool get on => p?['on'] == true && s.mil;
-  DateTime get start => parseDate('${p!['start']}');
+  /// Lundi de la 1re semaine (les semaines vont du lundi au dimanche).
+  DateTime get start => mondayOf(parseDate('${p!['start']}'));
+
+  /// Vrai jour de départ (peut tomber en milieu de semaine).
+  DateTime get first => day0(parseDate('${p!['start']}'));
   DateTime get target => parseDate('${p!['target']}');
   int get level => numOf(p?['level'] ?? 1).toInt() == 2 ? 2 : 1;
   String get sex => s.me['sex'] == 'F' ? 'F' : 'H';
@@ -397,8 +401,14 @@ class Plan {
     final dl = deloadOf(w) || busy;
     var slots = slotsOf(w);
     // nombre de séances : jours dispo (au moins 3 si possible), 2 si semaine chargée
-    final nDays = days.length;
-    var keep = busy ? 2 : nDays;
+    // 1re semaine commencée en cours de route : seulement les jours à partir du départ
+    List<int>? allowed;
+    if (w == 0 && first.weekday > 1) {
+      allowed = [for (final d in days) if (d >= first.weekday) d];
+      if (allowed.isEmpty) allowed = [for (var d = first.weekday; d <= 7; d++) d];
+    }
+    final nDays = allowed?.length ?? days.length;
+    var keep = busy ? math.min(2, nDays) : nDays;
     if (ph == 'taper') keep = math.min(keep, 3);
     // priorité : séances clés d'abord, puis l'ordre d'origine
     final idx = [for (var k = 0; k < slots.length; k++) k]..sort((a, b) {
@@ -441,14 +451,15 @@ class Plan {
       final key = 'P$w-$slot${cnt[slot]! > 1 ? cnt[slot] : ''}';
       out.add(PSess(key, slot, w, its, isKey, monday)..light = dl || rep >= 5);
     }
-    _schedule(out, monday);
+    if (allowed != null && out.length > allowed.length) out.removeRange(allowed.length, out.length);
+    _schedule(out, monday, allowed);
     _status(out, w);
     return PWeek(w, monday, ph, t, bilan, dl && !busy, rep >= 5, busy, travel, out);
   }
 
   /// Jours prévus : répartis sur les jours choisis, rattrapages en premier, reports manuels respectés.
-  void _schedule(List<PSess> l, DateTime monday) {
-    final ds0 = days.isEmpty ? [1, 3, 5] : days;
+  void _schedule(List<PSess> l, DateTime monday, [List<int>? allowed]) {
+    final ds0 = allowed ?? (days.isEmpty ? [1, 3, 5] : days);
     final offs = off;
     final ds1 = [for (final d in ds0) if (!offs.contains(isoDate(monday.add(Duration(days: d - 1))))) d];
     // tous les jours choisis sont pris : on se rabat sur les autres jours de la semaine
@@ -544,7 +555,7 @@ class Plan {
   int get weekNow => weekOf(DateTime.now());
 
   /// Le plan n'a pas encore commencé.
-  bool get notStarted => day0(DateTime.now()).isBefore(start);
+  bool get notStarted => day0(DateTime.now()).isBefore(first);
 
   /// Séance du jour, sinon la prochaine à faire (rattrapage compris).
   PSess? nextSession() {
@@ -715,14 +726,17 @@ class Plan {
   /// le plan repart au prochain lundi ; les rappels du plan sont activés.
   static void migrate(Store s) {
     final pl = s.st['plan'];
-    if (pl is! Map || pl['on'] != true || numOf(pl['v']) >= 2) return;
+    if (pl is! Map || pl['on'] != true || numOf(pl['v']) >= 3) return;
     final p = Plan(s);
-    final nm = nextMonday();
     final anyDone = s.sessions.any((x) => '${x['prog'] ?? ''}'.startsWith('P'));
-    if (!anyDone && p.start.isBefore(nm)) {
-      create(s, {...pl.cast<String, dynamic>(), 'start': isoDate(nm)});
+    if (numOf(pl['v']) < 2) {
+      final nm = nextMonday();
+      if (!anyDone && p.start.isBefore(nm)) create(s, {...pl.cast<String, dynamic>(), 'start': isoDate(nm)});
     }
-    (s.st['plan'] as Map)['v'] = 2;
+    // v3 : départ le samedi 2 janvier 2027 (ou aujourd'hui si c'est passé) tant que rien n'est validé
+    final d = day0(DateTime.now()).isAfter(DateTime(2027, 1, 2)) ? day0(DateTime.now()) : DateTime(2027, 1, 2);
+    if (!anyDone && Plan(s).first.isBefore(d)) create(s, {...(s.st['plan'] as Map).cast<String, dynamic>(), 'start': isoDate(d)});
+    (s.st['plan'] as Map)['v'] = 3;
     final np = s.notif['prog'] as Map?;
     if (np != null) np['on'] = true;
     s.save();
@@ -738,13 +752,13 @@ class Plan {
     final now = DateTime.now();
     var old = s.st['plan'] as Map?;
     final keep = old != null && old['on'] == true && old['start'] != null;
-    final start = cfg['start'] != null ? mondayOf(parseDate('${cfg['start']}')) : (keep ? parseDate('${old['start']}') : nextMonday(now));
+    final start = cfg['start'] != null ? day0(parseDate('${cfg['start']}')) : (keep ? parseDate('${old['start']}') : nextMonday(now));
     // nouveau départ : les reports, rattrapages et validations rattachés aux anciennes semaines ne valent plus
     if (keep && isoDate(start) != '${old['start']}') old = null;
     s.st['plan'] = <String, dynamic>{
       ...cfg,
       'on': true,
-      'v': 2,
+      'v': 3,
       'start': isoDate(start),
       'seg': old?['seg'] ?? <dynamic>[],
       'moves': old?['moves'] ?? <String, dynamic>{},
@@ -865,13 +879,13 @@ class Plan {
     // veille du départ
     if (notStarted) {
       final w0 = week(0);
-      final first = w0.sessions.firstOrNull;
-      add('start', start.subtract(const Duration(days: 1)), 19, 0, fr ? 'Demain, c\'est parti 🚀' : 'Tomorrow it starts 🚀',
-          first == null
+      final fs = w0.sessions.firstOrNull;
+      add('start', first.subtract(const Duration(days: 1)), 19, 0, fr ? 'Demain, c\'est parti 🚀' : 'Tomorrow it starts 🚀',
+          fs == null
               ? ''
               : (fr
-                  ? '1re séance ${first.date == start ? 'demain' : 'cette semaine'} : ${first.title(i.lang)}. Cette semaine, fais aussi ton bilan de départ (tes tests). ${dl(start)}.'
-                  : 'First session: ${first.title(i.lang)}. Also do your starting check this week.'));
+                  ? '1re séance ${fs.date == first ? 'demain' : 'le ${fs.date.day}'} : ${fs.title(i.lang)}. Cette semaine, fais aussi ton bilan de départ (tes tests). ${dl(start)}.'
+                  : 'First session: ${fs.title(i.lang)}. Also do your starting check this week.'));
     }
 
     final w0 = math.max(0, weekNow);

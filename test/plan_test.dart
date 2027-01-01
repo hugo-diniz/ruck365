@@ -188,4 +188,21 @@ void main() {
     s.st['plan']['pause'] = {'from': isoDate(DateTime.now())};
     expect(Plan(s).notifs().every((e) => '${e['id']}'.startsWith('pz')), isTrue);
   });
+
+  test('départ un samedi : la 1re semaine ne garde que les jours à partir du départ', () {
+    final s = mk();
+    s.st['plan'] = null;
+    Plan.create(s, {'start': '2027-01-02', 'target': '2027-08-02', 'days': [1, 3, 5, 6, 7], 'level': 1, 'fetes': true});
+    final pl = Plan(s);
+    expect(isoDate(pl.first), '2027-01-02');
+    expect(isoDate(pl.start), '2026-12-28');
+    final w0 = pl.week(0, withCarry: false);
+    expect(w0.sessions, isNotEmpty);
+    expect(w0.sessions.length, lessThanOrEqualTo(2));
+    for (final x in w0.sessions) {
+      expect(x.date.isBefore(DateTime(2027, 1, 2)), isFalse, reason: isoDate(x.date));
+    }
+    // semaine suivante complète
+    expect(pl.week(1, withCarry: false).sessions.length, 5);
+  });
 }

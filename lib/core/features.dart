@@ -888,6 +888,9 @@ int weekCount(Store s, [DateTime? d]) {
   return s.sessions.where((x) => isoWeek(parseDate(x['date'] as String)) == wk).length;
 }
 
+/// Dernière erreur rencontrée en préparant les rappels (affichée dans Réglages › Notifications).
+String? notifErr;
+
 List<J> notifPlan(Store s) {
   final i = I18n(s.lang);
   final p = <J>[], r = s.routine, n = s.notif, rem = s.m('rem');
@@ -915,7 +918,14 @@ List<J> notifPlan(Store s) {
   final pln = Plan(s);
   final nx = pg.on && !pln.on ? pg.next() : null;
   final np = n['prog'] as Map;
-  if (pln.on) p.addAll(pln.notifs());
+  if (pln.on) {
+    // une erreur dans le plan ne doit pas empêcher les autres rappels
+    try {
+      p.addAll(pln.notifs());
+    } catch (e) {
+      notifErr = 'plan : $e';
+    }
+  }
   if (np['on'] == true && nx != null) {
     final (h, m) = hmOf(np['t']);
     final b = (pg.weeks[nx.w] as Map)['b'];

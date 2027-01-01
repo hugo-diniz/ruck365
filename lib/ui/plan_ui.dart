@@ -66,7 +66,7 @@ class _PlanSetupState extends State<PlanSetup> {
     final s = App.read(context);
     final old = Plan(s).p;
     target = old?['target'] != null ? parseDate('${old!['target']}') : DateTime(2027, 8, 2);
-    start = old?['on'] == true && old?['start'] != null ? parseDate('${old!['start']}') : Plan.nextMonday();
+    start = old?['on'] == true && old?['start'] != null ? day0(parseDate('${old!['start']}')) : Plan.nextMonday();
     // niveau : intermédiaire si le programme 12 semaines est déjà bien avancé ou si l'entraînement est régulier
     final pg = Prog(s);
     final recent = s.sessions.where((x) => '${x['date']}'.compareTo(isoDate(DateTime.now().subtract(const Duration(days: 28)))) >= 0).length;
@@ -93,8 +93,8 @@ class _PlanSetupState extends State<PlanSetup> {
     final fr = i.lang == 'fr';
     final top = MediaQuery.of(context).padding.top;
     final g = Catalog.I.profile(s.me['goal'] as String? ?? '');
-    final weeks = daysBetween(start, mondayOf(target)) ~/ 7;
-    final nm = Plan.nextMonday(), thisM = mondayOf(DateTime.now());
+    final weeks = daysBetween(mondayOf(start), mondayOf(target)) ~/ 7;
+    final nm = Plan.nextMonday(), tom = day0(DateTime.now()).add(const Duration(days: 1));
     final steps = 5;
 
     Widget chip(String l, bool on, VoidCallback f) => ChipBtn(l, on, f);
@@ -128,30 +128,30 @@ class _PlanSetupState extends State<PlanSetup> {
           ]),
           Header(fr ? 'Début du plan' : 'Plan start'),
           Wrap(children: [
+            if (tom != nm) chip(fr ? 'Demain (${dShortW(tom, true)} ${_mFr[tom.month]})' : 'Tomorrow', start == tom, () => setState(() => start = tom)),
             chip(fr ? 'Lundi ${nm.day} ${_mFr[nm.month]}' : 'Monday ${_mEn[nm.month]} ${nm.day}', start == nm, () => setState(() => start = nm)),
-            if (thisM != nm)
-              chip(fr ? 'Cette semaine (lundi ${thisM.day})' : 'This week (Mon ${thisM.day})', start == thisM, () => setState(() => start = thisM)),
-            if (start != nm && start != thisM) chip(fr ? 'Lundi ${start.day} ${_mFr[start.month]}' : 'Monday ${_mEn[start.month]} ${start.day}', true, () {}),
+            if (start != nm && start != tom) chip('${dShortW(start, fr)} ${fr ? _mFr[start.month] : _mEn[start.month]}', true, () {}),
             ActionChip(
               avatar: Icon(Icons.calendar_month_rounded, size: 18, color: rc.accent),
-              label: Text(fr ? 'Autre lundi' : 'Other Monday'),
+              label: Text(fr ? 'Autre date' : 'Other date'),
               onPressed: () async {
                 final d = await showDatePicker(
                   context: context,
                   initialDate: start,
-                  firstDate: thisM.subtract(const Duration(days: 28)),
+                  firstDate: day0(DateTime.now()).subtract(const Duration(days: 28)),
                   lastDate: target.subtract(const Duration(days: 42)),
-                  selectableDayPredicate: (d) => d.weekday == 1,
                 );
-                if (d != null) setState(() => start = mondayOf(d));
+                if (d != null) setState(() => start = day0(d));
               },
             ),
           ]),
           const SizedBox(height: 6),
           Text(
-              thisM != nm && start == thisM
-                  ? (fr ? 'Les séances déjà passées de cette semaine seront à rattraper.' : 'Past sessions this week will need catching up.')
-                  : (fr ? 'Ta 1re séance : la semaine du ${start.day} ${_mFr[start.month]}, avec le bilan de départ.' : 'First session the week of ${_mEn[start.month]} ${start.day}, with the starting check.'),
+              start.isBefore(day0(DateTime.now()))
+                  ? (fr ? 'Date passée : les séances depuis cette date seront à rattraper.' : 'Past date: sessions since then will need catching up.')
+                  : (fr
+                      ? 'Départ le ${dLong(start, true).toLowerCase()}${start.weekday > 1 ? ' : la 1re semaine ne garde que tes jours à partir de là' : ''}, avec le bilan de départ.'
+                      : 'Starts ${dLong(start, false)}, with the starting check.'),
               style: TextStyle(fontSize: 13, color: rc.label2)),
           if (weeks < 6)
             Padding(
@@ -421,7 +421,7 @@ class _PlanViewState extends State<PlanView> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(fr ? 'Tests de sélection' : 'Selection tests', style: TextStyle(color: rc.onAccent.withValues(alpha: .9))),
                 if (pl.notStarted)
-                  Text(fr ? 'Démarre le ${dLong(pl.start, true)}' : 'Starts ${dLong(pl.start, false)}',
+                  Text(fr ? 'Démarre le ${dLong(pl.first, true).toLowerCase()}' : 'Starts ${dLong(pl.first, false)}',
                       style: TextStyle(fontWeight: FontWeight.w700, color: rc.onAccent)),
                 Text(left > 0 ? 'J-$left' : (left == 0 ? (fr ? "C'est aujourd'hui !" : "It's today!") : (fr ? 'Passé' : 'Past')),
                     style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: rc.onAccent)),
@@ -1018,7 +1018,7 @@ class PlanCell extends StatelessWidget {
     if (pl.notStarted) {
       return Group([
         Cell(
-          title: fr ? 'Plan · démarre ${dLong(pl.start, true).toLowerCase()}' : 'Plan · starts ${dLong(pl.start, false)}',
+          title: fr ? 'Plan · démarre ${dLong(pl.first, true).toLowerCase()}' : 'Plan · starts ${dLong(pl.first, false)}',
           sub: x == null ? 'J-$left' : '${fr ? '1re séance' : 'First session'} : ${x.title(i.lang)} · ${dLong(x.date, fr)} · J-$left',
           trail: Icon(Icons.chevron_right_rounded, color: rc.label3),
           onTap: () => openPlan(context),

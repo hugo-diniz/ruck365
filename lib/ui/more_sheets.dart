@@ -1,6 +1,7 @@
 /// Feuilles de réglage : routine pompes, notifications, COROS, présentation, rapport de plantage, formulaire.
 library;
 
+import '../core/hooks.dart';
 import '../core/plan.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -243,6 +244,35 @@ class _NotifState extends State<_Notif> {
                       ? 'Prochain rappel : ${_when(DateTime.fromMillisecondsSinceEpoch((diag!['next'] as num).toInt()), true)} · ${diag!['nextTitle']}'
                       : 'Next: ${_when(DateTime.fromMillisecondsSinceEpoch((diag!['next'] as num).toInt()), false)} · ${diag!['nextTitle']}'),
               style: TextStyle(fontSize: 13, color: rc.label2)),
+        ),
+        if (notifErr != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text('${fr ? 'Erreur' : 'Error'} : $notifErr', style: const TextStyle(fontSize: 13, color: Color(0xFFFF3B30))),
+          ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), foregroundColor: rc.accent),
+          onPressed: () {
+            Native.I.call('notifSoon', [
+              fr ? 'Ruck 365 · rappel test' : 'Ruck 365 · test reminder',
+              fr ? 'Les rappels programmés arrivent bien, même app fermée. 💪' : 'Scheduled reminders work, even with the app closed. 💪'
+            ]);
+            toast(context, fr ? 'Rappel test dans 1 minute : ferme l\'app et verrouille l\'écran.' : 'Test reminder in 1 minute: close the app and lock the screen.');
+          },
+          icon: const Icon(Icons.alarm_rounded),
+          label: Text(fr ? 'Rappel test dans 1 minute' : 'Test reminder in 1 minute'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), foregroundColor: rc.accent),
+          onPressed: () {
+            Hooks.I.rearm();
+            Future.delayed(const Duration(seconds: 1), _check);
+            toast(context, fr ? 'Rappels reprogrammés' : 'Reminders rescheduled');
+          },
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(fr ? 'Reprogrammer les rappels' : 'Reschedule reminders'),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(

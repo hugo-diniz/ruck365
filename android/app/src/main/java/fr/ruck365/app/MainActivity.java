@@ -127,6 +127,8 @@ public class MainActivity extends FlutterActivity {
             case "notifSettings": bridge.notifSettings(); return null;
             case "notifTest": bridge.notifTest(s.apply(0), s.apply(1), s.apply(2)); return null;
             case "notifDiag": return Reminders.diag(this);
+            case "log": RuckApp.log(this, String.valueOf(s.apply(0))); return null;
+            case "notifSoon": Reminders.testSoon(this, s.apply(0), s.apply(1)); return null;
             case "exactSettings": ui.post(() -> {
                 try {
                     if (Build.VERSION.SDK_INT >= 31)

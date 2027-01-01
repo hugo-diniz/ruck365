@@ -172,6 +172,30 @@ final class Reminders {
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
     }
 
+    /** Rappel de test dans une minute, par le même chemin que les vrais (alarme → récepteur → notification). */
+    static void testSoon(Context c, String title, String body) {
+        try {
+            JSONArray a = plan(c);
+            JSONArray b = new JSONArray();
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null && !"test".equals(o.optString("id"))) b.put(o);
+            }
+            JSONObject t = new JSONObject();
+            t.put("id", "test");
+            t.put("rc", 19);
+            t.put("at", System.currentTimeMillis() + 60_000);
+            t.put("ch", "plan");
+            t.put("title", title);
+            t.put("body", body);
+            b.put(t);
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("notif_plan", b.toString()).apply();
+            arm(c, t);
+        } catch (Exception e) {
+            RuckApp.log(c, "rappel test : " + e);
+        }
+    }
+
     /** État des notifications, pour l'écran « Ça ne marche pas ? ». */
     static String diag(Context c) {
         try {

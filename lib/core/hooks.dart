@@ -30,36 +30,57 @@ class Hooks {
     });
   }
 
+  /// Chaque étape à part : une erreur dans l'une (plan, Avent…) n'empêche plus de
+  /// programmer les rappels ; elle est gardée pour l'écran de diagnostic.
+  void _safe(String what, void Function() f) {
+    try {
+      f();
+    } catch (e) {
+      notifErr = '$what : $e';
+      if (Native.I.available) Native.I.call('log', ['$what : $e']);
+    }
+  }
+
   void run() {
     final st = s;
     if (st == null) return;
-    if (Plan(st).autoMatch()) {
-      st.save();
-      onToast?.call(st.lang == 'fr' ? 'Séance du plan validée avec ta sortie ✓' : 'Plan session validated with your outing ✓');
-    }
-    final auto = st.f('advent') ? adventAuto(st) : <int>[];
-    if (auto.isNotEmpty) {
-      st.save();
-      final fr = st.lang == 'fr';
-      onToast?.call(fr ? "Porte ${auto.join(', ')} de l'Avent validée avec ta séance du jour" : 'Advent door ${auto.join(', ')} done with your session of the day');
-    }
+    _safe('validation auto', () {
+      if (Plan(st).autoMatch()) {
+        st.save();
+        onToast?.call(st.lang == 'fr' ? 'Séance du plan validée avec ta sortie ✓' : 'Plan session validated with your outing ✓');
+      }
+    });
+    _safe('Avent', () {
+      final auto = st.f('advent') ? adventAuto(st) : <int>[];
+      if (auto.isNotEmpty) {
+        st.save();
+        final fr = st.lang == 'fr';
+        onToast?.call(fr ? "Porte ${auto.join(', ')} de l'Avent validée avec ta séance du jour" : 'Advent door ${auto.join(', ')} done with your session of the day');
+      }
+    });
     if (!Native.I.available) return;
-    try {
+    _safe('rappels', () {
       final p = jsonEncode(notifPlan(st));
       if (p != _plan) {
         _plan = p;
         Native.I.call('setNotifs', [p]);
       }
+    });
+    _safe('état des rappels', () {
       final ns = jsonEncode(notifState(st));
       if (ns != _state) {
         _state = ns;
         Native.I.call('markState', [ns]);
       }
+    });
+    _safe('widget', () {
       final w = jsonEncode(widgetData(st));
       if (w != _widget) {
         _widget = w;
         Native.I.call('setWidget', [w]);
       }
+    });
+    _safe('COROS', () {
       final k = [
         for (final x in st.sessions)
           if ('${x['ext'] ?? ''}'.startsWith('coros:')) '${x['ext']}'.substring(6),
@@ -69,7 +90,14 @@ class Hooks {
         _known = k;
         Native.I.call('setCorosKnown', [k]);
       }
-    } catch (_) {}
+    });
+  }
+
+  /// Force la reprogrammation de tous les rappels (bouton du diagnostic).
+  void rearm() {
+    _plan = '';
+    _state = '';
+    run();
   }
 
   /// Validations faites depuis le widget (routine matin / soir).
